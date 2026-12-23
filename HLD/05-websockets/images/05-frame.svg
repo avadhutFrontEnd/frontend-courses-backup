@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="900" height="300" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">A WebSocket frame (tiny header, then data)</text>
+<g font-size="12" text-anchor="middle">
+<rect x="30" y="70" width="60" height="60" fill="#dbeafe" stroke="#2563eb"/><text x="60" y="96" font-weight="700">FIN</text><text x="60" y="114" font-size="10">1 bit</text>
+<rect x="90" y="70" width="60" height="60" fill="#f1f5f9" stroke="#64748b"/><text x="120" y="96" font-weight="700">RSV</text><text x="120" y="114" font-size="10">3 bits</text>
+<rect x="150" y="70" width="110" height="60" fill="#ede9fe" stroke="#7c3aed"/><text x="205" y="96" font-weight="700">opcode</text><text x="205" y="114" font-size="10">4 bits</text>
+<rect x="260" y="70" width="70" height="60" fill="#fef3c7" stroke="#d97706"/><text x="295" y="96" font-weight="700">MASK</text><text x="295" y="114" font-size="10">1 bit</text>
+<rect x="330" y="70" width="150" height="60" fill="#e0f2fe" stroke="#0284c7"/><text x="405" y="96" font-weight="700">payload length</text><text x="405" y="114" font-size="10">7 bits (+16 or 64)</text>
+<rect x="480" y="70" width="140" height="60" fill="#fef3c7" stroke="#d97706"/><text x="550" y="96" font-weight="700">masking key</text><text x="550" y="114" font-size="10">4 bytes (client only)</text>
+<rect x="620" y="70" width="250" height="60" fill="#dcfce7" stroke="#16a34a"/><text x="745" y="96" font-weight="700">payload data</text><text x="745" y="114" font-size="10">text (UTF-8) or binary</text></g>
+<g font-size="12" fill="#334155">
+<text x="30" y="165" font-weight="700">FIN:</text><text x="70" y="165">last piece of this message? (big messages can be split into fragments)</text>
+<text x="30" y="187" font-weight="700">opcode:</text><text x="90" y="187">1 = text · 2 = binary · 0 = continuation · 8 = close · 9 = ping · 10 = pong</text>
+<text x="30" y="209" font-weight="700">MASK:</text><text x="80" y="209">1 for every client → server frame, 0 for server → client</text>
+<text x="30" y="231" font-weight="700">length:</text><text x="85" y="231">0–125 fits in 7 bits; 126 → next 2 bytes hold the length; 127 → next 8 bytes</text></g>
+<text x="450" y="275" text-anchor="middle" font-size="13" fill="#475569">Overhead is 2–14 bytes per message, vs hundreds of bytes of headers for each HTTP request in polling.</text>
+</svg>

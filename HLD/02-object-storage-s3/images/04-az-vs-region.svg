@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect width="900" height="320" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Availability zones vs regions</text>
+<rect x="30" y="60" width="380" height="200" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="220" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">Region: ap-south-1 (Mumbai)</text>
+<g font-size="12" text-anchor="middle" fill="#14532d"><rect x="50" y="110" width="105" height="70" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="102" y="140" font-weight="700">AZ a</text><text x="102" y="158">data center(s)</text>
+<rect x="167" y="110" width="105" height="70" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="219" y="140" font-weight="700">AZ b</text><text x="219" y="158">data center(s)</text>
+<rect x="284" y="110" width="105" height="70" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="336" y="140" font-weight="700">AZ c</text><text x="336" y="158">data center(s)</text></g>
+<text x="220" y="210" text-anchor="middle" font-size="12" fill="#1e3a8a">S3 Standard spreads every object across ≥ 3 AZs</text>
+<text x="220" y="230" text-anchor="middle" font-size="12" fill="#1e3a8a">automatically. Low latency between AZs. Included in price.</text>
+<rect x="490" y="60" width="380" height="200" rx="14" fill="#f8fafc" stroke="#64748b" stroke-dasharray="6 4"/>
+<text x="680" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">Region: eu-west-1 (Ireland)</text>
+<text x="680" y="150" text-anchor="middle" font-size="13" fill="#334155">Nothing here unless you turn on</text>
+<text x="680" y="170" text-anchor="middle" font-size="13" fill="#334155" font-weight="700">Cross-Region Replication (CRR)</text>
+<line x1="412" y1="160" x2="487" y2="160" stroke="#dc2626" stroke-width="2.5" marker-end="url(#r)"/>
+<text x="450" y="150" text-anchor="middle" font-size="11" fill="#991b1b">$$</text>
+<text x="680" y="210" text-anchor="middle" font-size="12" fill="#475569">You pay for a second copy of the storage</text>
+<text x="680" y="228" text-anchor="middle" font-size="12" fill="#475569">plus inter-region data transfer.</text>
+<text x="450" y="295" text-anchor="middle" font-size="13" fill="#475569">S3 is a REGIONAL service: AZ failures are handled for you; surviving a whole-region outage costs extra.</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="900" height="420" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Latency ladder (rough orders of magnitude)</text>
+<text x="450" y="54" text-anchor="middle" font-size="12" fill="#64748b">Each bar's length is on a log scale: one gridline = 10× slower</text>
+<g stroke="#e2e8f0">
+<line x1="300" y1="70" x2="300" y2="350"/><line x1="370" y1="70" x2="370" y2="350"/><line x1="440" y1="70" x2="440" y2="350"/><line x1="510" y1="70" x2="510" y2="350"/><line x1="580" y1="70" x2="580" y2="350"/><line x1="650" y1="70" x2="650" y2="350"/><line x1="720" y1="70" x2="720" y2="350"/><line x1="790" y1="70" x2="790" y2="350"/><line x1="860" y1="70" x2="860" y2="350"/></g>
+<g font-size="11" fill="#64748b" text-anchor="middle"><text x="300" y="368">1 ns</text><text x="370" y="368">10 ns</text><text x="440" y="368">100 ns</text><text x="510" y="368">1 µs</text><text x="580" y="368">10 µs</text><text x="650" y="368">100 µs</text><text x="720" y="368">1 ms</text><text x="790" y="368">10 ms</text><text x="860" y="368">100 ms</text></g>
+<g font-size="12">
+<text x="290" y="90" text-anchor="end" fill="#334155">L1 cache read</text><rect x="300" y="78" width="2" height="16" rx="1" fill="#0284c7"/><text x="310" y="91" fill="#0f172a" font-family="monospace">~1 ns</text>
+<text x="290" y="125" text-anchor="end" fill="#334155">Main memory (RAM) read</text><rect x="300" y="113" width="140" height="16" rx="3" fill="#0284c7"/><text x="450" y="126" fill="#0f172a" font-family="monospace">~100 ns</text>
+<text x="290" y="160" text-anchor="end" fill="#334155">Read 1 MB from RAM</text><rect x="300" y="148" width="245" height="16" rx="3" fill="#0284c7"/><text x="555" y="161" fill="#0f172a" font-family="monospace">a few µs</text>
+<text x="290" y="195" text-anchor="end" fill="#334155">SSD random read</text><rect x="300" y="183" width="320" height="16" rx="3" fill="#7c3aed"/><text x="630" y="196" fill="#0f172a" font-family="monospace">~20–100 µs</text>
+<text x="290" y="230" text-anchor="end" fill="#334155">Round trip in same data centre</text><rect x="300" y="218" width="400" height="16" rx="3" fill="#d97706"/><text x="710" y="231" fill="#0f172a" font-family="monospace">~0.5 ms</text>
+<text x="290" y="265" text-anchor="end" fill="#334155">Redis GET over network</text><rect x="300" y="253" width="420" height="16" rx="3" fill="#d97706"/><text x="730" y="266" fill="#0f172a" font-family="monospace">~0.5–1 ms</text>
+<text x="290" y="300" text-anchor="end" fill="#334155">HDD seek</text><rect x="300" y="288" width="490" height="16" rx="3" fill="#dc2626"/><text x="800" y="301" fill="#0f172a" font-family="monospace">~10 ms</text>
+<text x="290" y="335" text-anchor="end" fill="#334155">Round trip India ↔ US</text><rect x="300" y="323" width="581" height="16" rx="3" fill="#dc2626"/><text x="870" y="336" text-anchor="end" fill="#ffffff" font-weight="700" font-family="monospace">~200 ms</text></g>
+<text x="450" y="395" text-anchor="middle" font-size="13" fill="#334155">Memory ≫ SSD ≫ network ≫ disk seek ≫ other continent. Numbers vary by hardware; the RATIOS are what matter.</text>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 440" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="880" height="440" fill="#ffffff"/>
+<text x="440" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">One server goes down: N changes from 4 to 3</text>
+<g font-size="13" font-weight="700" fill="#334155">
+<text x="180" y="95" text-anchor="middle">Key</text><text x="320" y="95" text-anchor="middle">hash(key)</text>
+<text x="470" y="95" text-anchor="middle">hash % 4</text><text x="590" y="95" text-anchor="middle">hash % 3</text><text x="700" y="95" text-anchor="middle">Result</text></g>
+<g font-size="13" fill="#0f172a">
+<rect x="120" y="110" width="640" height="30" rx="4" fill="#fee2e2"/>
+<text x="180" y="130" text-anchor="middle">key0</text><text x="320" y="130" text-anchor="middle" font-family="monospace">18358617</text><text x="470" y="130" text-anchor="middle">Server 1</text><text x="590" y="130" text-anchor="middle">Server 0</text>
+<text x="700" y="130" text-anchor="middle" font-weight="700" fill="#991b1b">moved ✕</text>
+<rect x="120" y="144" width="640" height="30" rx="4" fill="#dcfce7"/>
+<text x="180" y="164" text-anchor="middle">key1</text><text x="320" y="164" text-anchor="middle" font-family="monospace">26143584</text><text x="470" y="164" text-anchor="middle">Server 0</text><text x="590" y="164" text-anchor="middle">Server 0</text>
+<text x="700" y="164" text-anchor="middle" font-weight="700" fill="#166534">stays ✓</text>
+<rect x="120" y="178" width="640" height="30" rx="4" fill="#fee2e2"/>
+<text x="180" y="198" text-anchor="middle">key2</text><text x="320" y="198" text-anchor="middle" font-family="monospace">18131146</text><text x="470" y="198" text-anchor="middle">Server 2</text><text x="590" y="198" text-anchor="middle">Server 1</text>
+<text x="700" y="198" text-anchor="middle" font-weight="700" fill="#991b1b">moved ✕</text>
+<rect x="120" y="212" width="640" height="30" rx="4" fill="#fee2e2"/>
+<text x="180" y="232" text-anchor="middle">key3</text><text x="320" y="232" text-anchor="middle" font-family="monospace">35863496</text><text x="470" y="232" text-anchor="middle">Server 0</text><text x="590" y="232" text-anchor="middle">Server 2</text>
+<text x="700" y="232" text-anchor="middle" font-weight="700" fill="#991b1b">moved ✕</text>
+<rect x="120" y="246" width="640" height="30" rx="4" fill="#dcfce7"/>
+<text x="180" y="266" text-anchor="middle">key4</text><text x="320" y="266" text-anchor="middle" font-family="monospace">34085809</text><text x="470" y="266" text-anchor="middle">Server 1</text><text x="590" y="266" text-anchor="middle">Server 1</text>
+<text x="700" y="266" text-anchor="middle" font-weight="700" fill="#166534">stays ✓</text>
+<rect x="120" y="280" width="640" height="30" rx="4" fill="#fee2e2"/>
+<text x="180" y="300" text-anchor="middle">key5</text><text x="320" y="300" text-anchor="middle" font-family="monospace">27581703</text><text x="470" y="300" text-anchor="middle">Server 3</text><text x="590" y="300" text-anchor="middle">Server 0</text>
+<text x="700" y="300" text-anchor="middle" font-weight="700" fill="#991b1b">moved ✕</text>
+<rect x="120" y="314" width="640" height="30" rx="4" fill="#fee2e2"/>
+<text x="180" y="334" text-anchor="middle">key6</text><text x="320" y="334" text-anchor="middle" font-family="monospace">38164978</text><text x="470" y="334" text-anchor="middle">Server 2</text><text x="590" y="334" text-anchor="middle">Server 1</text>
+<text x="700" y="334" text-anchor="middle" font-weight="700" fill="#991b1b">moved ✕</text>
+<rect x="120" y="348" width="640" height="30" rx="4" fill="#fee2e2"/>
+<text x="180" y="368" text-anchor="middle">key7</text><text x="320" y="368" text-anchor="middle" font-family="monospace">22530351</text><text x="470" y="368" text-anchor="middle">Server 3</text><text x="590" y="368" text-anchor="middle">Server 0</text>
+<text x="700" y="368" text-anchor="middle" font-weight="700" fill="#991b1b">moved ✕</text>
+</g>
+<text x="440" y="410" text-anchor="middle" font-size="15" font-weight="700" fill="#991b1b">6 of 8 keys (75%) now point to a different server, not just the dead server's keys</text>
+</svg>

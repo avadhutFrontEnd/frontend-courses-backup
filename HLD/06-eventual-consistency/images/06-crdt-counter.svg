@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect width="900" height="400" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">CRDT example: a "likes" counter that never loses a like</text>
+<text x="450" y="55" text-anchor="middle" font-size="12" fill="#475569">G-Counter: each replica counts in its OWN slot. Merge = take the max of each slot. Value = sum of all slots.</text>
+<g font-size="13" text-anchor="middle">
+<rect x="60" y="80" width="300" height="100" rx="10" fill="#dbeafe" stroke="#2563eb"/><text x="210" y="105" font-weight="700">Replica A: 3 likes here</text><text x="210" y="135" font-family="monospace">{ A: 3, B: 0 }</text><text x="210" y="160" fill="#1e3a8a">value = 3</text>
+<rect x="540" y="80" width="300" height="100" rx="10" fill="#ede9fe" stroke="#7c3aed"/><text x="690" y="105" font-weight="700">Replica B: 2 likes here</text><text x="690" y="135" font-family="monospace">{ A: 0, B: 2 }</text><text x="690" y="160" fill="#4c1d95">value = 2</text></g>
+<line x1="360" y1="130" x2="540" y2="130" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 5"/><text x="450" y="122" text-anchor="middle" font-size="11" fill="#991b1b">during a partition</text>
+<line x1="210" y1="180" x2="400" y2="225" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><line x1="690" y1="180" x2="500" y2="225" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<rect x="290" y="228" width="320" height="98" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+<text x="450" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">merge: max per slot</text>
+<text x="450" y="272" text-anchor="middle" font-size="12" font-family="monospace" fill="#14532d">{ A: max(3,0), B: max(0,2) }</text><text x="450" y="289" text-anchor="middle" font-size="12" font-family="monospace" fill="#14532d">= { A: 3, B: 2 }</text>
+<text x="450" y="314" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">value = 5 ✓ nothing lost</text>
+<rect x="30" y="230" width="235" height="120" rx="10" fill="#fee2e2" stroke="#dc2626"/>
+<text x="147" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">With a plain number + LWW</text>
+<text x="42" y="276" font-size="12" fill="#7f1d1d">A says 3, B says 2.</text><text x="42" y="296" font-size="12" fill="#7f1d1d">Keep the "latest" → 3 or 2.</text><text x="42" y="316" font-size="12" fill="#7f1d1d" font-weight="700">Likes are lost ✕</text>
+<rect x="635" y="230" width="235" height="120" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="752" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Why it always converges</text>
+<text x="647" y="276" font-size="11" fill="#334155">max() gives the same result in</text><text x="647" y="293" font-size="11" fill="#334155">any order (commutative), when</text><text x="647" y="310" font-size="11" fill="#334155">grouped differently (associative),</text><text x="647" y="327" font-size="11" fill="#334155">and when repeated (idempotent).</text>
+<text x="450" y="380" text-anchor="middle" font-size="12" fill="#475569">Other CRDTs: PN-Counter (likes + unlikes), OR-Set (shopping cart), sequence CRDTs for collaborative text editing (Yjs, Automerge).</text>
+</svg>

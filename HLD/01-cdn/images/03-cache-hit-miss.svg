@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect width="900" height="420" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Edge server = reverse proxy + big cache</text>
+
+<rect x="30" y="160" width="130" height="60" rx="10" fill="#e0f2fe" stroke="#0284c7"/>
+<text x="95" y="186" text-anchor="middle" font-size="14" font-weight="600">User</text>
+<text x="95" y="205" text-anchor="middle" font-size="11" font-family="monospace" fill="#0369a1">GET /logo.png</text>
+<line x1="160" y1="190" x2="290" y2="190" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><text x="225" y="182" text-anchor="middle" font-size="12">①</text>
+
+<rect x="295" y="120" width="250" height="150" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="420" y="147" text-anchor="middle" font-size="15" font-weight="700" fill="#92400e">Edge server (in a PoP)</text>
+<rect x="320" y="165" width="200" height="85" rx="8" fill="#ffffff" stroke="#d97706"/>
+<text x="420" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Content cache</text>
+<text x="420" y="205" text-anchor="middle" font-size="11" font-family="monospace" fill="#78350f">/logo.png   ✓</text>
+<text x="420" y="222" text-anchor="middle" font-size="11" font-family="monospace" fill="#78350f">/app.3f9a.js ✓</text>
+<text x="420" y="239" text-anchor="middle" font-size="11" font-family="monospace" fill="#78350f">/video/ep1.mp4 ✓</text>
+
+<rect x="680" y="160" width="190" height="60" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+<text x="775" y="186" text-anchor="middle" font-size="14" font-weight="600">Origin server</text>
+<text x="775" y="205" text-anchor="middle" font-size="11" fill="#475569">your app / S3 bucket</text>
+
+<!-- hit -->
+<path d="M300,265 C250,330 160,330 110,225" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#g)"/>
+<rect x="120" y="320" width="200" height="54" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+<text x="220" y="342" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">Cache HIT ✓</text>
+<text x="220" y="361" text-anchor="middle" font-size="11" fill="#166534">return immediately, origin untouched</text>
+
+<!-- miss -->
+<line x1="545" y1="175" x2="677" y2="175" stroke="#dc2626" stroke-width="2.5" marker-end="url(#r)"/>
+<text x="611" y="167" text-anchor="middle" font-size="11" fill="#991b1b">② MISS: fetch</text>
+<line x1="677" y1="205" x2="548" y2="205" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="611" y="224" text-anchor="middle" font-size="11" fill="#334155">③ response</text>
+<rect x="560" y="300" width="300" height="74" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+<text x="710" y="322" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">Cache MISS</text>
+<text x="710" y="341" text-anchor="middle" font-size="11" fill="#991b1b">fetch from origin, STORE a copy (for TTL),</text>
+<text x="710" y="358" text-anchor="middle" font-size="11" fill="#991b1b">then return. Next user in this PoP gets a hit.</text>
+
+<text x="450" y="405" text-anchor="middle" font-size="13" fill="#475569">High hit ratio → far less load and bandwidth on the origin.</text>
+</svg>

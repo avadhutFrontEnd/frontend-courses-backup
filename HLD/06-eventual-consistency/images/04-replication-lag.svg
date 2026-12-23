@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect width="900" height="380" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">What replication lag looks like to users</text>
+<line x1="450" y1="55" x2="450" y2="350" stroke="#e2e8f0" stroke-width="2"/>
+<text x="225" y="68" text-anchor="middle" font-size="15" font-weight="700" fill="#dc2626">"Where did my comment go?"</text>
+<g font-size="12">
+<rect x="30" y="85" width="390" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="45" y="110">1. Post comment → goes to <tspan font-weight="700">leader</tspan> → "Saved ✓"</text>
+<rect x="30" y="135" width="390" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="45" y="160">2. Refresh → read hits <tspan font-weight="700">replica</tspan> that's 2 s behind</text>
+<rect x="30" y="185" width="390" height="40" rx="8" fill="#fee2e2" stroke="#dc2626"/><text x="45" y="210" fill="#991b1b" font-weight="700">3. Comment missing → user posts it again 😕</text>
+<text x="40" y="255" font-weight="700" fill="#166534">Fix: read-your-writes</text>
+<text x="40" y="275" fill="#334155">• Read your OWN data from the leader for a</text><text x="40" y="292" fill="#334155">  short time after writing</text>
+<text x="40" y="310" fill="#334155">• Or remember the write's version and wait for</text><text x="40" y="327" fill="#334155">  a replica that has it · or update the UI locally</text></g>
+<text x="675" y="68" text-anchor="middle" font-size="15" font-weight="700" fill="#dc2626">"Time went backwards"</text>
+<g font-size="12">
+<rect x="480" y="85" width="390" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="495" y="110">1. Refresh → replica A (up to date): 10 comments</text>
+<rect x="480" y="135" width="390" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="495" y="160">2. Refresh → replica B (lagging): 8 comments</text>
+<rect x="480" y="185" width="390" height="40" rx="8" fill="#fee2e2" stroke="#dc2626"/><text x="495" y="210" fill="#991b1b" font-weight="700">3. Two comments "disappeared", then came back</text>
+<text x="490" y="255" font-weight="700" fill="#166534">Fix: monotonic reads</text>
+<text x="490" y="275" fill="#334155">• Pin each user to the same replica</text><text x="490" y="292" fill="#334155">  (e.g. hash the user ID)</text>
+<text x="490" y="310" fill="#334155">• Or never accept a response older than the</text><text x="490" y="327" fill="#334155">  version the client already saw</text></g>
+</svg>

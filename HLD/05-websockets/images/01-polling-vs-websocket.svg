@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 490" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs><rect width="900" height="490" fill="#ffffff"/><text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Getting server updates to the browser</text>
+<text x="150" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#dc2626">Short polling</text>
+<rect x="20" y="85" width="80" height="30" rx="6" fill="#e0f2fe" stroke="#0284c7"/><text x="60" y="105" text-anchor="middle" font-size="12">Browser</text>
+<rect x="200" y="85" width="80" height="30" rx="6" fill="#f1f5f9" stroke="#64748b"/><text x="240" y="105" text-anchor="middle" font-size="12">Server</text>
+<line x1="60" y1="115" x2="60" y2="390" stroke="#94a3b8" stroke-dasharray="4 4"/><line x1="240" y1="115" x2="240" y2="390" stroke="#94a3b8" stroke-dasharray="4 4"/>
+<line x1="60" y1="140" x2="237" y2="155" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="150" y="136" text-anchor="middle" font-size="10.5" fill="#475569">anything new?</text>
+<line x1="240" y1="160" x2="63" y2="175" stroke="#dc2626" stroke-width="1.8" marker-end="url(#r)"/>
+<text x="150" y="156" text-anchor="middle" font-size="10.5" fill="#dc2626">nothing</text>
+<line x1="60" y1="200" x2="237" y2="215" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="150" y="196" text-anchor="middle" font-size="10.5" fill="#475569">anything new?</text>
+<line x1="240" y1="220" x2="63" y2="235" stroke="#dc2626" stroke-width="1.8" marker-end="url(#r)"/>
+<text x="150" y="216" text-anchor="middle" font-size="10.5" fill="#dc2626">nothing</text>
+<line x1="60" y1="260" x2="237" y2="275" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="150" y="256" text-anchor="middle" font-size="10.5" fill="#475569">anything new?</text>
+<line x1="240" y1="280" x2="63" y2="295" stroke="#dc2626" stroke-width="1.8" marker-end="url(#r)"/>
+<text x="150" y="276" text-anchor="middle" font-size="10.5" fill="#dc2626">nothing</text>
+<line x1="60" y1="320" x2="237" y2="335" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="150" y="316" text-anchor="middle" font-size="10.5" fill="#475569">anything new?</text>
+<line x1="240" y1="340" x2="63" y2="355" stroke="#16a34a" stroke-width="1.8" marker-end="url(#g)"/>
+<text x="150" y="336" text-anchor="middle" font-size="10.5" fill="#16a34a">1 new message</text>
+<text x="150" y="420" text-anchor="middle" font-size="12" fill="#334155">Ask every few seconds.</text>
+<text x="150" y="437" text-anchor="middle" font-size="12" fill="#334155">Mostly empty answers: wasted</text>
+<text x="150" y="454" text-anchor="middle" font-size="12" fill="#334155">requests, bandwidth, CPU.</text><text x="450" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#d97706">Long polling</text>
+<rect x="320" y="85" width="80" height="30" rx="6" fill="#e0f2fe" stroke="#0284c7"/><text x="360" y="105" text-anchor="middle" font-size="12">Browser</text>
+<rect x="500" y="85" width="80" height="30" rx="6" fill="#f1f5f9" stroke="#64748b"/><text x="540" y="105" text-anchor="middle" font-size="12">Server</text>
+<line x1="360" y1="115" x2="360" y2="390" stroke="#94a3b8" stroke-dasharray="4 4"/><line x1="540" y1="115" x2="540" y2="390" stroke="#94a3b8" stroke-dasharray="4 4"/>
+<line x1="360" y1="140" x2="537" y2="150" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="450" y="136" text-anchor="middle" font-size="10.5" fill="#475569">anything new?</text>
+<line x1="540" y1="290" x2="363" y2="300" stroke="#16a34a" stroke-width="1.8" marker-end="url(#g)"/>
+<text x="450" y="286" text-anchor="middle" font-size="10.5" fill="#16a34a">(holds… then) 1 msg</text>
+<line x1="360" y1="310" x2="537" y2="320" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="450" y="306" text-anchor="middle" font-size="10.5" fill="#475569">reconnect: anything new?</text>
+<line x1="540" y1="372" x2="363" y2="382" stroke="#16a34a" stroke-width="1.8" marker-end="url(#g)"/>
+<text x="450" y="368" text-anchor="middle" font-size="10.5" fill="#16a34a">1 msg</text>
+<text x="450" y="420" text-anchor="middle" font-size="12" fill="#334155">Server holds the request</text>
+<text x="450" y="437" text-anchor="middle" font-size="12" fill="#334155">until it has data, then the</text>
+<text x="450" y="454" text-anchor="middle" font-size="12" fill="#334155">client must reconnect again.</text><text x="750" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#16a34a">WebSocket</text>
+<rect x="620" y="85" width="80" height="30" rx="6" fill="#e0f2fe" stroke="#0284c7"/><text x="660" y="105" text-anchor="middle" font-size="12">Browser</text>
+<rect x="800" y="85" width="80" height="30" rx="6" fill="#f1f5f9" stroke="#64748b"/><text x="840" y="105" text-anchor="middle" font-size="12">Server</text>
+<line x1="660" y1="115" x2="660" y2="390" stroke="#94a3b8" stroke-dasharray="4 4"/><line x1="840" y1="115" x2="840" y2="390" stroke="#94a3b8" stroke-dasharray="4 4"/>
+<line x1="660" y1="140" x2="837" y2="150" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="750" y="136" text-anchor="middle" font-size="10.5" fill="#475569">GET Upgrade: websocket</text>
+<line x1="840" y1="160" x2="663" y2="170" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="750" y="156" text-anchor="middle" font-size="10.5" fill="#475569">101 Switching Protocols</text>
+<line x1="840" y1="205" x2="663" y2="210" stroke="#2563eb" stroke-width="1.8" marker-end="url(#b)"/>
+<text x="750" y="201" text-anchor="middle" font-size="10.5" fill="#2563eb">msg</text>
+<line x1="660" y1="235" x2="837" y2="240" stroke="#2563eb" stroke-width="1.8" marker-end="url(#b)"/>
+<text x="750" y="231" text-anchor="middle" font-size="10.5" fill="#2563eb">msg</text>
+<line x1="840" y1="255" x2="663" y2="260" stroke="#2563eb" stroke-width="1.8" marker-end="url(#b)"/>
+<text x="750" y="251" text-anchor="middle" font-size="10.5" fill="#2563eb">msg</text>
+<line x1="840" y1="300" x2="663" y2="305" stroke="#2563eb" stroke-width="1.8" marker-end="url(#b)"/>
+<text x="750" y="296" text-anchor="middle" font-size="10.5" fill="#2563eb">msg</text>
+<line x1="660" y1="320" x2="837" y2="325" stroke="#2563eb" stroke-width="1.8" marker-end="url(#b)"/>
+<text x="750" y="316" text-anchor="middle" font-size="10.5" fill="#2563eb">msg</text>
+<line x1="840" y1="360" x2="663" y2="365" stroke="#2563eb" stroke-width="1.8" marker-end="url(#b)"/>
+<text x="750" y="356" text-anchor="middle" font-size="10.5" fill="#2563eb">msg</text>
+<text x="750" y="420" text-anchor="middle" font-size="12" fill="#334155">One handshake, then ONE open</text>
+<text x="750" y="437" text-anchor="middle" font-size="12" fill="#334155">connection. Either side sends</text>
+<text x="750" y="454" text-anchor="middle" font-size="12" fill="#334155">any time (full duplex).</text><rect x="663" y="185" width="174" height="200" rx="8" fill="#dcfce7" fill-opacity="0.35" stroke="#16a34a" stroke-dasharray="4 3"/>
+</svg>

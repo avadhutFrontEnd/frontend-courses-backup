@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 385" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs><rect width="900" height="385" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Without an index vs with an index</text>
+<text x="225" y="66" text-anchor="middle" font-size="15" font-weight="700" fill="#dc2626">Full table scan</text>
+<text x="225" y="86" text-anchor="middle" font-size="12" fill="#475569">WHERE email = 'john@x.com'</text>
+<rect x="30" y="100" width="88" height="52" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+<text x="74" y="122" text-anchor="middle" font-size="12" font-weight="700">page 1</text><text x="74" y="140" text-anchor="middle" font-size="10" fill="#475569">~100 rows, read</text>
+<rect x="130" y="100" width="88" height="52" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+<text x="174" y="122" text-anchor="middle" font-size="12" font-weight="700">page 2</text><text x="174" y="140" text-anchor="middle" font-size="10" fill="#475569">~100 rows, read</text>
+<rect x="230" y="100" width="88" height="52" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+<text x="274" y="122" text-anchor="middle" font-size="12" font-weight="700">page 3</text><text x="274" y="140" text-anchor="middle" font-size="10" fill="#475569">~100 rows, read</text>
+<rect x="330" y="100" width="88" height="52" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+<text x="374" y="122" text-anchor="middle" font-size="12" font-weight="700">page 4</text><text x="374" y="140" text-anchor="middle" font-size="10" fill="#475569">~100 rows, read</text>
+<rect x="30" y="162" width="88" height="52" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+<text x="74" y="184" text-anchor="middle" font-size="12" font-weight="700">page 5</text><text x="74" y="202" text-anchor="middle" font-size="10" fill="#475569">~100 rows, read</text>
+<rect x="130" y="162" width="88" height="52" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+<text x="174" y="184" text-anchor="middle" font-size="12" font-weight="700">page 6</text><text x="174" y="202" text-anchor="middle" font-size="10" fill="#475569">~100 rows, read</text>
+<rect x="230" y="162" width="88" height="52" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+<text x="274" y="184" text-anchor="middle" font-size="12" font-weight="700">page 7</text><text x="274" y="202" text-anchor="middle" font-size="10" fill="#475569">~100 rows, read</text>
+<rect x="330" y="162" width="88" height="52" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+<text x="374" y="184" text-anchor="middle" font-size="12" font-weight="700">page 8</text><text x="374" y="202" text-anchor="middle" font-size="10" fill="#475569">~100 rows, read</text>
+<rect x="30" y="224" width="88" height="52" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+<text x="74" y="246" text-anchor="middle" font-size="12" font-weight="700">page 9</text><text x="74" y="264" text-anchor="middle" font-size="10" fill="#475569">~100 rows, read</text>
+<rect x="130" y="224" width="88" height="52" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+<text x="174" y="246" text-anchor="middle" font-size="12" font-weight="700">page 10</text><text x="174" y="264" text-anchor="middle" font-size="10" fill="#475569">~100 rows, read</text>
+<rect x="230" y="224" width="88" height="52" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+<text x="274" y="246" text-anchor="middle" font-size="12" font-weight="700">page 11</text><text x="274" y="264" text-anchor="middle" font-size="10" fill="#475569">found ✓</text>
+<rect x="330" y="224" width="88" height="52" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+<text x="374" y="246" text-anchor="middle" font-size="12" font-weight="700">page 12</text><text x="374" y="264" text-anchor="middle" font-size="10" fill="#475569">~100 rows, read</text>
+<text x="225" y="310" text-anchor="middle" font-size="12" fill="#991b1b">Read EVERY page (disk → RAM) and check every row</text>
+<text x="225" y="328" text-anchor="middle" font-size="12" fill="#991b1b">100M rows ≈ 1M pages ≈ seconds per query</text>
+<line x1="450" y1="55" x2="450" y2="340" stroke="#e2e8f0" stroke-width="2"/>
+<text x="675" y="66" text-anchor="middle" font-size="15" font-weight="700" fill="#16a34a">Index lookup</text>
+<rect x="490" y="100" width="150" height="150" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="565" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Index on email</text>
+<text x="502" y="154" font-size="11" font-family="monospace">alice@… → page 7</text>
+<text x="502" y="180" font-size="11" font-family="monospace">bob@… → page 2</text>
+<text x="502" y="206" font-size="11" font-family="monospace" font-weight="700">john@… → page 11</text>
+<text x="502" y="232" font-size="11" font-family="monospace">zara@… → page 4</text>
+<line x1="640" y1="200" x2="738" y2="180" stroke="#16a34a" stroke-width="2.5" marker-end="url(#g)"/>
+<rect x="740" y="150" width="110" height="60" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="795" y="175" text-anchor="middle" font-size="12" font-weight="700">page 11</text><text x="795" y="193" text-anchor="middle" font-size="10" fill="#166534">read ONLY this</text>
+<text x="675" y="290" text-anchor="middle" font-size="12" fill="#166534">Index says where the row lives → read a few pages</text>
+<text x="675" y="308" text-anchor="middle" font-size="12" fill="#166534">Measured (SQLite, 1M rows): 46 ms → 0.004 ms</text>
+<text x="450" y="365" text-anchor="middle" font-size="13" fill="#475569">An index is like the index at the back of a textbook: look up the word, jump straight to the page.</text>
+</svg>

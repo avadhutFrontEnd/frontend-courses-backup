@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="900" height="330" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">How replicas actually catch up</text>
+<g font-size="12">
+<rect x="25" y="60" width="270" height="230" rx="12" fill="#dbeafe" stroke="#2563eb"/>
+<text x="160" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">Read repair</text>
+<text x="40" y="115" fill="#1e3a8a">During a read, the coordinator</text><text x="40" y="133" fill="#1e3a8a">notices Replica 3 returned an</text><text x="40" y="151" fill="#1e3a8a">old version…</text>
+<text x="40" y="180" fill="#1e3a8a">…and writes the newer value</text><text x="40" y="198" fill="#1e3a8a">back to it in the background.</text>
+<text x="40" y="240" font-weight="700" fill="#1e3a8a">Fixes data that is READ.</text>
+<rect x="315" y="60" width="270" height="230" rx="12" fill="#fef3c7" stroke="#d97706"/>
+<text x="450" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#92400e">Hinted handoff</text>
+<text x="330" y="115" fill="#78350f">Replica 3 is down. Another node</text><text x="330" y="133" fill="#78350f">accepts its writes and keeps a</text><text x="330" y="151" fill="#78350f">"hint": deliver to Replica 3.</text>
+<text x="330" y="180" fill="#78350f">When Replica 3 comes back, the</text><text x="330" y="198" fill="#78350f">hints are replayed to it.</text>
+<text x="330" y="240" font-weight="700" fill="#78350f">Keeps writes available during</text><text x="330" y="258" font-weight="700" fill="#78350f">short outages.</text>
+<rect x="605" y="60" width="270" height="230" rx="12" fill="#dcfce7" stroke="#16a34a"/>
+<text x="740" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">Anti-entropy (Merkle trees)</text>
+<text x="620" y="115" fill="#14532d">A background job compares</text><text x="620" y="133" fill="#14532d">replicas using trees of hashes.</text>
+<text x="620" y="162" fill="#14532d">Matching top hash → identical,</text><text x="620" y="180" fill="#14532d">skip. Different → walk down to</text><text x="620" y="198" fill="#14532d">find and copy only what differs.</text>
+<text x="620" y="240" font-weight="700" fill="#14532d">Fixes data that is NEVER read.</text></g>
+<text x="450" y="315" text-anchor="middle" font-size="13" fill="#475569">These three mechanisms (from Amazon's Dynamo paper, used by Cassandra and others) are what make "eventually" actually happen.</text>
+</svg>

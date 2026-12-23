@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect width="900" height="400" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">How a user reaches the closest PoP</text>
+<line x1="450" y1="55" x2="450" y2="375" stroke="#e2e8f0" stroke-width="2"/>
+
+<text x="225" y="68" text-anchor="middle" font-size="16" font-weight="700" fill="#2563eb">DNS-based routing</text>
+<text x="225" y="88" text-anchor="middle" font-size="12" fill="#475569">each PoP has its OWN IP address</text>
+<rect x="30" y="120" width="120" height="44" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="90" y="140" text-anchor="middle" font-size="13">User in Mumbai</text><text x="90" y="156" text-anchor="middle" font-size="11" fill="#0369a1">cdn.example.com?</text>
+<rect x="270" y="120" width="160" height="44" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="350" y="140" text-anchor="middle" font-size="13" fill="#4c1d95" font-weight="600">CDN's DNS server</text><text x="350" y="156" text-anchor="middle" font-size="11" fill="#5b21b6">"user is near Mumbai"</text>
+<line x1="150" y1="134" x2="267" y2="134" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><text x="208" y="127" text-anchor="middle" font-size="11">① lookup</text>
+<line x1="268" y1="152" x2="153" y2="152" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><text x="208" y="172" text-anchor="middle" font-size="11" font-family="monospace">② 203.0.113.10</text>
+<g font-size="12" text-anchor="middle">
+<rect x="30" y="250" width="120" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/><text x="90" y="271" font-weight="700" fill="#166534">PoP Mumbai</text><text x="90" y="289" font-family="monospace" font-size="11">203.0.113.10</text>
+<rect x="165" y="250" width="120" height="50" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="225" y="271" font-weight="600" fill="#92400e">PoP London</text><text x="225" y="289" font-family="monospace" font-size="11">198.51.100.7</text>
+<rect x="300" y="250" width="120" height="50" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="360" y="271" font-weight="600" fill="#92400e">PoP Virginia</text><text x="360" y="289" font-family="monospace" font-size="11">192.0.2.55</text></g>
+<line x1="90" y1="166" x2="90" y2="246" stroke="#16a34a" stroke-width="2.5" marker-end="url(#g)"/><text x="98" y="210" font-size="11" fill="#166534">③ connect to that IP</text>
+<text x="225" y="335" text-anchor="middle" font-size="12" fill="#334155">✓ Fine-grained control (load, cost, health)</text>
+<text x="225" y="355" text-anchor="middle" font-size="12" fill="#334155">✕ DNS answers are cached (TTL), so failover is slower</text>
+
+<text x="675" y="68" text-anchor="middle" font-size="16" font-weight="700" fill="#d97706">Anycast</text>
+<text x="675" y="88" text-anchor="middle" font-size="12" fill="#475569">ALL PoPs announce the SAME IP address</text>
+<rect x="615" y="120" width="120" height="44" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="675" y="140" text-anchor="middle" font-size="13">User in Mumbai</text><text x="675" y="156" text-anchor="middle" font-size="11" font-family="monospace" fill="#0369a1">→ 104.16.0.1</text>
+<rect x="545" y="185" width="260" height="34" rx="8" fill="#f1f5f9" stroke="#94a3b8"/><text x="675" y="207" text-anchor="middle" font-size="12" fill="#334155">Internet routing (BGP) picks the nearest</text>
+<line x1="675" y1="164" x2="675" y2="182" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<g font-size="12" text-anchor="middle">
+<rect x="480" y="250" width="120" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/><text x="540" y="271" font-weight="700" fill="#166534">PoP Mumbai</text><text x="540" y="289" font-family="monospace" font-size="11">104.16.0.1</text>
+<rect x="615" y="250" width="120" height="50" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="675" y="271" font-weight="600" fill="#92400e">PoP London</text><text x="675" y="289" font-family="monospace" font-size="11">104.16.0.1</text>
+<rect x="750" y="250" width="120" height="50" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="810" y="271" font-weight="600" fill="#92400e">PoP Virginia</text><text x="810" y="289" font-family="monospace" font-size="11">104.16.0.1</text></g>
+<line x1="620" y1="220" x2="555" y2="246" stroke="#16a34a" stroke-width="2.5" marker-end="url(#g)"/>
+<text x="675" y="335" text-anchor="middle" font-size="12" fill="#334155">✓ Automatic failover: a dead PoP stops announcing</text>
+<text x="675" y="355" text-anchor="middle" font-size="12" fill="#334155">✓ Spreads attack traffic across all PoPs</text>
+</svg>

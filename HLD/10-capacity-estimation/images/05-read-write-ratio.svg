@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+<rect width="900" height="360" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Read-to-write ratio decides the architecture</text>
+<line x1="450" y1="55" x2="450" y2="335" stroke="#e2e8f0" stroke-width="2"/>
+<text x="225" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#0284c7">Read-heavy (100 : 1)</text>
+<text x="225" y="90" text-anchor="middle" font-size="12" fill="#64748b">feeds, URL shortener, product pages, news</text>
+<g font-size="12" text-anchor="middle">
+<rect x="40" y="110" width="110" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="95" y="135">Clients</text>
+<rect x="190" y="110" width="110" height="40" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="245" y="128">CDN + cache</text><text x="245" y="143" fill="#166534" font-size="11">absorbs ~90%+</text>
+<rect x="340" y="100" width="90" height="26" rx="6" fill="#f1f5f9" stroke="#64748b"/><text x="385" y="118" font-size="11">replica</text>
+<rect x="340" y="134" width="90" height="26" rx="6" fill="#f1f5f9" stroke="#64748b"/><text x="385" y="152" font-size="11">replica</text>
+<rect x="340" y="190" width="90" height="34" rx="6" fill="#ede9fe" stroke="#7c3aed"/><text x="385" y="212" font-size="11">primary</text></g>
+<line x1="150" y1="130" x2="187" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><line x1="300" y1="125" x2="337" y2="115" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/><line x1="300" y1="135" x2="337" y2="145" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M95,150 Q95,207 337,207" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a)"/><text x="190" y="224" font-size="11" fill="#5b21b6">few writes</text>
+<g font-size="12" fill="#334155"><text x="40" y="260">→ cache aggressively, add read replicas</text><text x="40" y="280">→ denormalise, precompute views</text><text x="40" y="300">→ secondary indexes are cheap relative to reads</text><text x="40" y="320">→ eventual consistency is usually OK</text></g>
+<text x="675" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#d97706">Write-heavy (1 : 1 or more writes)</text>
+<text x="675" y="90" text-anchor="middle" font-size="12" fill="#64748b">logs, metrics, IoT, chat messages, clicks</text>
+<g font-size="12" text-anchor="middle">
+<rect x="490" y="110" width="110" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="545" y="135">Producers</text>
+<rect x="640" y="110" width="100" height="40" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="690" y="128">Queue</text><text x="690" y="143" font-size="11" fill="#92400e">buffers spikes</text>
+<rect x="780" y="100" width="90" height="26" rx="6" fill="#ede9fe" stroke="#7c3aed"/><text x="825" y="118" font-size="11">shard 1</text>
+<rect x="780" y="134" width="90" height="26" rx="6" fill="#ede9fe" stroke="#7c3aed"/><text x="825" y="152" font-size="11">shard 2</text>
+<rect x="780" y="168" width="90" height="26" rx="6" fill="#ede9fe" stroke="#7c3aed"/><text x="825" y="186" font-size="11">shard 3</text></g>
+<line x1="600" y1="130" x2="637" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><line x1="740" y1="125" x2="777" y2="113" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/><line x1="740" y1="130" x2="777" y2="147" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/><line x1="740" y1="138" x2="777" y2="181" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/>
+<g font-size="12" fill="#334155"><text x="490" y="260">→ shard / partition writes (consistent hashing)</text><text x="490" y="280">→ queues and batching</text><text x="490" y="300">→ append-only / LSM-tree stores (Cassandra)</text><text x="490" y="320">→ keep indexes few: each one slows writes</text></g>
+</svg>

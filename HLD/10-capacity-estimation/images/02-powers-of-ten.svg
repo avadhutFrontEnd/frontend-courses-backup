@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="900" height="400" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Numbers to know by heart</text>
+<g font-size="13">
+<text x="30" y="68" font-weight="700" fill="#0f172a">Powers of ten</text>
+<rect x="30" y="78" width="420" height="30" fill="#f1f5f9"/><g font-weight="700" fill="#334155"><text x="45" y="98">Power</text><text x="150" y="98">Name</text><text x="290" y="98">Bytes</text></g>
+<g font-family="monospace" fill="#0f172a"><text x="45" y="132">10³</text><text x="45" y="162">10⁶</text><text x="45" y="192">10⁹</text><text x="45" y="222">10¹²</text><text x="45" y="252">10¹⁵</text></g>
+<g fill="#334155"><text x="150" y="132">thousand</text><text x="150" y="162">million</text><text x="150" y="192">billion</text><text x="150" y="222">trillion</text><text x="150" y="252">quadrillion</text></g>
+<g fill="#7c3aed" font-weight="700"><text x="290" y="132">KB</text><text x="290" y="162">MB</text><text x="290" y="192">GB</text><text x="290" y="222">TB</text><text x="290" y="252">PB</text></g>
+<g stroke="#e2e8f0"><line x1="30" y1="140" x2="450" y2="140"/><line x1="30" y1="170" x2="450" y2="170"/><line x1="30" y1="200" x2="450" y2="200"/><line x1="30" y1="230" x2="450" y2="230"/></g>
+<text x="30" y="285" font-size="12" fill="#475569">Ignore 1 KB = 1,024 bytes: 1,000 is close enough here.</text>
+<text x="30" y="305" font-size="12" fill="#475569">Example: 50 TB = 50 × 10¹² = 5 × 10¹³ bytes.</text>
+<text x="490" y="68" font-weight="700" fill="#0f172a">Time</text>
+<rect x="490" y="78" width="380" height="30" fill="#f1f5f9"/><g font-weight="700" fill="#334155"><text x="505" y="98">Period</text><text x="660" y="98">Seconds (≈)</text></g>
+<g fill="#334155"><text x="505" y="132">1 day</text><text x="505" y="162">1 month</text><text x="505" y="192">1 year</text></g>
+<g font-family="monospace" fill="#0f172a"><text x="660" y="132">86,400 ≈ 10⁵</text><text x="660" y="162">2.6 M ≈ 2.5 × 10⁶</text><text x="660" y="192">31.5 M ≈ 3 × 10⁷</text></g>
+<g stroke="#e2e8f0"><line x1="490" y1="140" x2="870" y2="140"/><line x1="490" y1="170" x2="870" y2="170"/></g>
+<rect x="490" y="215" width="380" height="100" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+<text x="505" y="240" font-weight="700" fill="#166534">Handy shortcuts</text>
+<text x="505" y="262" font-size="12" fill="#14532d">1 M requests/day ≈ 12 per second</text>
+<text x="505" y="282" font-size="12" fill="#14532d">1 B requests/day ≈ 12,000 per second</text>
+<text x="505" y="302" font-size="12" fill="#14532d">1 per second ≈ 86 K per day ≈ 2.6 M per month</text></g>
+<rect x="30" y="335" width="840" height="48" rx="10" fill="#fef3c7" stroke="#d97706"/>
+<text x="450" y="356" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">Availability: 99.9% ≈ 8.8 h down/year (43 min/month) · 99.99% ≈ 53 min/year · 99.999% ≈ 5 min/year</text>
+<text x="450" y="374" text-anchor="middle" font-size="12" fill="#78350f">Each extra "nine" cuts allowed downtime by 10×</text>
+</svg>

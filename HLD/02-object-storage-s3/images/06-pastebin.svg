@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect width="900" height="360" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Example: Pastebin. Data in S3, metadata in your DB.</text>
+<rect x="30" y="140" width="120" height="56" rx="10" fill="#e0f2fe" stroke="#0284c7"/><text x="90" y="173" text-anchor="middle" font-size="14" font-weight="600">Client</text>
+<rect x="330" y="60" width="200" height="60" rx="10" fill="#f1f5f9" stroke="#64748b"/><text x="430" y="86" text-anchor="middle" font-size="14" font-weight="600">App server</text><text x="430" y="104" text-anchor="middle" font-size="11" fill="#475569">issues pre-signed URLs</text>
+<rect x="660" y="50" width="210" height="110" rx="10" fill="#ede9fe" stroke="#7c3aed"/><text x="765" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">Metadata DB</text>
+<g font-size="11" font-family="monospace" fill="#4c1d95"><text x="675" y="98">id:       abc</text><text x="675" y="115">s3_key:   pastes/abc.txt</text><text x="675" y="132">owner:    user42</text><text x="675" y="149">expires:  2027-01-01</text></g>
+<rect x="330" y="230" width="200" height="70" rx="10" fill="#fff7ed" stroke="#ea580c"/><text x="430" y="258" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">S3 bucket</text><text x="430" y="278" text-anchor="middle" font-size="11" font-family="monospace" fill="#9a3412">pastes/abc.txt (up to GBs)</text>
+<line x1="150" y1="155" x2="327" y2="95" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><text x="150" y="105" font-size="12">① get upload URL</text>
+<line x1="150" y1="185" x2="327" y2="255" stroke="#16a34a" stroke-width="3" marker-end="url(#g)"/><text x="150" y="280" font-size="12" fill="#166534">② upload content directly</text>
+<line x1="530" y1="90" x2="657" y2="100" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><text x="593" y="84" text-anchor="middle" font-size="12">③ save row</text>
+<rect x="560" y="210" width="310" height="110" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="575" y="234" font-size="13" font-weight="700" fill="#0f172a">Reading pastebin.com/abc</text>
+<text x="575" y="256" font-size="12" fill="#334155">1. DB lookup "abc" → s3_key (fast, tiny)</text>
+<text x="575" y="276" font-size="12" fill="#334155">2. Client downloads content from S3</text>
+<text x="575" y="294" font-size="12" fill="#334155">    (pre-signed GET, or via a CDN)</text>
+<text x="575" y="312" font-size="12" fill="#334155">Search, list, filter → the DB, never S3</text>
+<text x="450" y="345" text-anchor="middle" font-size="13" fill="#475569">Rule: big immutable blobs → object store. Small queryable facts about them → database.</text>
+</svg>

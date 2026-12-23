@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="880" height="500" fill="#ffffff"/>
+<text x="440.0" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Adding a server</text>
+
+<text x="225" y="85" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Before: 4 servers</text>
+<circle cx="225" cy="270" r="140" fill="none" stroke="#cbd5e1" stroke-width="14"/>
+<path d="M103.8,200.0 A140,140 0 0 1 295.0,148.8" fill="none" stroke="#2563eb" stroke-width="14" stroke-opacity="0.45"/>
+<path d="M295.0,148.8 A140,140 0 0 1 346.2,340.0" fill="none" stroke="#d97706" stroke-width="14" stroke-opacity="0.45"/>
+<path d="M346.2,340.0 A140,140 0 0 1 155.0,391.2" fill="none" stroke="#16a34a" stroke-width="14" stroke-opacity="0.45"/>
+<path d="M155.0,391.2 A140,140 0 0 1 103.8,200.0" fill="none" stroke="#7c3aed" stroke-width="14" stroke-opacity="0.45"/>
+<path d="M204.9,155.8 A116,116 0 0 1 277.7,166.6" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-opacity="0.9"/>
+<path d="M339.2,249.9 A116,116 0 0 1 328.4,322.7" fill="none" stroke="#d97706" stroke-width="2.5" stroke-opacity="0.9"/>
+<path d="M245.1,384.2 A116,116 0 0 1 172.3,373.4" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-opacity="0.9"/>
+<path d="M110.8,290.1 A116,116 0 0 1 121.6,217.3" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-opacity="0.9"/>
+<rect x="284.0" y="137.8" width="22" height="22" rx="4" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+<text x="310.0" y="127.8" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">s0</text>
+<rect x="335.2" y="329.0" width="22" height="22" rx="4" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+<text x="372.2" y="360.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">s1</text>
+<rect x="144.0" y="380.2" width="22" height="22" rx="4" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+<text x="140.0" y="422.2" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">s2</text>
+<rect x="92.8" y="189.0" width="22" height="22" rx="4" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+<text x="77.8" y="190.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">s3</text>
+<circle cx="200.7" cy="132.1" r="8" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+<text x="209.0" y="184.4" text-anchor="middle" font-size="13" font-weight="600" fill="#334155">k0</text>
+<circle cx="362.9" cy="245.7" r="8" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+<text x="315.6" y="259.0" text-anchor="middle" font-size="13" font-weight="600" fill="#334155">k1</text>
+<circle cx="249.3" cy="407.9" r="8" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+<text x="241.0" y="365.6" text-anchor="middle" font-size="13" font-weight="600" fill="#334155">k2</text>
+<circle cx="87.1" cy="294.3" r="8" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+<text x="134.4" y="291.0" text-anchor="middle" font-size="13" font-weight="600" fill="#334155">k3</text><text x="655" y="85" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">After: add s4</text>
+<circle cx="655" cy="270" r="140" fill="none" stroke="#cbd5e1" stroke-width="14"/>
+<path d="M533.8,200.0 A140,140 0 0 1 679.3,132.1" fill="none" stroke="#db2777" stroke-width="14" stroke-opacity="0.45"/>
+<path d="M679.3,132.1 A140,140 0 0 1 725.0,148.8" fill="none" stroke="#2563eb" stroke-width="14" stroke-opacity="0.45"/>
+<path d="M725.0,148.8 A140,140 0 0 1 776.2,340.0" fill="none" stroke="#d97706" stroke-width="14" stroke-opacity="0.45"/>
+<path d="M776.2,340.0 A140,140 0 0 1 585.0,391.2" fill="none" stroke="#16a34a" stroke-width="14" stroke-opacity="0.45"/>
+<path d="M585.0,391.2 A140,140 0 0 1 533.8,200.0" fill="none" stroke="#7c3aed" stroke-width="14" stroke-opacity="0.45"/>
+<path d="M634.9,155.8 A116,116 0 0 1 669.1,154.9" fill="none" stroke="#db2777" stroke-width="2.5" stroke-opacity="0.9"/>
+<path d="M769.2,249.9 A116,116 0 0 1 758.4,322.7" fill="none" stroke="#d97706" stroke-width="2.5" stroke-opacity="0.9"/>
+<path d="M675.1,384.2 A116,116 0 0 1 602.3,373.4" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-opacity="0.9"/>
+<path d="M540.8,290.1 A116,116 0 0 1 551.6,217.3" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-opacity="0.9"/>
+<rect x="714.0" y="137.8" width="22" height="22" rx="4" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+<text x="740.0" y="127.8" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">s0</text>
+<rect x="765.2" y="329.0" width="22" height="22" rx="4" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+<text x="802.2" y="360.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">s1</text>
+<rect x="574.0" y="380.2" width="22" height="22" rx="4" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+<text x="570.0" y="422.2" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">s2</text>
+<rect x="522.8" y="189.0" width="22" height="22" rx="4" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+<text x="507.8" y="190.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">s3</text>
+<rect x="668.3" y="121.1" width="22" height="22" rx="4" fill="#db2777" stroke="#ffffff" stroke-width="2"/>
+<text x="684.5" y="107.6" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">s4 (new)</text>
+<circle cx="630.7" cy="132.1" r="8" fill="#dc2626" stroke="#dc2626" stroke-width="2.5"/>
+<text x="639.0" y="184.4" text-anchor="middle" font-size="13" font-weight="600" fill="#dc2626">k0</text>
+<circle cx="792.9" cy="245.7" r="8" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+<text x="745.6" y="259.0" text-anchor="middle" font-size="13" font-weight="600" fill="#334155">k1</text>
+<circle cx="679.3" cy="407.9" r="8" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+<text x="671.0" y="365.6" text-anchor="middle" font-size="13" font-weight="600" fill="#334155">k2</text>
+<circle cx="517.1" cy="294.3" r="8" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+<text x="564.4" y="291.0" text-anchor="middle" font-size="13" font-weight="600" fill="#334155">k3</text><text x="440" y="275" text-anchor="middle" font-size="30" fill="#475569">→</text>
+<text x="440.0" y="482" text-anchor="middle" font-size="13" fill="#475569">Only k0 moves (s0 → s4). k1, k2 and k3 do not move at all.</text>
+</svg>

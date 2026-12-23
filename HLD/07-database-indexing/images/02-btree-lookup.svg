@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect width="900" height="420" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">B+ tree index on age: WHERE age = 51</text>
+<g font-size="13" text-anchor="middle" font-family="monospace">
+<rect x="350" y="60" width="200" height="40" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/><text x="450" y="85">[ 30 | 50 | 90 ]</text>
+<rect x="60" y="150" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="145" y="175">[ 10 | 20 ]</text>
+<rect x="250" y="150" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="335" y="175">[ 35 | 42 ]</text>
+<rect x="440" y="150" width="190" height="40" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/><text x="535" y="175">[ 55 | 70 | 80 ]</text>
+<rect x="650" y="150" width="190" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="745" y="175">[ 95 | 99 ]</text></g>
+<g stroke="#94a3b8" stroke-width="1.5"><line x1="370" y1="100" x2="145" y2="148"/><line x1="420" y1="100" x2="335" y2="148"/><line x1="530" y1="100" x2="745" y2="148"/></g>
+<line x1="480" y1="100" x2="530" y2="146" stroke="#2563eb" stroke-width="3" marker-end="url(#b)"/>
+<text x="560" y="78" font-size="11" fill="#1e3a8a">① 50 ≤ 51 &lt; 90 → third child</text>
+<g font-size="11" text-anchor="middle">
+<rect x="440" y="250" width="90" height="60" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/><text x="485" y="272" font-weight="700">leaf</text><text x="485" y="288" font-family="monospace">50,51,51,53</text><text x="485" y="302" fill="#166534">→ rows</text>
+<rect x="540" y="250" width="90" height="60" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="585" y="272" font-weight="700">leaf</text><text x="585" y="288" font-family="monospace">55…69</text>
+<rect x="640" y="250" width="90" height="60" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="685" y="272" font-weight="700">leaf</text><text x="685" y="288" font-family="monospace">70…79</text>
+<rect x="740" y="250" width="90" height="60" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="785" y="272" font-weight="700">leaf</text><text x="785" y="288" font-family="monospace">80…89</text></g>
+<line x1="470" y1="190" x2="485" y2="246" stroke="#2563eb" stroke-width="3" marker-end="url(#b)"/>
+<text x="300" y="225" font-size="11" fill="#1e3a8a">② 51 &lt; 55 → leftmost child</text>
+<g stroke="#94a3b8" stroke-width="1.5"><line x1="560" y1="190" x2="585" y2="248"/><line x1="600" y1="190" x2="685" y2="248"/><line x1="625" y1="190" x2="785" y2="248"/></g>
+<rect x="440" y="340" width="90" height="40" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="485" y="365" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">data page 3</text>
+<line x1="485" y1="310" x2="485" y2="337" stroke="#d97706" stroke-width="2.5" marker-end="url(#a)"/><text x="500" y="330" font-size="11" fill="#92400e">③ fetch the row(s)</text>
+<rect x="30" y="250" width="380" height="130" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="45" y="273" font-size="13" font-weight="700" fill="#0f172a">Why it's fast</text>
+<text x="45" y="295" font-size="12" fill="#334155">• Every node is one disk page holding hundreds of keys</text>
+<text x="45" y="314" font-size="12" fill="#334155">• So the tree is very shallow: 3–4 levels can index</text>
+<text x="45" y="331" font-size="12" fill="#334155">  hundreds of millions of rows</text>
+<text x="45" y="350" font-size="12" fill="#334155">• Lookup = read ~3–4 pages instead of ~1,000,000</text>
+<text x="45" y="369" font-size="12" fill="#334155">• Top levels are usually cached in RAM already</text>
+<text x="450" y="405" text-anchor="middle" font-size="12" fill="#475569">(Keys are kept SORTED. That's what makes ranges, ORDER BY and prefix searches cheap too.)</text>
+</svg>

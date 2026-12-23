@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+<rect width="900" height="360" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">The trick: split numbers into "digits" and "powers of ten"</text>
+<g font-family="monospace" font-size="15">
+<rect x="30" y="55" width="840" height="44" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><text x="45" y="83" fill="#334155">① 150,000,000 × 0.5 × 2 ÷ 86,400</text><text x="560" y="83" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#64748b">hard to do in your head</text>
+<rect x="30" y="110" width="840" height="44" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><text x="45" y="138" fill="#334155">② 1.5×10⁸ × 0.5 × 2 × 10⁻⁵</text><text x="560" y="138" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#64748b">86,400 ≈ 10⁵, and ÷ 10⁵ = × 10⁻⁵</text>
+<rect x="30" y="165" width="410" height="44" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="45" y="193" fill="#4c1d95">③ digits: 1.5 × 0.5 × 2 = 1.5</text>
+<rect x="460" y="165" width="410" height="44" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="475" y="193" fill="#0c4a6e">powers: 10⁸⁻⁵ = 10³</text>
+<rect x="30" y="220" width="840" height="44" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="45" y="248" fill="#14532d" font-weight="700">④ 1.5 × 10³ ≈ 1,500 tweets per second at peak</text></g>
+<text x="450" y="295" text-anchor="middle" font-size="13" fill="#334155">Multiplying powers of ten = ADD exponents · dividing = SUBTRACT exponents</text>
+<text x="450" y="318" text-anchor="middle" font-size="13" fill="#334155">Round freely (86,400 → 10⁵, 365 → 400): you only need to be within ~10× of the truth</text>
+<text x="450" y="341" text-anchor="middle" font-size="12" fill="#64748b">Exact answer: 1,736 per second. Rounded answer: 1,500. Same design decision either way.</text>
+</svg>

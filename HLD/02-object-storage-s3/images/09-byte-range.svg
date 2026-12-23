@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect width="900" height="300" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Parallel downloads with byte-range GETs</text>
+<rect x="40" y="70" width="820" height="40" rx="6" fill="#fff7ed" stroke="#ea580c"/>
+<text x="450" y="95" text-anchor="middle" font-size="13" fill="#9a3412" font-weight="700">S3 object: big-dataset.parquet (4 GB)</text>
+<g stroke="#ea580c" stroke-width="2"><line x1="245" y1="70" x2="245" y2="110"/><line x1="450" y1="70" x2="450" y2="110"/><line x1="655" y1="70" x2="655" y2="110"/></g>
+<g font-size="11" text-anchor="middle" font-family="monospace" fill="#0f172a"><text x="142" y="132">Range: bytes=0-1GB</text><text x="347" y="132">bytes=1GB-2GB</text><text x="552" y="132">bytes=2GB-3GB</text><text x="757" y="132">bytes=3GB-4GB</text></g>
+<g stroke="#16a34a" stroke-width="2.5"><line x1="142" y1="140" x2="142" y2="185" marker-end="url(#g)"/><line x1="347" y1="140" x2="347" y2="185" marker-end="url(#g)"/><line x1="552" y1="140" x2="552" y2="185" marker-end="url(#g)"/><line x1="757" y1="140" x2="757" y2="185" marker-end="url(#g)"/></g>
+<g font-size="12" text-anchor="middle"><rect x="82" y="190" width="120" height="36" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="142" y="213">thread 1</text>
+<rect x="287" y="190" width="120" height="36" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="347" y="213">thread 2</text>
+<rect x="492" y="190" width="120" height="36" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="552" y="213">thread 3</text>
+<rect x="697" y="190" width="120" height="36" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="757" y="213">thread 4</text></g>
+<text x="450" y="258" text-anchor="middle" font-size="13" fill="#475569">Download chunks in parallel and join them, or fetch ONLY the bytes you need</text>
+<text x="450" y="278" text-anchor="middle" font-size="13" fill="#475569">(e.g. a Parquet footer, or seeking in a video).</text>
+</svg>

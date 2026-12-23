@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+<rect width="900" height="400" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">From users to requests per second</text>
+<g font-size="12" text-anchor="middle">
+<rect x="20" y="70" width="150" height="80" rx="10" fill="#e0f2fe" stroke="#0284c7"/><text x="95" y="96" font-weight="700">MAU</text><text x="95" y="116" fill="#0369a1">monthly active users</text><text x="95" y="136" font-family="monospace" fill="#0369a1">300 M</text>
+<rect x="200" y="70" width="150" height="80" rx="10" fill="#e0f2fe" stroke="#0284c7"/><text x="275" y="96" font-weight="700">DAU</text><text x="275" y="116" fill="#0369a1">× 50% use it daily</text><text x="275" y="136" font-family="monospace" fill="#0369a1">150 M</text>
+<rect x="380" y="70" width="150" height="80" rx="10" fill="#ede9fe" stroke="#7c3aed"/><text x="455" y="96" font-weight="700">Actions / day</text><text x="455" y="116" fill="#5b21b6">× 25% post × 2 each</text><text x="455" y="136" font-family="monospace" fill="#5b21b6">75 M tweets</text>
+<rect x="560" y="70" width="150" height="80" rx="10" fill="#f1f5f9" stroke="#64748b"/><text x="635" y="96" font-weight="700">Average RPS</text><text x="635" y="116" fill="#475569">÷ ~10⁵ s per day</text><text x="635" y="136" font-family="monospace" fill="#475569">≈ 750 /s</text>
+<rect x="740" y="70" width="140" height="80" rx="10" fill="#fee2e2" stroke="#dc2626"/><text x="810" y="96" font-weight="700" fill="#991b1b">Peak RPS</text><text x="810" y="116" fill="#991b1b">× peak factor 2</text><text x="810" y="136" font-family="monospace" fill="#991b1b">≈ 1,500 /s</text></g>
+<g stroke="#334155" stroke-width="2"><line x1="170" y1="110" x2="197" y2="110" marker-end="url(#a)"/><line x1="350" y1="110" x2="377" y2="110" marker-end="url(#a)"/><line x1="530" y1="110" x2="557" y2="110" marker-end="url(#a)"/><line x1="710" y1="110" x2="737" y2="110" marker-end="url(#a)"/></g>
+<rect x="20" y="180" width="860" height="56" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="450" y="205" text-anchor="middle" font-size="15" font-family="monospace" font-weight="700" fill="#0f172a">peak RPS = DAU × actions per user per day × peak factor ÷ 86,400</text>
+<text x="450" y="225" text-anchor="middle" font-size="12" fill="#475569">Design for the PEAK: that's where the system breaks, not at the average</text>
+<g font-size="12"><text x="20" y="270" font-weight="700" fill="#0f172a">Typical peak factors (assumptions, pick one and say it out loud)</text>
+<rect x="20" y="282" width="270" height="90" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="35" y="304" font-weight="700" fill="#92400e">Daily cycle</text><text x="35" y="324" fill="#78350f">most apps: 2–3× average</text><text x="35" y="342" fill="#78350f">maps at commute time: ~5×</text><text x="35" y="360" fill="#78350f">ride sharing weekend nights: ~2×</text>
+<rect x="315" y="282" width="270" height="90" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="330" y="304" font-weight="700" fill="#92400e">Events</text><text x="330" y="324" fill="#78350f">flash sale, ticket drop, live match:</text><text x="330" y="342" fill="#78350f">10–100× for minutes</text><text x="330" y="360" fill="#78350f">→ queues, rate limits, autoscaling</text>
+<rect x="610" y="282" width="270" height="90" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="625" y="304" font-weight="700" fill="#92400e">Only have MAU?</text><text x="625" y="324" fill="#78350f">DAU ≈ 20–50% of MAU</text><text x="625" y="342" fill="#78350f">(social / messaging apps sit</text><text x="625" y="360" fill="#78350f">at the high end)</text></g>
+</svg>

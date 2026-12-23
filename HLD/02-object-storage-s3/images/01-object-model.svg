@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="900" height="360" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">The object storage model: bucket → objects</text>
+<rect x="30" y="60" width="440" height="270" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="250" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#9a3412">Bucket: my-pastebin-prod   (region: ap-south-1)</text>
+<g font-size="12" font-family="monospace" fill="#0f172a">
+<rect x="50" y="105" width="400" height="34" rx="6" fill="#ffffff" stroke="#fdba74"/><text x="62" y="127">pastes/2026/abc123.txt</text>
+<rect x="50" y="147" width="400" height="34" rx="6" fill="#ffffff" stroke="#fdba74"/><text x="62" y="169">pastes/2026/xyz789.txt</text>
+<rect x="50" y="189" width="400" height="34" rx="6" fill="#ffffff" stroke="#fdba74"/><text x="62" y="211">avatars/user42.png</text>
+<rect x="50" y="231" width="400" height="34" rx="6" fill="#ffffff" stroke="#fdba74"/><text x="62" y="253">exports/report-q3.parquet</text></g>
+<text x="250" y="296" text-anchor="middle" font-size="12" fill="#9a3412">FLAT namespace: "pastes/2026/" is part of the key,</text>
+<text x="250" y="313" text-anchor="middle" font-size="12" fill="#9a3412">not a real folder. The "/" is just a character.</text>
+
+<rect x="510" y="60" width="360" height="270" rx="14" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="690" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">One object =</text>
+<rect x="530" y="105" width="320" height="52" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="545" y="126" font-size="13" font-weight="700" fill="#1e3a8a">Key</text><text x="545" y="145" font-size="12" font-family="monospace" fill="#1e3a8a">pastes/2026/abc123.txt</text>
+<rect x="530" y="165" width="320" height="62" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="545" y="186" font-size="13" font-weight="700" fill="#14532d">Data (bytes)</text><text x="545" y="205" font-size="12" fill="#14532d">any size, written once, read many times</text><text x="545" y="220" font-size="12" fill="#14532d">replaced as a whole, never edited in place</text>
+<rect x="530" y="235" width="320" height="76" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="545" y="256" font-size="13" font-weight="700" fill="#4c1d95">Metadata</text><text x="545" y="275" font-size="12" font-family="monospace" fill="#4c1d95">Content-Type: text/plain</text><text x="545" y="292" font-size="12" font-family="monospace" fill="#4c1d95">ETag, size, last-modified, tags…</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker></defs>
+<rect width="900" height="380" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Timeouts and deadline budgets</text>
+<text x="30" y="70" font-size="15" font-weight="700" fill="#dc2626">No timeout</text>
+<rect x="150" y="55" width="700" height="26" rx="4" fill="#fee2e2" stroke="#dc2626"/><text x="500" y="73" text-anchor="middle" font-size="12" fill="#991b1b">waiting… waiting… (worker blocked until the OS gives up: minutes)</text>
+<text x="30" y="118" font-size="15" font-weight="700" fill="#16a34a">2 s timeout</text>
+<rect x="150" y="103" width="140" height="26" rx="4" fill="#dcfce7" stroke="#16a34a"/><text x="220" y="121" text-anchor="middle" font-size="12" fill="#166534">wait max 2 s</text>
+<text x="300" y="121" font-size="12" fill="#166534">→ give up, free the worker, return an error or fallback quickly</text>
+<text x="30" y="175" font-size="15" font-weight="700" fill="#2563eb">Deadline propagation: one request, one budget</text>
+<g font-size="12" text-anchor="middle">
+<rect x="30" y="195" width="150" height="50" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="105" y="216">Browser</text><text x="105" y="234" font-size="11" fill="#0369a1">gives up after 5 s</text>
+<rect x="260" y="195" width="170" height="50" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="345" y="216">API gateway</text><text x="345" y="234" font-size="11" fill="#1e3a8a">budget 4.5 s</text>
+<rect x="510" y="195" width="170" height="50" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="595" y="216">Order service</text><text x="595" y="234" font-size="11" fill="#1e3a8a">remaining 3.8 s</text>
+<rect x="750" y="195" width="120" height="50" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="810" y="216">Payment</text><text x="810" y="234" font-size="11" fill="#1e3a8a">remaining 3.1 s</text></g>
+<line x1="180" y1="220" x2="257" y2="220" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><line x1="430" y1="220" x2="507" y2="220" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><line x1="680" y1="220" x2="747" y2="220" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="470" y="210" text-anchor="middle" font-size="10" font-family="monospace" fill="#475569">deadline: 10:00:04.5</text>
+<g font-size="12" fill="#334155">
+<text x="30" y="285">• Pass the <tspan font-weight="700">deadline</tspan> (or remaining time) down with each call (gRPC does this built in).</text>
+<text x="30" y="305">• Each hop uses <tspan font-weight="700">what's left</tspan>, never a fresh 30 s. If the budget is gone, stop: nobody is waiting for the answer.</text>
+<text x="30" y="325">• Inner timeouts must be SHORTER than outer ones, or the caller gives up while the callee keeps working (wasted work).</text>
+<text x="30" y="345">• Set timeouts from real latency: a bit above the dependency's p99 (e.g. p99 = 300 ms → timeout ≈ 500 ms–1 s).</text></g>
+</svg>

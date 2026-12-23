@@ -29,9 +29,8 @@ Understand:
 ### 2. Object Storage (Amazon S3)
 
 **Deep Dive into Amazon S3 Architecture and Engineering Principles – AWS**  
-Recommended for deeper understanding · about 52 minutes  
-Search on YouTube: `AWS reInvent 2024 STG302 Deep Dive Amazon S3`  
-[YouTube search](https://www.youtube.com/results?search_query=AWS+reInvent+2024+STG302+Deep+Dive+Amazon+S3)
+Recommended for deeper understanding · about 17 minutes  
+[YouTube search](https://www.youtube.com/watch?v=zplIwqWBhwg&utm)
 
 Understand:
 
@@ -138,13 +137,6 @@ Pay special attention to composite indexes. They show up often in real database 
 ### 8. Circuit Breaker and Retries
 
 **How Do Distributed Systems Stay Reliable? – ByteByteGo**  
-Recommended · about 10 minutes  
-[Watch on YouTube](https://www.youtube.com/watch?v=Qd9tJ3H_hPE)
-
-For circuit breakers in more depth:
-
-**Martin Fowler – Circuit Breaker Pattern**  
-[Watch on YouTube](https://www.youtube.com/watch?v=ADHcBxEXvFA)
 
 Understand:
 
@@ -159,8 +151,6 @@ Understand:
 ### 9. Idempotency
 
 **Idempotency – Stripe Engineering**  
-Recommended  
-[Watch on YouTube](https://www.youtube.com/watch?v=voUVLPFY5f4)
 
 Understand:
 

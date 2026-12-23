@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect width="900" height="470" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">The opening handshake: HTTP request → upgrade</text>
+<rect x="30" y="55" width="120" height="36" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="90" y="78" text-anchor="middle" font-size="14" font-weight="600">Browser</text>
+<rect x="750" y="55" width="120" height="36" rx="8" fill="#f1f5f9" stroke="#64748b"/><text x="810" y="78" text-anchor="middle" font-size="14" font-weight="600">Server</text>
+<line x1="90" y1="91" x2="90" y2="440" stroke="#94a3b8" stroke-dasharray="4 4"/><line x1="810" y1="91" x2="810" y2="440" stroke="#94a3b8" stroke-dasharray="4 4"/>
+<line x1="90" y1="110" x2="807" y2="110" stroke="#334155" stroke-width="1.5" marker-end="url(#a)"/><text x="450" y="104" text-anchor="middle" font-size="11" fill="#475569">TCP handshake (+ TLS for wss://), same as any HTTPS request</text>
+<rect x="150" y="125" width="600" height="118" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-size="12" font-family="monospace" fill="#0f172a"><text x="165" y="146">GET /chat HTTP/1.1</text><text x="165" y="163">Host: chat.example.com</text>
+<text x="165" y="180" fill="#2563eb" font-weight="700">Upgrade: websocket</text><text x="165" y="197" fill="#2563eb" font-weight="700">Connection: Upgrade</text>
+<text x="165" y="214" fill="#d97706" font-weight="700">Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==</text><text x="165" y="231">Sec-WebSocket-Version: 13</text></g>
+<line x1="90" y1="185" x2="147" y2="185" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><line x1="750" y1="185" x2="807" y2="185" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<rect x="150" y="260" width="600" height="84" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-size="12" font-family="monospace" fill="#0f172a"><text x="165" y="282" fill="#16a34a" font-weight="700">HTTP/1.1 101 Switching Protocols</text><text x="165" y="299">Upgrade: websocket</text><text x="165" y="316">Connection: Upgrade</text>
+<text x="165" y="333" fill="#d97706" font-weight="700">Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</text></g>
+<line x1="807" y1="300" x2="753" y2="300" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><line x1="147" y1="300" x2="93" y2="300" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<rect x="90" y="362" width="720" height="62" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+<text x="450" y="386" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">Same TCP connection stays open, now speaking WebSocket frames</text>
+<line x1="200" y1="405" x2="700" y2="405" stroke="#2563eb" stroke-width="2" marker-end="url(#b)"/><line x1="700" y1="414" x2="200" y2="414" stroke="#2563eb" stroke-width="2" marker-end="url(#b)"/>
+<text x="450" y="457" text-anchor="middle" font-size="12" fill="#475569">No new connection and no extra handshake: only the 1 HTTP request/response round trip on top of opening the connection.</text>
+</svg>

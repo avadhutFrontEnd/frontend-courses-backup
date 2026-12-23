@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="900" height="360" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Three real-time features: how many connections?</text>
+<g font-size="12">
+<text x="150" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#dc2626">Naive: one socket each</text>
+<rect x="30" y="85" width="240" height="40" rx="6" fill="#fee2e2" stroke="#dc2626"/><text x="150" y="110" text-anchor="middle">WS #1: chat</text>
+<rect x="30" y="135" width="240" height="40" rx="6" fill="#fee2e2" stroke="#dc2626"/><text x="150" y="160" text-anchor="middle">WS #2: notifications</text>
+<rect x="30" y="185" width="240" height="40" rx="6" fill="#fee2e2" stroke="#dc2626"/><text x="150" y="210" text-anchor="middle">WS #3: stock prices</text>
+<text x="150" y="255" text-anchor="middle" fill="#7f1d1d">3 TCP + TLS handshakes, 3× server</text><text x="150" y="272" text-anchor="middle" fill="#7f1d1d">memory, 3 things to reconnect</text>
+
+<text x="450" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#16a34a">Usual fix: one socket, app channels</text>
+<rect x="330" y="85" width="240" height="140" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="450" y="108" text-anchor="middle" font-weight="700" fill="#166534">1 WebSocket</text>
+<g font-family="monospace" font-size="11" fill="#14532d"><text x="345" y="135">{"ch":"chat", …}</text><text x="345" y="160">{"ch":"notify", …}</text><text x="345" y="185">{"ch":"stocks", …}</text></g>
+<text x="450" y="255" text-anchor="middle" fill="#14532d">You add a "channel" field yourself</text><text x="450" y="272" text-anchor="middle" fill="#14532d">(Socket.IO namespaces/rooms do this)</text>
+
+<text x="750" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb">HTTP/2: streams built in</text>
+<rect x="630" y="85" width="240" height="140" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="750" y="108" text-anchor="middle" font-weight="700" fill="#1e3a8a">1 TCP connection</text>
+<rect x="645" y="120" width="210" height="26" rx="4" fill="#ffffff" stroke="#93c5fd"/><text x="750" y="138" text-anchor="middle">stream 1: SSE chat</text>
+<rect x="645" y="152" width="210" height="26" rx="4" fill="#ffffff" stroke="#93c5fd"/><text x="750" y="170" text-anchor="middle">stream 3: SSE notifications</text>
+<rect x="645" y="184" width="210" height="26" rx="4" fill="#ffffff" stroke="#93c5fd"/><text x="750" y="202" text-anchor="middle">stream 5: POST /send</text>
+<text x="750" y="255" text-anchor="middle" fill="#1e3a8a">Protocol does the multiplexing.</text><text x="750" y="272" text-anchor="middle" fill="#1e3a8a">Good for mostly server → client push.</text></g>
+<text x="450" y="315" text-anchor="middle" font-size="13" fill="#475569">The WebSocket protocol has no built-in multiplexing, but in practice you rarely need more than one socket per tab.</text>
+<text x="450" y="337" text-anchor="middle" font-size="13" fill="#475569">(HTTP/2 "server push" is a different thing and browsers have removed it: use SSE for server push.)</text>
+</svg>

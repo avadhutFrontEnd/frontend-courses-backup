@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect width="900" height="400" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Idempotency end to end in a checkout</text>
+<g font-size="12" text-anchor="middle">
+<rect x="20" y="80" width="160" height="110" rx="10" fill="#e0f2fe" stroke="#0284c7"/><text x="100" y="104" font-weight="700">Browser</text><text x="100" y="126" fill="#0369a1">key = randomUUID()</text><text x="100" y="142" fill="#0369a1">once per checkout</text><text x="100" y="158" fill="#0369a1">button disabled</text><text x="100" y="174" fill="#0369a1">retries reuse key</text>
+<rect x="250" y="80" width="180" height="110" rx="10" fill="#f1f5f9" stroke="#64748b"/><text x="340" y="104" font-weight="700">Order / payment API</text><text x="340" y="126" fill="#475569">dedupe on key</text><text x="340" y="142" fill="#475569">order_id UNIQUE</text><text x="340" y="158" fill="#475569">payment state machine</text><text x="340" y="174" fill="#475569">pending → paid</text>
+<rect x="500" y="80" width="170" height="110" rx="10" fill="#ede9fe" stroke="#7c3aed"/><text x="585" y="104" font-weight="700">Payment provider</text><text x="585" y="126" fill="#5b21b6">(e.g. Stripe)</text><text x="585" y="146" fill="#5b21b6">receives OUR key too,</text><text x="585" y="162" fill="#5b21b6">so it dedupes</text><text x="585" y="178" fill="#5b21b6">on its side</text>
+<rect x="740" y="80" width="140" height="110" rx="10" fill="#fef3c7" stroke="#d97706"/><text x="810" y="104" font-weight="700">Webhook handler</text><text x="810" y="126" fill="#78350f">"payment succeeded"</text><text x="810" y="146" fill="#78350f">may arrive twice</text><text x="810" y="166" fill="#78350f">→ dedupe on event.id</text></g>
+<line x1="180" y1="135" x2="247" y2="135" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><line x1="430" y1="135" x2="497" y2="135" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<path d="M670,100 Q705,60 740,100" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<path d="M740,195 Q600,250 430,190" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/><text x="590" y="240" text-anchor="middle" font-size="11" fill="#92400e">mark order paid (only if still pending)</text>
+<rect x="20" y="270" width="860" height="110" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="35" y="293" font-size="13" font-weight="700" fill="#0f172a">Every hop that can be repeated must be safe to repeat:</text>
+<text x="35" y="315" font-size="12" fill="#334155">• Browser → API: Idempotency-Key header (double-clicks, refresh, automatic retries)</text>
+<text x="35" y="335" font-size="12" fill="#334155">• API → provider: pass a key derived from yours, so a crash-and-retry on your server can't double charge</text>
+<text x="35" y="355" font-size="12" fill="#334155">• Provider → webhook: store processed event IDs, and make state changes conditional: UPDATE … SET status='paid' WHERE status='pending'</text>
+</svg>

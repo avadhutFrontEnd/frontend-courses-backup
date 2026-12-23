@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker></defs>
+<rect width="900" height="380" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">DDoS protection: soak the flood at the edge</text>
+<g font-size="12" text-anchor="middle" fill="#ffffff" font-weight="700">
+<rect x="40" y="70" width="90" height="30" rx="6" fill="#dc2626"/><text x="85" y="90">botnet</text>
+<rect x="220" y="70" width="90" height="30" rx="6" fill="#dc2626"/><text x="265" y="90">botnet</text>
+<rect x="400" y="70" width="90" height="30" rx="6" fill="#dc2626"/><text x="445" y="90">botnet</text>
+<rect x="580" y="70" width="90" height="30" rx="6" fill="#dc2626"/><text x="625" y="90">botnet</text>
+<rect x="760" y="70" width="90" height="30" rx="6" fill="#dc2626"/><text x="805" y="90">botnet</text></g>
+<g stroke="#dc2626" stroke-width="2" opacity="0.7">
+<line x1="85" y1="100" x2="100" y2="165" marker-end="url(#r)"/><line x1="265" y1="100" x2="270" y2="165" marker-end="url(#r)"/><line x1="445" y1="100" x2="445" y2="165" marker-end="url(#r)"/><line x1="625" y1="100" x2="620" y2="165" marker-end="url(#r)"/><line x1="805" y1="100" x2="790" y2="165" marker-end="url(#r)"/></g>
+<rect x="230" y="120" width="440" height="22" rx="4" fill="#ffffff"/><text x="450" y="135" text-anchor="middle" font-size="12" fill="#991b1b">attack traffic to the same Anycast IP lands on whichever PoP is nearest to each bot</text>
+<g font-size="12" text-anchor="middle">
+<rect x="40" y="170" width="120" height="50" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="100" y="192" font-weight="600" fill="#92400e">PoP</text><text x="100" y="209" font-size="11" fill="#78350f">filters its share</text>
+<rect x="210" y="170" width="120" height="50" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="270" y="192" font-weight="600" fill="#92400e">PoP</text><text x="270" y="209" font-size="11" fill="#78350f">filters its share</text>
+<rect x="385" y="170" width="120" height="50" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="445" y="192" font-weight="600" fill="#92400e">PoP</text><text x="445" y="209" font-size="11" fill="#78350f">filters its share</text>
+<rect x="560" y="170" width="120" height="50" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="620" y="192" font-weight="600" fill="#92400e">PoP</text><text x="620" y="209" font-size="11" fill="#78350f">filters its share</text>
+<rect x="730" y="170" width="120" height="50" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="790" y="192" font-weight="600" fill="#92400e">PoP</text><text x="790" y="209" font-size="11" fill="#78350f">filters its share</text></g>
+<g stroke="#16a34a" stroke-width="2"><line x1="100" y1="220" x2="400" y2="278" marker-end="url(#g)"/><line x1="270" y1="220" x2="420" y2="278" marker-end="url(#g)"/><line x1="445" y1="220" x2="445" y2="278" marker-end="url(#g)"/><line x1="620" y1="220" x2="470" y2="278" marker-end="url(#g)"/><line x1="790" y1="220" x2="490" y2="278" marker-end="url(#g)"/></g>
+<rect x="370" y="282" width="150" height="44" rx="8" fill="#f1f5f9" stroke="#64748b"/><text x="445" y="303" text-anchor="middle" font-size="13" font-weight="600">Origin</text><text x="445" y="319" text-anchor="middle" font-size="11" fill="#166534">only clean traffic</text>
+<text x="450" y="355" text-anchor="middle" font-size="13" fill="#475569">The CDN's total network capacity is far larger than the attacker's, and no single site takes the whole flood.</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+<rect width="900" height="430" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Scaling WebSockets: many servers, one chat room</text>
+<g font-size="12" text-anchor="middle">
+<rect x="30" y="80" width="110" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7"/><text x="85" y="103">Alice</text>
+<rect x="30" y="190" width="110" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7"/><text x="85" y="213">Bob</text>
+<rect x="30" y="300" width="110" height="36" rx="6" fill="#e0f2fe" stroke="#0284c7"/><text x="85" y="323">Carol</text>
+<rect x="200" y="150" width="140" height="116" rx="10" fill="#fef3c7" stroke="#d97706"/><text x="270" y="180" font-weight="700" fill="#92400e">Load balancer</text><text x="270" y="200" fill="#78350f">supports Upgrade,</text><text x="270" y="216" fill="#78350f">long idle timeouts;</text><text x="270" y="232" fill="#78350f">spreads NEW</text><text x="270" y="248" fill="#78350f">connections</text>
+<rect x="410" y="70" width="170" height="60" rx="10" fill="#f1f5f9" stroke="#64748b"/><text x="495" y="95" font-weight="700">WS server 1</text><text x="495" y="113" fill="#475569">holds Alice's socket</text>
+<rect x="410" y="180" width="170" height="60" rx="10" fill="#f1f5f9" stroke="#64748b"/><text x="495" y="205" font-weight="700">WS server 2</text><text x="495" y="223" fill="#475569">holds Bob's socket</text>
+<rect x="410" y="290" width="170" height="60" rx="10" fill="#f1f5f9" stroke="#64748b"/><text x="495" y="315" font-weight="700">WS server 3</text><text x="495" y="333" fill="#475569">holds Carol's socket</text>
+<rect x="680" y="150" width="190" height="116" rx="10" fill="#fee2e2" stroke="#b91c1c"/><text x="775" y="180" font-weight="700" fill="#7f1d1d">Pub/Sub</text><text x="775" y="198" fill="#7f1d1d">(Redis, NATS, Kafka)</text><text x="775" y="222" font-family="monospace" font-size="11" fill="#7f1d1d">channel: room:42</text><text x="775" y="242" fill="#7f1d1d">all 3 servers subscribe</text></g>
+<g stroke="#94a3b8" stroke-width="1.5"><line x1="140" y1="98" x2="200" y2="175"/><line x1="140" y1="208" x2="200" y2="208"/><line x1="140" y1="318" x2="200" y2="240"/><line x1="340" y1="175" x2="410" y2="100"/><line x1="340" y1="208" x2="410" y2="210"/><line x1="340" y1="240" x2="410" y2="320"/></g>
+<line x1="580" y1="95" x2="680" y2="165" stroke="#dc2626" stroke-width="2.5" marker-end="url(#r)"/><text x="645" y="112" font-size="11" fill="#991b1b">① Alice says "hi":</text><text x="645" y="126" font-size="11" fill="#991b1b">PUBLISH room:42</text>
+<line x1="680" y1="210" x2="583" y2="210" stroke="#16a34a" stroke-width="2.5" marker-end="url(#g)"/>
+<line x1="680" y1="250" x2="583" y2="315" stroke="#16a34a" stroke-width="2.5" marker-end="url(#g)"/><text x="660" y="300" font-size="11" fill="#166534">② every subscribed server</text><text x="660" y="314" font-size="11" fill="#166534">pushes to its own sockets</text>
+<text x="450" y="385" text-anchor="middle" font-size="13" fill="#475569">Each connection is STATEFUL and pinned to one server, so servers need a shared message bus to reach users on other servers.</text>
+<text x="450" y="405" text-anchor="middle" font-size="13" fill="#475569">Also needed: heartbeats (ping/pong), reconnect with backoff, and a way to drain connections when deploying.</text>
+</svg>
