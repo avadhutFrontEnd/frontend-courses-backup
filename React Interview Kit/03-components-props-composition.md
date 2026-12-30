@@ -44,6 +44,17 @@ A component is a **reusable, self-contained piece of UI**. Think of it like a LE
 
 Every React application is a tree of components:
 
+```text
+App
+├── Header
+│   └── NavBar
+├── ProductPage
+│   ├── FilterPanel
+│   └── ProductGrid
+│       └── ProductCard (repeated)
+└── Footer
+```
+
 ![i03_01_ad58622e.png](assets/i03_01_ad58622e.png)
 
 There are two ways to create components: **functional** and **class-based**.
@@ -52,9 +63,7 @@ There are two ways to create components: **functional** and **class-based**.
 
 A functional component is a plain JavaScript function that takes `props` as input and returns JSX.
 
-jsx
-
-```
+```jsx
 function Greeting({ name }) {
   return <h1>Hello, {name}!</h1>;
 }
@@ -67,9 +76,7 @@ const Greeting = ({ name }) => <h1>Hello, {name}!</h1>;
 
 A class component extends `React.Component` and must have a `render()` method.
 
-jsx
-
-```
+```jsx
 class Greeting extends React.Component {
   render() {
     return <h1>Hello, {this.props.name}!</h1>;
@@ -79,8 +86,6 @@ class Greeting extends React.Component {
 
 ### Functional vs Class — The Complete Comparison
 
-Functional vs Class componentsFunctionalJust a function returning JSXHooks for state & effectsLess boilerplateThe modern defaultClassExtends React.Componentthis.state / lifecycle methodsMore verboseLegacy, still asked aboutvs
-
 *Everything a class did, hooks now do in a function — with less ceremony.*
 
 | Feature | Functional Component | Class Component |
@@ -89,7 +94,7 @@ Functional vs Class componentsFunctionalJust a function returning JSXHooks for s
 | State | `useState` hook | `this.state` + `this.setState()` |
 | Lifecycle | `useEffect` hook | `componentDidMount`, `componentDidUpdate`, etc. |
 | `this` keyword | Not needed | Required (`this.props`, `this.state`) |
-| Performance | Slightly better (no class overhead) | Slightly heavier |
+| Performance | No practical difference | No practical difference |
 | Readability | Simpler, less boilerplate | More verbose |
 | Modern React | Preferred standard since React 16.8 | Legacy — still needed for Error Boundaries |
 | Hooks support | Yes | No |
@@ -98,9 +103,7 @@ Functional vs Class componentsFunctionalJust a function returning JSXHooks for s
 
 Even though functional components are the standard today, you should know class components because:
 
-javascript
-
-```
+```text
 1. Error Boundaries can ONLY be class components (as of React 19)
 2. Many production codebases still have class components
 3. Interviewers test if you understand lifecycle methods
@@ -109,9 +112,7 @@ javascript
 
 **Quick class-to-functional conversion** — a common interview exercise:
 
-jsx
-
-```
+```jsx
 // CLASS
 class UserProfile extends React.Component {
   constructor(props) {
@@ -153,9 +154,7 @@ function UserProfile({ name }) {
 
 ### The Core Rules of Props
 
-javascript
-
-```
+```text
 Rule 1: Props flow ONE WAY — parent → child (unidirectional)
 Rule 2: Props are READ-ONLY — a child can never modify its own props
 Rule 3: You can pass ANYTHING as a prop — strings, numbers, objects, arrays, functions, even other components
@@ -163,21 +162,19 @@ Rule 3: You can pass ANYTHING as a prop — strings, numbers, objects, arrays, f
 
 ### Passing & Receiving Props
 
-jsx
-
-```
+```jsx
 // PARENT — passes data as props
 function App() {
   const user = { name: 'Alice', age: 30 };
 
   return (
     <UserCard
-      name={user.name}            {/* string */}
-      age={user.age}              {/* number */}
-      isAdmin={true}              {/* boolean */}
-      hobbies={['reading', 'coding']}  {/* array */}
-      address={{ city: 'NYC' }}   {/* object */}
-      onLogout={() => console.log('Bye')} {/* function */}
+      name={user.name}                     // string
+      age={user.age}                       // number
+      isAdmin={true}                       // boolean
+      hobbies={['reading', 'coding']}      // array
+      address={{ city: 'NYC' }}            // object
+      onLogout={() => console.log('Bye')}  // function
     />
   );
 }
@@ -205,9 +202,7 @@ function UserCard({ name, age, isAdmin, hobbies, onLogout }) {
 
 When a prop isn't provided, you can set fallback values:
 
-jsx
-
-```
+```jsx
 // Modern way — default parameters (recommended)
 function Button({ label = 'Click me', variant = 'primary', size = 'md' }) {
   return <button className={`btn btn-${variant} btn-${size}`}>{label}</button>;
@@ -219,13 +214,31 @@ function Button({ label = 'Click me', variant = 'primary', size = 'md' }) {
 <Button variant="danger" />       // Only changes variant
 ```
 
+> **React 19:** `defaultProps` on function components is ignored. Use default parameters. Class components still support `defaultProps`.
+
+### Type Checking: PropTypes vs TypeScript
+
+`PropTypes` checked props at runtime and logged console warnings in development. **React 19 ignores `propTypes` completely**, so new code uses TypeScript, which catches the mistake before the code runs.
+
+```tsx
+type ButtonProps = {
+  label: string;
+  variant?: 'primary' | 'danger';   // optional, only these two values
+  onClick: () => void;
+};
+
+function Button({ label, variant = 'primary', onClick }: ButtonProps) {
+  return <button className={`btn btn-${variant}`} onClick={onClick}>{label}</button>;
+}
+```
+
+TypeScript only checks code at build time. Data from an API still needs a runtime check, for example with Zod. More in [Chapter 66](66-typescript-with-react.md).
+
 ### The Spread Operator for Props
 
 When you have an object that matches a component's props, you can spread it:
 
-jsx
-
-```
+```jsx
 const buttonProps = {
   label: 'Save',
   variant: 'primary',
@@ -248,17 +261,20 @@ const buttonProps = {
 
 ## 📝 Part 3: Props vs State
 
-Props vs StatePropsPassed IN from the parentRead-only inside the childParent controls themStateOwned BY the componentChanged with a setterTriggers a re-rendervs
-
 *Props flow down and are immutable; state is local and mutable via its setter.*
 
-This is arguably the most asked React question. Here's the definitive comparison:
+This is arguably the most asked React question. Here's the comparison:
+
+| | Props | State |
+| --- | --- | --- |
+| Who owns it? | The parent | The component itself |
+| Can the component change it? | No, read-only | Yes, through the setter |
+| What causes a re-render? | The parent re-rendering | Calling the setter with a new value |
+| Used for | Configuring a child | Remembering something between renders |
 
 ![i03_02_664fc740.png](assets/i03_02_664fc740.png)
 
-jsx
-
-```
+```jsx
 function Child({ message }) {                // ← message is a PROP (from parent)
   const [count, setCount] = useState(0);     // ← count is STATE (owned locally)
 
@@ -280,8 +296,6 @@ function Parent() {
 
 ## 📝 Part 4: Data Flow Patterns
 
-Props flow down (Parent → Child)ParentChild AChild Bprops ↓
-
 *React's data flow is one-way: a parent hands data to its children through props.*
 
 ### Pattern 1: Parent → Child (Props)
@@ -290,15 +304,11 @@ The simplest and most common pattern — already covered above.
 
 ### Pattern 2: Child → Parent (Callback Functions)
 
-Events flow up (Child → Parent)Parent (owns state)Child AChild BonChange(value) ↑
-
 *To talk back, a child calls a function the parent passed down — it never mutates the parent directly.*
 
 This is **the most asked data flow question in interviews**. The parent passes a **function** as a prop. The child **calls that function** with data.
 
-jsx
-
-```
+```jsx
 // PARENT — defines the function, receives data
 function Parent() {
   const [messageFromChild, setMessageFromChild] = useState('');
@@ -327,9 +337,7 @@ function Child({ onSendData }) {
 
 **How this works step by step:**
 
-javascript
-
-```
+```text
 1. Parent creates handleChildData function
 2. Parent passes it to Child via the onSendData prop
 3. Child calls onSendData('Hello from child!') on button click
@@ -341,9 +349,7 @@ javascript
 
 Two siblings can't talk directly. The solution is **lifting the shared state up** to their common parent.
 
-jsx
-
-```
+```jsx
 function App() {
   // Shared state lives in the parent
   const [searchText, setSearchText] = useState('');
@@ -383,15 +389,11 @@ function ResultsList({ searchText }) {
 
 ## 📝 Part 5: Prop Drilling & How to Solve It
 
-Prop drillingApp (has user)Page (just forwards user)Sidebar (just forwards user)Avatar (finally uses user)
-
 *user is threaded through components that do not need it. Context (or composition) lets the deep child read it directly.*
 
 **Prop drilling** is when you pass props through multiple intermediate components that don't use the data — they just pass it along.
 
-jsx
-
-```
+```jsx
 // ❌ THE PROBLEM — App → Parent → Child → GrandChild
 function App() {
   const [user, setUser] = useState({ name: 'Alice' });
@@ -413,12 +415,10 @@ function GrandChild({ user }) {
 
 ### Why Prop Drilling Is a Problem
 
-javascript
-
-```
+```text
 1. Code complexity     — Hard to trace where data comes from
 2. Fragile             — Adding/removing a prop means touching every component in the chain
-3. Unnecessary renders — Intermediate components re-render when props change (even though they don't use them)
+3. Extra renders       — Memoized components in the middle still re-render when the forwarded prop changes
 4. Poor maintainability — Changing the data shape requires updates in multiple files
 ```
 
@@ -426,9 +426,7 @@ javascript
 
 **Solution 1: Component Composition (restructure your tree)**
 
-jsx
-
-```
+```jsx
 // ✅ Instead of drilling, compose components so the data stays close
 function App() {
   const [user, setUser] = useState({ name: 'Alice' });
@@ -456,9 +454,7 @@ function Header({ children }) {
 
 **Solution 2: Context API (for truly global data)**
 
-jsx
-
-```
+```jsx
 const UserContext = React.createContext();
 
 function App() {
@@ -487,7 +483,9 @@ function GrandChild() {
 }
 ```
 
-**Solution 3: State management libraries** (Redux, Zustand) — covered in Module 5.
+> **React 19** also lets you write `<UserContext value={user}>` without `.Provider`. Both work.
+
+**Solution 3: State management libraries** (Redux, Zustand) — covered in Module 4.
 
 ---
 
@@ -499,9 +497,7 @@ Composition is React's answer to inheritance. The React docs explicitly recommen
 
 Every component automatically receives a special prop called `children` — whatever you put **between** the component's opening and closing tags.
 
-jsx
-
-```
+```jsx
 function Card({ children }) {
   return <div className="card">{children}</div>;
 }
@@ -521,9 +517,7 @@ function Card({ children }) {
 
 ### Building a Reusable Card System with Composition
 
-jsx
-
-```
+```jsx
 // Base building blocks
 function Card({ children, className = '' }) {
   return <div className={`card ${className}`}>{children}</div>;
@@ -583,9 +577,7 @@ function ProductCard({ product }) {
 
 Sometimes `children` isn't enough — you need multiple "slots" for content:
 
-jsx
-
-```
+```jsx
 function PageLayout({ header, sidebar, content, footer }) {
   return (
     <div className="page">
@@ -610,13 +602,9 @@ function PageLayout({ header, sidebar, content, footer }) {
 
 ### Composition vs Inheritance
 
-Composition over inheritanceInheritanceextends a base componentRigid parent-child couplingReact does NOT recommend itCompositionPass UI via props / childrenFlexible, reusableThe React wayvs
-
 *Build complex UI by nesting components and passing children — not by subclassing.*
 
-javascript
-
-```
+```text
 Inheritance (Object-Oriented):          Composition (React's Way):
 ━━━━━━━━━━━━━━━━━━━━━━━━━              ━━━━━━━━━━━━━━━━━━━━━━━
 class SpecialButton                     function SpecialButton(props) {
@@ -640,11 +628,9 @@ React's official recommendation: **"At Facebook, we use React in thousands of co
 
 ## 📝 Part 7: Pure Components & React.memo
 
-A **Pure Component** only re-renders when its props or state actually change (via shallow comparison).
+A **Pure Component** skips a re-render caused by its parent when its props are the same (via shallow comparison). Its own state and context changes still re-render it.
 
-jsx
-
-```
+```jsx
 // CLASS — PureComponent (shallow comparison built-in)
 class Greeting extends React.PureComponent {
   render() {
@@ -662,9 +648,7 @@ const Greeting = React.memo(function Greeting({ name }) {
 
 **Shallow comparison** means React checks if each prop value is the same reference (for objects/arrays) or the same value (for primitives). It does NOT do a deep comparison.
 
-jsx
-
-```
+```jsx
 // This parent re-renders every time address is typed
 function App() {
   const [name, setName] = useState('');
@@ -688,27 +672,28 @@ function App() {
 
 ### Mistake 1: Mutating props
 
-jsx
-
-```
+```jsx
 // ❌ NEVER do this — props are read-only
 function Child(props) {
-  props.name = 'Changed';   // This WILL cause bugs and React warnings
+  props.name = 'Changed';   // Throws in development: props are frozen
   return <p>{props.name}</p>;
 }
 
-// ✅ If you need to change data, use local state
-function Child({ name }) {
-  const [localName, setLocalName] = useState(name);
-  return <input value={localName} onChange={e => setLocalName(e.target.value)} />;
+// ✅ Ask the parent to change it
+function Child({ name, onNameChange }) {
+  return <input value={name} onChange={e => onNameChange(e.target.value)} />;
+}
+
+// ⚠️ Local copy: only when you want an editable draft
+function DraftName({ initialName }) {
+  const [draft, setDraft] = useState(initialName);  // later prop changes are ignored
+  return <input value={draft} onChange={e => setDraft(e.target.value)} />;
 }
 ```
 
 ### Mistake 2: Passing new object/array references on every render
 
-jsx
-
-```
+```jsx
 // ❌ Creates a NEW object every render → React.memo won't help
 function Parent() {
   return <Child style={{ color: 'red' }} items={[1, 2, 3]} />;
@@ -726,9 +711,7 @@ function Parent() {
 
 ### Mistake 3: Not destructuring props (readability issue)
 
-jsx
-
-```
+```jsx
 // ❌ Hard to tell what this component needs
 function UserCard(props) {
   return (
@@ -754,9 +737,7 @@ function UserCard({ user, onEdit, editLabel = 'Edit' }) {
 
 ### Mistake 4: Deeply nested component definitions
 
-jsx
-
-```
+```jsx
 // ❌ Defining a component INSIDE another component
 function Parent() {
   // This gets re-created every render! State gets lost!
@@ -785,9 +766,7 @@ function Parent() {
 
 ### Question 1: What happens when the parent re-renders?
 
-jsx
-
-```
+```jsx
 const Child = React.memo(({ data }) => {
   console.log('Child rendered');
   return <p>{data.name}</p>;
@@ -811,9 +790,7 @@ Why? Because `{ name: 'Alice' }` creates a **new object reference** on every ren
 
 ### Question 2: Does the child re-render?
 
-jsx
-
-```
+```jsx
 function Parent() {
   const [count, setCount] = useState(0);
 
@@ -835,9 +812,7 @@ function Child() {
 
 ### Question 3: Will this component work?
 
-jsx
-
-```
+```jsx
 function greeting({ name }) {
   return <h1>Hello, {name}</h1>;
 }
@@ -855,9 +830,7 @@ function App() {
 
 This tests composition, props, default values, and conditional styling:
 
-jsx
-
-```
+```jsx
 function Alert({ type = 'info', title, children, onClose, closable = true }) {
   const styles = {
     info:    { bg: '#e7f3fe', border: '#2196F3', icon: 'ℹ️' },
@@ -930,9 +903,7 @@ function Alert({ type = 'info', title, children, onClose, closable = true }) {
 
 ## ✅ Key Takeaways (Revision Cheat Sheet)
 
-javascript
-
-```
+```text
 □ Components = reusable, self-contained UI pieces
 □ Functional components = functions that return JSX (modern standard)
 □ Class components = ES6 classes with render() (legacy, still needed for Error Boundaries)

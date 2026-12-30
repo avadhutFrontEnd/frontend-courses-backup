@@ -17,13 +17,9 @@ tags: [geeky-frontend, react-interview-kit]
 
 **What This Tests:** Pagination math, derived state, controlled current page, edge case handling.
 
-jsx
-
-jsx
-
-```
+```jsx
 function Pagination({ totalItems, itemsPerPage = 10, currentPage, onPageChange }) {
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
+  const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
 
   const getPageNumbers = () => {
     const pages = [];
@@ -38,14 +34,14 @@ function Pagination({ totalItems, itemsPerPage = 10, currentPage, onPageChange }
   };
 
   return (
-    <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+    <nav aria-label="Pagination" style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
       <button onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1}>Prev</button>
 
       {getPageNumbers().map((page, i) =>
         page === '...' ? (
           <span key={`dots-${i}`}>...</span>
         ) : (
-          <button key={page} onClick={() => onPageChange(page)} style={{ fontWeight: page === currentPage ? 'bold' : 'normal', backgroundColor: page === currentPage ? '#4CAF50' : 'white', color: page === currentPage ? 'white' : 'black' }}>
+          <button key={page} onClick={() => onPageChange(page)} aria-current={page === currentPage ? 'page' : undefined} style={{ fontWeight: page === currentPage ? 'bold' : 'normal', backgroundColor: page === currentPage ? '#4CAF50' : 'white', color: page === currentPage ? 'white' : 'black' }}>
             {page}
           </button>
         )
@@ -54,14 +50,15 @@ function Pagination({ totalItems, itemsPerPage = 10, currentPage, onPageChange }
       <button onClick={() => onPageChange(currentPage + 1)} disabled={currentPage === totalPages}>Next</button>
 
       <span style={{ marginLeft: 8, color: '#666' }}>Page {currentPage} of {totalPages}</span>
-    </div>
+    </nav>
   );
 }
 
 // Usage with data
+const allUsers = Array.from({ length: 95 }, (_, i) => ({ id: i + 1, name: `User ${i + 1}` }));
+
 function UserTable() {
   const [page, setPage] = useState(1);
-  const allUsers = Array.from({ length: 95 }, (_, i) => ({ id: i + 1, name: `User ${i + 1}` }));
   const perPage = 10;
 
   const paginatedUsers = allUsers.slice((page - 1) * perPage, page * perPage);
@@ -75,7 +72,13 @@ function UserTable() {
 }
 ```
 
-**Key Concepts:** Pagination math (totalPages, slice calculation), sliding window for page numbers with ellipsis, disabled prev/next at boundaries, active page highlighting, reusable controlled component
+**Key Concepts:** Pagination math (totalPages, slice calculation), sliding window for page numbers with ellipsis, disabled prev/next at boundaries, active page highlighting with `aria-current`, reusable controlled component.
+
+**What interviewers push on:**
+
+- If a filter shrinks the list, page 7 may no longer exist. Reset to page 1 when the filter changes.
+- With server pagination, `page` goes into the request and the URL, and you keep the old rows visible while the next page loads.
+- **Offset vs cursor:** offset (`page=7`) lets you jump to any page but gets slow on deep pages and can skip or repeat rows when data changes. A cursor is stable and fast but only goes next and previous.
 
 ---
 

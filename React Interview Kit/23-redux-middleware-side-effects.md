@@ -44,9 +44,7 @@ A thunk is a function that returns another function. In Redux, it lets you dispa
 
 Redux Toolkit includes `redux-thunk` automatically. You don't need to install or configure it.
 
-jsx
-
-```
+```jsx
 // Without thunk: you can only dispatch plain objects
 dispatch({ type: 'ADD_TODO', payload: 'Learn Redux' });
 
@@ -54,7 +52,9 @@ dispatch({ type: 'ADD_TODO', payload: 'Learn Redux' });
 dispatch(async (dispatch, getState) => {
   dispatch({ type: 'FETCH_START' });
   try {
-    const data = await fetch('/api/data').then(r => r.json());
+    const res = await fetch('/api/data');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
     dispatch({ type: 'FETCH_SUCCESS', payload: data });
   } catch (err) {
     dispatch({ type: 'FETCH_ERROR', payload: err.message });
@@ -72,9 +72,7 @@ Every middleware has the same signature: `store => next => action => {}`.
 
 ### Logger middleware
 
-jsx
-
-```
+```jsx
 const loggerMiddleware = (store) => (next) => (action) => {
   console.log('Dispatching:', action.type);
   console.log('Current state:', store.getState());
@@ -88,9 +86,7 @@ const loggerMiddleware = (store) => (next) => (action) => {
 
 ### Crash reporter middleware
 
-jsx
-
-```
+```jsx
 const crashReporter = (store) => (next) => (action) => {
   try {
     return next(action);
@@ -104,9 +100,7 @@ const crashReporter = (store) => (next) => (action) => {
 
 ### Adding custom middleware to the store
 
-jsx
-
-```
+```jsx
 import { configureStore } from '@reduxjs/toolkit';
 
 const store = configureStore({
@@ -133,13 +127,13 @@ This is a senior interview question. You don't need to know Saga in depth, but y
 | **When to use** | Most apps. Simple to moderate async logic. | Apps with complex async workflows (e.g., real-time data, multi-step processes) |
 | **Included in RTK?** | Yes | No (separate install) |
 
-For the vast majority of projects, thunks (especially `createAsyncThunk`) are sufficient. Sagas are only worth the complexity if your async flows involve things like cancellation, debouncing at the Redux level, or coordinating multiple parallel requests.
+For the vast majority of projects, thunks (especially `createAsyncThunk`) are sufficient. Sagas are only worth the complexity if your async flows involve things like cancellation, debouncing at the Redux level, or coordinating multiple parallel requests. Redux Toolkit also has `createListenerMiddleware`, which covers many "when this action happens, do that" cases with plain async functions. Try it before adding Saga.
 
 ---
 
 ## ⚡ Common Mistakes
 
-**Mistake 1: Calling** `next(action)` **more than once.** Each middleware should call `next(action)` exactly once. Calling it multiple times processes the action through the remaining pipeline multiple times.
+**Mistake 1: Calling** `next(action)` **more than once.** That sends the same action through the rest of the pipeline again. Call it once, or not at all if you mean to stop the action. The thunk middleware does this: it runs the function and never passes it on.
 
 **Mistake 2: Forgetting to return** `next(action)`**.** If you don't return the result, the dispatch call in your component returns `undefined` instead of the action (or thunk result).
 
@@ -149,7 +143,7 @@ For the vast majority of projects, thunks (especially `createAsyncThunk`) are su
 
 ## 🗣️ Interview Answer
 
-> "Middleware in Redux sits between dispatch and the reducer. It can intercept, modify, delay, or augment actions. The most common middleware is redux-thunk, which lets you dispatch functions instead of plain objects, enabling async logic like API calls. Redux Toolkit includes thunk by default. For custom middleware, the signature is `store => next => action => {}`, where `next` passes the action to the next middleware in the chain. I've written custom middleware for logging and error reporting. For most async needs, createAsyncThunk from RTK is enough. I'd only consider redux-saga if the app has complex async workflows with cancellation or parallel coordination."
+> "Middleware in Redux sits between dispatch and the reducer. It can intercept, modify, delay, or augment actions. The most common middleware is redux-thunk, which lets you dispatch functions instead of plain objects, enabling async logic like API calls. Redux Toolkit includes thunk by default. For custom middleware, the signature is `store => next => action => {}`, where `next` passes the action to the next middleware in the chain. Typical custom middleware is logging and error reporting. For most async needs, createAsyncThunk from RTK is enough. I'd only consider redux-saga if the app has complex async workflows with cancellation or parallel coordination."
 
 ---
 

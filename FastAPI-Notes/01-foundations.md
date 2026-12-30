@@ -22,15 +22,15 @@ A response has a **status code**, **headers** and an optional **body**.
 
 ### HTTP methods and their properties
 
-| Method | Purpose | Safe? | Idempotent? | Has body? |
-|---|---|---|---|---|
-| `GET` | Read a resource | ✅ | ✅ | No (by convention) |
-| `POST` | Create / trigger an action | ❌ | ❌ | Yes |
-| `PUT` | Replace a resource completely | ❌ | ✅ | Yes |
-| `PATCH` | Update part of a resource | ❌ | ❌ (usually) | Yes |
-| `DELETE` | Remove a resource | ❌ | ✅ | Rarely |
-| `HEAD` | Like GET, headers only | ✅ | ✅ | No |
-| `OPTIONS` | Ask what's allowed (used by CORS preflight) | ✅ | ✅ | No |
+| `GET`     | Read a resource                             | ✅     | ✅           | No (by convention) |
+| --------- | ------------------------------------------- | ----- | ----------- | ------------------ |
+| `POST`    | Create / trigger an action                  | ❌     | ❌           | Yes                |
+| `PUT`     | Replace a resource completely               | ❌     | ✅           | Yes                |
+| `PATCH`   | Update part of a resource                   | ❌     | ❌ (usually) | Yes                |
+| `DELETE`  | Remove a resource                           | ❌     | ✅           | Rarely             |
+| `HEAD`    | Like GET, headers only                      | ✅     | ✅           | No                 |
+| `OPTIONS` | Ask what's allowed (used by CORS preflight) | ✅     | ✅           | No                 |
+| Method    | Purpose                                     | Safe? | Idempotent? | Has body?          |
 
 - **Safe** means it doesn't change anything on the server.
 - **Idempotent** means doing it once or ten times has the same effect. `DELETE /posts/5` twice: the post is gone either way. `POST /posts` twice: two posts. This matters for **retries**: a client or proxy can safely retry an idempotent request after a network failure.

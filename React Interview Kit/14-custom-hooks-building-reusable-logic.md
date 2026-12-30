@@ -41,13 +41,11 @@ The point is **reusability**. When you find the same useState + useEffect combin
 
 These apply to all hooks, including custom ones:
 
-1. **Only call hooks at the top level.** Not inside conditions, loops, or nested functions. React relies on call order to track which hook is which.
+1. **Only call hooks at the top level.** Not inside conditions, loops, or nested functions, and not after an early return. React relies on call order to track which hook is which. The one exception is `use`, which can be called conditionally.
 2. **Only call hooks from React functions.** Either from functional components or from other custom hooks. Not from regular JavaScript functions.
 3. **Custom hooks must start with** `use`**.** This lets React's linter enforce the rules above.
 
-jsx
-
-```
+```jsx
 // ❌ Hook inside a condition. Breaks hook ordering.
 function Bad({ shouldFetch }) {
   if (shouldFetch) {
@@ -75,9 +73,7 @@ function Good({ shouldFetch }) {
 
 Syncs state with localStorage so it persists across page refreshes.
 
-jsx
-
-```
+```jsx
 function useLocalStorage(key, initialValue) {
   const [value, setValue] = useState(() => {
     try {
@@ -89,7 +85,11 @@ function useLocalStorage(key, initialValue) {
   });
 
   useEffect(() => {
-    localStorage.setItem(key, JSON.stringify(value));
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Storage can be full or blocked. Keep the in-memory value.
+    }
   }, [key, value]);
 
   return [value, setValue];
@@ -106,9 +106,7 @@ function Settings() {
 
 Delays updating a value until the user stops changing it. Essential for search inputs.
 
-jsx
-
-```
+```jsx
 function useDebounce(value, delay = 500) {
   const [debouncedValue, setDebouncedValue] = useState(value);
 
@@ -139,14 +137,15 @@ function Search() {
 
 Handles the loading/data/error lifecycle for API calls.
 
-jsx
-
-```
+```jsx
 function useFetch(url) {
-  const [state, setState] = useState({ data: null, loading: true, error: null });
+  const [state, setState] = useState({ data: null, loading: Boolean(url), error: null });
 
   useEffect(() => {
-    if (!url) return;
+    if (!url) {
+      setState({ data: null, loading: false, error: null });
+      return;
+    }
     let cancelled = false;
 
     setState({ data: null, loading: true, error: null });
@@ -183,9 +182,7 @@ function UserList() {
 
 Tracks the browser window dimensions in real time.
 
-jsx
-
-```
+```jsx
 function useWindowSize() {
   const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight });
 
@@ -209,20 +206,21 @@ function ResponsiveNav() {
 
 Detects clicks outside a referenced element. Used for closing dropdowns, modals, and popovers.
 
-jsx
-
-```
+```jsx
 function useClickOutside(ref, callback) {
+  // Keep the latest callback, so an inline arrow doesn't re-attach the listener
+  const callbackRef = useRef(callback);
+  useEffect(() => { callbackRef.current = callback; });
+
   useEffect(() => {
     const handleClick = (e) => {
       if (ref.current && !ref.current.contains(e.target)) {
-        callback();
+        callbackRef.current();
       }
     };
-
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
-  }, [ref, callback]);
+  }, [ref]);
 }
 
 // Usage
@@ -243,13 +241,15 @@ function Dropdown() {
 
 ---
 
+These versions are for understanding and for coding rounds. In a real app I would use TanStack Query over `useFetch`, and `useSyncExternalStore` for browser values like window size ([Chapter 67](67-specialised-hooks.md)).
+
+**Each call gets its own state.** Two components using `useFetch('/api/users')` do not share data. They make two requests. A custom hook shares logic, not state.
+
 ## How a Custom Hook Differs from a Regular Function
 
 A regular utility function can do math, string manipulation, or data transformation. But it **cannot** call hooks. A custom hook can call `useState`, `useEffect`, `useRef`, and any other hook because React recognizes it as part of a component's lifecycle (via the `use` prefix).
 
-jsx
-
-```
+```jsx
 // Regular function: no hooks allowed
 function formatPrice(amount) {
   return `$${amount.toFixed(2)}`;

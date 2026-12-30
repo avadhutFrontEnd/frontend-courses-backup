@@ -31,7 +31,7 @@ tags: [geeky-frontend, react-interview-kit]
 
 Every memoization tool has a runtime cost. React.memo must shallow-compare all props on every render. useMemo must compare dependencies and store the cached value. useCallback must compare dependencies and store the function.
 
-For a component that renders in 0.1ms, adding React.memo means React now spends 0.05ms comparing props, potentially *increasing* total render time from 0.1ms to 0.15ms. The optimization only pays off when the render is expensive enough that skipping it saves more time than the comparison costs.
+The prop comparison itself is cheap. The real costs are memory, harder-to-read code, and dependency arrays that can go wrong. If the props change on most renders, you pay for the comparison and still render. The optimization only pays off when the render is expensive enough that skipping it saves more time than the comparison costs.
 
 ---
 
@@ -65,9 +65,7 @@ Real scenarios where memoization provides measurable benefit:
 
 Scenarios where developers add memoization without benefit:
 
-jsx
-
-```
+```jsx
 // ❌ Pointless: adding two numbers costs nothing
 const total = useMemo(() => price + tax, [price, tax]);
 
@@ -84,11 +82,20 @@ const Child = React.memo(({ style }) => <div style={style} />);
 
 ---
 
-## The React Compiler (React 19+)
+## The React Compiler
 
-The React team is building a compiler (previously called "React Forget") that automatically memoizes components and values at build time. When it becomes stable, it will eliminate the need for most manual useMemo, useCallback, and React.memo calls.
+React Compiler (once called "React Forget") reached 1.0 in October 2025 and is stable. It is a build plugin that analyses your components and adds memoization automatically, often in finer pieces than you would by hand. It works with React 17 and later, and is most natural with 19.
 
-This doesn't mean you shouldn't learn these hooks. The compiler is still experimental, and understanding the underlying concepts is essential for interviews and for working with existing codebases.
+**What changes when a project uses it:**
+
+- New code rarely needs `useMemo`, `useCallback`, or `React.memo` for performance.
+- Keep manual memoization where you need precise control, for example a value used as an Effect dependency.
+- It only works on components that follow the Rules of React: pure renders, no mutation of props or state. It skips components it can't prove safe. The rules in `eslint-plugin-react-hooks` point these out.
+- It does not fix slow code outside components, too much data, a long list, or a large bundle.
+
+**Why you still learn the hooks:** many codebases don't have the compiler, and you need the same mental model to know why something re-rendered.
+
+**Opting out:** the `"use no memo"` directive skips one component while you debug it. Treat it as temporary.
 
 ---
 
@@ -104,7 +111,7 @@ This doesn't mean you shouldn't learn these hooks. The compiler is still experim
 
 ## 🗣️ Interview Answer
 
-> "Memoization should be the last tool I reach for, not the first. React.memo, useMemo, and useCallback all have runtime costs. I profile with React DevTools first to find actual bottlenecks. If a component is slow, I try restructuring first: moving state down or splitting the component. If that doesn't help and the component receives the same props across renders, I add React.memo. I use useMemo for genuinely expensive computations on large datasets, and useCallback only when a function is passed to a React.memo child or used as a hook dependency. The React Compiler will eventually automate this, but understanding the principles behind memoization remains important."
+> "Memoization should be the last tool I reach for, not the first. React.memo, useMemo, and useCallback all have runtime costs. I profile with React DevTools first to find actual bottlenecks. If a component is slow, I try restructuring first: moving state down or splitting the component. If that doesn't help and the component receives the same props across renders, I add React.memo. I use useMemo for genuinely expensive computations on large datasets, and useCallback only when a function is passed to a React.memo child or used as a hook dependency. If the project uses React Compiler, it does most of this at build time, so I'd write plain code first and add manual memoization only where I need control."
 
 ---
 
@@ -116,7 +123,7 @@ This doesn't mean you shouldn't learn these hooks. The compiler is still experim
 - React.memo only helps when the component **actually receives the same props** across renders.
 - useMemo only helps when the computation is **genuinely expensive**.
 - useCallback only helps when paired with **React.memo on the child** or as a **hook dependency**.
-- The **React Compiler** (experimental) will automate memoization at build time, reducing the need for manual optimization.
+- **React Compiler** is stable and adds memoization at build time. It needs components that follow the Rules of React.
 
 ---
 

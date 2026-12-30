@@ -49,9 +49,9 @@ How to use it:
 3. Click "Record"
 4. Interact with your app (click buttons, navigate, type)
 5. Click "Stop"
-6. Inspect the flame chart: tall bars = slow components, highlighted components = re-rendered
+6. Inspect the flame chart: wide, yellow bars = slow components, grey bars = did not render in that commit
 
-The Profiler shows you three things for each render: what triggered it (state change, parent re-render, context change), how long the render took, and which components participated.
+The Profiler shows how long each render took and which components took part. Turn on "Record why each component rendered" in its settings to also see the reason. Development builds are slower, so compare before and after, and confirm on a production profiling build.
 
 ### Chrome Performance Tab
 
@@ -59,15 +59,13 @@ For lower-level analysis (JavaScript execution time, layout thrashing, paint cos
 
 ### Lighthouse
 
-For measuring user-facing metrics (page load time, time to interactive), run a Lighthouse audit. It gives you scores for Performance, Accessibility, SEO, and Best Practices.
+For measuring page load, run a Lighthouse audit. It is a lab test on one device. It can't measure INP, which needs real interactions, so also collect field data with the `web-vitals` library. It gives you scores for Performance, Accessibility, SEO, and Best Practices.
 
 ### Why Did You Render (library)
 
 `@welldone-software/why-did-you-render` patches React to log whenever a component re-renders and tells you the exact reason. Extremely useful during development.
 
-jsx
-
-```
+```jsx
 // Setup in development only
 import whyDidYouRender from '@welldone-software/why-did-you-render';
 whyDidYouRender(React);
@@ -86,9 +84,7 @@ Here is every technique available to you, ordered from easiest/free to most comp
 
 If a piece of state only affects one part of the UI, keep it in that part. Don't put it higher than necessary.
 
-jsx
-
-```
+```jsx
 // ❌ Search state is in App, causing the entire app to re-render on every keystroke
 function App() {
   const [search, setSearch] = useState('');
@@ -120,6 +116,18 @@ function App() {
 }
 ```
 
+If the state must wrap the slow part, pass the slow part in as `children`:
+
+```jsx
+function ScrollTracker({ children }) {
+  const [y, setY] = useState(0);
+  return <div onScroll={(e) => setY(e.currentTarget.scrollTop)}>{y}px {children}</div>;
+}
+
+// ExpensiveList is created by App, so it does not re-render when y changes
+<ScrollTracker><ExpensiveList /></ScrollTracker>
+```
+
 ### 2. Split large components (free)
 
 A monolithic component with 10 pieces of state re-renders entirely when any one of them changes. Splitting it into smaller components isolates re-renders to only the affected parts.
@@ -141,8 +149,9 @@ Keep function references stable to prevent memoized children from re-rendering. 
 Render only the visible items instead of the entire list. Covered in Article 5.3.
 
 ### 7. Code splitting with lazy loading
-
 Load page-level components on demand. Covered in Article 3.3.
+
+**Also worth naming:** `useTransition` and `useDeferredValue` keep typing responsive while a slow part re-renders ([Chapter 63](63-concurrent-react-transitions-deferred-values.md)). React Compiler adds memoization at build time ([Chapter 28](28-memoization-strategies-when-not-to-optimize.md)).
 
 ---
 

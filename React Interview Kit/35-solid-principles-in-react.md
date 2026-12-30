@@ -39,9 +39,7 @@ SOLID is a set of five design principles from object-oriented programming that h
 
 A component that fetches data, handles form input, validates, and renders a complex UI is doing too much. Break it into focused parts.
 
-jsx
-
-```
+```jsx
 // ❌ One component doing everything
 function ProductPage() {
   const [product, setProduct] = useState(null);
@@ -51,7 +49,7 @@ function ProductPage() {
 }
 
 // ✅ Each component has one responsibility
-function ProductPage() {
+function ProductPage({ id }) {
   return (
     <div>
       <ProductInfo productId={id} />
@@ -70,9 +68,7 @@ function ProductPage() {
 
 Instead of modifying a component every time requirements change, design it to accept new behavior through props.
 
-jsx
-
-```
+```jsx
 // ❌ Modifying the component every time a new variant is needed
 function Alert({ type }) {
   if (type === 'success') return <div className="green">...</div>;
@@ -104,9 +100,7 @@ function Alert({ icon, color, children }) {
 
 If you have a `Button`, a `PrimaryButton`, and a `DangerButton`, any of them should work wherever a button is expected. They should all accept `onClick`, `disabled`, `children`, and other standard button props.
 
-jsx
-
-```
+```jsx
 // All button variants accept the same core props
 function Button({ children, variant = 'default', ...props }) {
   return <button className={`btn btn-${variant}`} {...props}>{children}</button>;
@@ -133,9 +127,7 @@ function DangerButton(props) {
 
 Keep props minimal and specific. A component that takes 15 props is hard to understand and easy to misuse.
 
-jsx
-
-```
+```jsx
 // ❌ Component receives far more data than it needs
 function ProductCard({ product }) {
   // product has: id, name, price, description, images, reviews, 
@@ -158,9 +150,7 @@ function ProductCard({ name, price }) {
 
 Components shouldn't hardcode how they get data. Pass the data or the data-fetching mechanism as a prop, so you can swap implementations easily (especially useful for testing).
 
-jsx
-
-```
+```jsx
 // ❌ Hardcoded data fetching
 function UserList() {
   const [users, setUsers] = useState([]);
@@ -215,7 +205,7 @@ function UserList() {
 
 ---
 
-> **Part of the React Interview Preparation Kit** — [Back to Course Roadmap →](https://claude.ai/00-course-roadmap.md)
+> **Part of the React Interview Preparation Kit** — [Back to Course Roadmap →](00-course-roadmap.md)
 
 ---
 

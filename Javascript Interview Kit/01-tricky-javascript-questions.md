@@ -419,8 +419,16 @@ console.log(a);
 javascript
 
 ```
-10
+SyntaxError: Identifier 'a' has already been declared
 ```
+
+## Explanation
+
+Inside a block, a function declaration is block scoped, like `let`. `var a` in the same block tries to declare the same name again, which is not allowed.
+
+This is an early error, so nothing runs, not even `var a = 1`.
+
+Without the function declaration, the output is `10`, because `var` ignores the block and overwrites the outer `a`.
 
 ---
 

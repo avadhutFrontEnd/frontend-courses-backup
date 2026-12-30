@@ -21,6 +21,10 @@ tags: [geeky-frontend, react-interview-kit]
 
 These aren't React-specific, but they come up in almost every interview alongside technical questions. Having prepared answers shows professionalism.
 
+> **The answers below are samples. Don't repeat them as your own.** They show the shape and length of a good answer. Interviewers ask follow-ups, and a borrowed story falls apart by the second one. Use a real example from your work, even a small one. If something hasn't happened to you, say "I haven't faced that, but I would..."
+
+**Shape of each answer, about a minute:** the situation in one line, what you did, the result, what you learned.
+
 ---
 
 ## Q: "Tell me about a challenging bug you fixed."

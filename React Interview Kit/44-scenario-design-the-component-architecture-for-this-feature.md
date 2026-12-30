@@ -37,9 +37,7 @@ This tests your ability to think about component structure before writing code. 
 
 **Step 2: Define the component tree**
 
-javascript
-
-```
+```text
 ProductListingPage
   SearchBar
   FilterSidebar
@@ -57,21 +55,23 @@ ProductListingPage
 
 **Step 3: Determine where state lives**
 
-- **Search query, active filters, sort order, current page:** in ProductListingPage (affects API call)
+- **Search query, active filters, sort order, current page:** in the URL, read with `useSearchParams` in ProductListingPage. The URL is the only copy, so refresh, back, and shared links all work
+- **Search text while typing:** local state in SearchBar, debounced before it goes to the URL
 - **Cart items:** in a CartContext (global, used by Header and AddToCartButton)
 - **Product data:** fetched via a `useProducts` custom hook that combines filters + sort + page
 
 **Step 4: Identify data flow and communication**
 
-- FilterSidebar calls `onFilterChange` callback to update parent state
+- FilterSidebar calls an `onFilterChange` callback, and the parent updates the URL
 - ProductCard calls `onAddToCart` which dispatches to CartContext
-- URL params stay in sync with filters for shareable links (using useSearchParams)
+- Changing a filter resets the page to 1
+- Loading, empty, and error states are planned for the grid from the start
 
 ---
 
 ## 🗣️ Sample Answer
 
-> "I'd start by identifying the major UI sections: header with search, a filter sidebar, the product grid, and pagination. Then I'd build a component tree with ProductListingPage as the parent owning the filter, sort, and page state. FilterSidebar and SortDropdown communicate back to the parent through callbacks. ProductGrid receives the filtered products as props. Cart state lives in a CartContext so both the header's cart icon and the AddToCartButton can access it. I'd extract the API call into a useProducts custom hook and sync filter state with URL params so users can share filtered views."
+> "I'd start by identifying the major UI sections: header with search, a filter sidebar, the product grid, and pagination. Then I'd build a component tree with ProductListingPage as the parent reading the filter, sort, and page values from the URL. FilterSidebar and SortDropdown communicate back to the parent through callbacks. ProductGrid receives the filtered products as props. Cart state lives in a CartContext so both the header's cart icon and the AddToCartButton can access it. I'd extract the API call into a useProducts custom hook that takes those values. Because they live in the URL, users can refresh or share a filtered view."
 
 ---
 

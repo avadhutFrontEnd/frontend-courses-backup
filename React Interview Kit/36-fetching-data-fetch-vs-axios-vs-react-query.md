@@ -32,9 +32,7 @@ tags: [geeky-frontend, react-interview-kit]
 
 API calls are side effects. They go inside `useEffect` (or in event handlers for user-triggered actions like form submission). Never put API calls directly in the component function body, because that runs on every render.
 
-jsx
-
-```
+```jsx
 // ✅ Inside useEffect for data that loads on mount
 useEffect(() => {
   fetch('/api/users').then(r => r.json()).then(setUsers);
@@ -42,12 +40,17 @@ useEffect(() => {
 
 // ✅ Inside an event handler for user-triggered actions
 const handleSubmit = async () => {
-  await fetch('/api/orders', { method: 'POST', body: JSON.stringify(order) });
+  const res = await fetch('/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(order),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
 };
 
 // ❌ Never in the component body directly
 function UserList() {
-  const data = fetch('/api/users');  // Runs on every render, causes infinite loop with setState
+  const data = fetch('/api/users');  // A new request on every render, and data is a Promise
 }
 ```
 
@@ -57,19 +60,17 @@ function UserList() {
 
 | Feature | fetch (native) | axios |
 | --- | --- | --- |
-| Built-in? | Yes, zero install | No, `npm install axios` (~14KB) |
+| Built-in? | Yes, zero install | No, `npm install axios` |
 | JSON parsing | Manual: `response.json()` | Automatic: `response.data` is already parsed |
 | Error handling | Only rejects on network failure. 404/500 resolve normally. | Rejects on any non-2xx status |
-| Request cancellation | AbortController | AbortController or CancelToken |
+| Request cancellation | AbortController | AbortController (`CancelToken` is deprecated) |
 | Interceptors | None | Yes, for auth headers, logging, error transforms |
-| Timeout | Not built-in (use AbortController + setTimeout) | Built-in `timeout` option |
+| Timeout | `AbortSignal.timeout(ms)` | Built-in `timeout` option |
 | CSRF protection | Manual | Built-in |
 
 ### fetch requires more boilerplate
 
-jsx
-
-```
+```jsx
 // fetch: must check .ok, must call .json(), must handle errors manually
 async function fetchUsers() {
   const response = await fetch('/api/users');
@@ -88,27 +89,22 @@ async function fetchUsers() {
 
 Interceptors let you modify every request or response globally. The most common use case is attaching auth tokens.
 
-jsx
+```jsx
+const api = axios.create({ baseURL: '/api' });   // your own instance, not the global axios
 
-```
-// Attach JWT token to every outgoing request
-axios.interceptors.request.use(config => {
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
+// Attach the access token to every outgoing request
+api.interceptors.request.use(config => {
+  const token = getAccessToken();   // kept in memory, see Chapter 38
+  if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
 // Handle 401 (unauthorized) globally
-axios.interceptors.response.use(
+api.interceptors.response.use(
   response => response,
   error => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem('token');
-      window.location.href = '/login';
-    }
-    return Promise.reject(error);
+    if (error.response?.status === 401) redirectToLogin();
+    return Promise.reject(error);   // callers still see the failure
   }
 );
 ```
@@ -117,16 +113,17 @@ axios.interceptors.response.use(
 
 ## AbortController: Cancelling Requests
 
-When a component unmounts before the API call finishes, you should cancel the request to prevent setting state on an unmounted component.
+When a component unmounts, or its inputs change, before the API call finishes, cancel the request. It saves bandwidth and stops an old response from replacing a newer one. React 18 removed the "state update on an unmounted component" warning, but the race condition is still a real bug.
 
-jsx
-
-```
+```jsx
 useEffect(() => {
   const controller = new AbortController();
 
   fetch('/api/users', { signal: controller.signal })
-    .then(res => res.json())
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
     .then(data => setUsers(data))
     .catch(err => {
       if (err.name !== 'AbortError') {
@@ -138,25 +135,26 @@ useEffect(() => {
 }, []);
 ```
 
-For timeout-based cancellation, combine AbortController with setTimeout:
+For a timeout, combine two signals. The error name tells you which one fired:
 
-jsx
-
-```
+```jsx
 useEffect(() => {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5000);  // 5s timeout
+  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]);
 
-  fetch('/api/slow-endpoint', { signal: controller.signal })
-    .then(res => res.json())
+  fetch('/api/slow-endpoint', { signal })
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
     .then(data => setData(data))
     .catch(err => {
-      if (err.name === 'AbortError') setError('Request timed out');
+      if (err.name === 'AbortError') return;                 // we left the page
+      if (err.name === 'TimeoutError') setError('Request timed out');
       else setError(err.message);
-    })
-    .finally(() => clearTimeout(timeoutId));
+    });
 
-  return () => { clearTimeout(timeoutId); controller.abort(); };
+  return () => controller.abort();
 }, []);
 ```
 
@@ -166,17 +164,18 @@ useEffect(() => {
 
 React Query is not a replacement for fetch or axios. It's a layer on top of them that manages the entire lifecycle of server data: loading, caching, background refetching, stale detection, error retry, pagination, and optimistic updates.
 
-jsx
-
-```
+```jsx
 import { useQuery } from '@tanstack/react-query';
 
 function UserList() {
   const { data: users, isLoading, error, refetch } = useQuery({
     queryKey: ['users'],
-    queryFn: () => fetch('/api/users').then(r => r.json()),
+    queryFn: async ({ signal }) => {
+      const res = await fetch('/api/users', { signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);  // without this, a 500 looks like success
+      return res.json();
+    },
     staleTime: 5 * 60 * 1000,  // Consider data fresh for 5 minutes
-    retry: 3,                   // Retry failed requests 3 times
   });
 
   if (isLoading) return <Spinner />;
@@ -195,16 +194,14 @@ function UserList() {
 | No background refetch | Refetches when window regains focus |
 | No retry on failure | Auto-retry 3 times by default |
 | Race conditions need manual `cancelled` flag | Handled automatically |
-| 40-60 lines per API call | 5-10 lines per API call |
-| Must manage AbortController cleanup yourself | Automatic query cancellation |
+| The same request in two components runs twice | Requests with the same key are shared |
+| Must manage AbortController cleanup yourself | Cancels for you if you pass on its `signal` |
 
 ![i36_01_8875e898.png](assets/i36_01_8875e898.png)
 
 ### Mutations (POST, PUT, DELETE)
 
-jsx
-
-```
+```jsx
 function CreateUser() {
   const queryClient = useQueryClient();
 
@@ -215,19 +212,23 @@ function CreateUser() {
     },
   });
 
-  const handleSubmit = (formData) => {
-    mutation.mutate(formData);
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    mutation.mutate(Object.fromEntries(new FormData(e.currentTarget)));
   };
 
   return (
     <form onSubmit={handleSubmit}>
-      {mutation.isLoading && <p>Creating...</p>}
+      {mutation.isPending && <p>Creating...</p>}
       {mutation.isError && <p>Error: {mutation.error.message}</p>}
-      {/* form fields */}
+      <label>Name <input name="name" required /></label>
+      <button disabled={mutation.isPending}>Create</button>
     </form>
   );
 }
 ```
+
+**Version note:** v5 renamed the mutation flag `isLoading` to `isPending`, and `cacheTime` to `gcTime`. Query keys, optimistic updates, and pagination are in [Chapter 68](68-tanstack-query-deep-dive.md).
 
 ---
 
@@ -247,9 +248,9 @@ function CreateUser() {
 
 **Mistake 1: Not checking** `response.ok` **with fetch.** fetch doesn't throw on 404 or 500. You must check `response.ok` manually or your "error" will silently look like success.
 
-**Mistake 2: Not cleaning up API calls.** Without AbortController cleanup, setting state on an unmounted component causes React warnings and potential memory leaks.
+**Mistake 2: Not cleaning up API calls.** Without cleanup, a slow old response can overwrite a newer one.
 
-**Mistake 3: Putting API responses in Redux.** Server data has its own lifecycle (loading, stale, refetch, retry). React Query or SWR handle this automatically. Putting API data in Redux requires hundreds of lines of boilerplate for the same functionality.
+**Mistake 3: Putting API responses in Redux.** Server data has its own lifecycle (loading, stale, refetch, retry). React Query or SWR handle this automatically. Doing it by hand in Redux means rebuilding caching and refetching yourself. In a Redux app, use RTK Query.
 
 ---
 
@@ -280,7 +281,7 @@ function CreateUser() {
 
 ---
 
-> **Part of the React Interview Preparation Kit** — [Back to Course Roadmap →](https://claude.ai/00-course-roadmap.md)
+> **Part of the React Interview Preparation Kit** — [Back to Course Roadmap →](00-course-roadmap.md)
 
 ---
 

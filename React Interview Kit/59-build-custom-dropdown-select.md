@@ -17,67 +17,106 @@ tags: [geeky-frontend, react-interview-kit]
 
 **What This Tests:** Refs, keyboard events, click-outside pattern, controlled component, accessibility.
 
-jsx
-
-jsx
-
-```
-function Dropdown({ options, value, onChange, placeholder = 'Select...' }) {
+```jsx
+function Dropdown({ label, options, value, onChange, placeholder = 'Select...' }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const [activeIndex, setActiveIndex] = useState(0);
   const containerRef = useRef(null);
+  const id = useId();
+
+  const selectedIndex = options.findIndex(o => o.value === value);
 
   useEffect(() => {
+    if (!isOpen) return;
     const handleClickOutside = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
-        setIsOpen(false);
-      }
+      if (!containerRef.current.contains(e.target)) setIsOpen(false);
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [isOpen]);
+
+  const open = () => {
+    setActiveIndex(Math.max(selectedIndex, 0));   // start on the current value
+    setIsOpen(true);
+  };
+
+  const select = (option) => {
+    onChange(option);
+    setIsOpen(false);
+  };
 
   const handleKeyDown = (e) => {
-    if (!isOpen && (e.key === 'Enter' || e.key === 'ArrowDown')) {
-      setIsOpen(true);
+    if (!isOpen) {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
+        e.preventDefault();
+        open();
+      }
       return;
     }
-    if (e.key === 'Escape') { setIsOpen(false); return; }
-    if (e.key === 'ArrowDown') { setHighlightedIndex(prev => Math.min(prev + 1, options.length - 1)); }
-    if (e.key === 'ArrowUp') { setHighlightedIndex(prev => Math.max(prev - 1, 0)); }
-    if (e.key === 'Enter' && highlightedIndex >= 0) {
-      onChange(options[highlightedIndex]);
-      setIsOpen(false);
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();   // stop the page from scrolling
+        setActiveIndex(i => Math.min(i + 1, options.length - 1));
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        setActiveIndex(i => Math.max(i - 1, 0));
+        break;
+      case 'Enter':
+      case ' ':
+        e.preventDefault();
+        if (options[activeIndex]) select(options[activeIndex]);
+        break;
+      case 'Escape':
+      case 'Tab':
+        setIsOpen(false);
+        break;
     }
   };
 
-  const selectedLabel = options.find(o => o.value === value)?.label || placeholder;
-
   return (
-    <div ref={containerRef} onKeyDown={handleKeyDown} tabIndex={0} style={{ position: 'relative', width: 200 }}>
-      <div onClick={() => setIsOpen(!isOpen)} style={{
-        padding: '8px 12px', border: '1px solid #ccc', borderRadius: 4, cursor: 'pointer',
-        display: 'flex', justifyContent: 'space-between',
-      }}>
-        <span>{selectedLabel}</span>
-        <span>{isOpen ? '▲' : '▼'}</span>
-      </div>
+    <div ref={containerRef} style={{ position: 'relative', width: 200 }}>
+      <span id={`${id}-label`}>{label}</span>
+
+      {/* Focus stays on this button. aria-activedescendant points at the active option. */}
+      <button
+        type="button"
+        role="combobox"
+        aria-labelledby={`${id}-label ${id}-value`}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={`${id}-list`}
+        aria-activedescendant={isOpen ? `${id}-option-${activeIndex}` : undefined}
+        onClick={() => (isOpen ? setIsOpen(false) : open())}
+        onKeyDown={handleKeyDown}
+        style={{ width: '100%', padding: '8px 12px', textAlign: 'left' }}
+      >
+        <span id={`${id}-value`}>{options[selectedIndex]?.label ?? placeholder}</span>
+      </button>
 
       {isOpen && (
-        <ul style={{
-          position: 'absolute', top: '100%', left: 0, right: 0,
-          border: '1px solid #ccc', borderRadius: 4, background: 'white',
-          listStyle: 'none', margin: 0, padding: 0, maxHeight: 200, overflow: 'auto',
-          zIndex: 10,
-        }}>
+        <ul
+          id={`${id}-list`}
+          role="listbox"
+          aria-labelledby={`${id}-label`}
+          style={{
+            position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 10,
+            margin: 0, padding: 0, listStyle: 'none', maxHeight: 200, overflow: 'auto',
+            border: '1px solid #ccc', background: 'white',
+          }}
+        >
           {options.map((option, index) => (
             <li
               key={option.value}
-              onClick={() => { onChange(option); setIsOpen(false); }}
-              onMouseEnter={() => setHighlightedIndex(index)}
+              id={`${id}-option-${index}`}
+              role="option"
+              aria-selected={index === selectedIndex}
+              onClick={() => select(option)}
+              onMouseEnter={() => setActiveIndex(index)}
               style={{
                 padding: '8px 12px', cursor: 'pointer',
-                backgroundColor: index === highlightedIndex ? '#f0f0f0' : option.value === value ? '#e8f4fd' : 'white',
+                background: index === activeIndex ? '#f0f0f0' : 'white',
+                fontWeight: index === selectedIndex ? 'bold' : 'normal',
               }}
             >
               {option.label}
@@ -98,11 +137,15 @@ const options = [
 
 function App() {
   const [selected, setSelected] = useState('');
-  return <Dropdown options={options} value={selected} onChange={(opt) => setSelected(opt.value)} />;
+  return <Dropdown label="Framework" options={options} value={selected} onChange={(opt) => setSelected(opt.value)} />;
 }
 ```
 
-**Key Concepts:** Click-outside with ref and document listener, keyboard navigation (Arrow Up/Down, Enter, Escape), highlighted index tracking, controlled value, tabIndex for focus management.
+**Key Concepts:** Click-outside with ref and document listener, keyboard navigation (Arrow Up/Down, Enter, Escape), active index tracking, controlled value, `combobox` / `listbox` / `option` roles with `aria-activedescendant`.
+
+**What to say first:** "A native `<select>` already has keyboard, screen reader, and mobile support. I'd build a custom one only when the design needs it, and in a real project I'd use Radix or React Aria."
+
+**Extensions:** type a letter to jump to an option, scroll the active option into view, flip upwards near the bottom of the screen.
 
 ---
 

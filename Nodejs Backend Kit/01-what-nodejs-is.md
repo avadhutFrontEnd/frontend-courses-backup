@@ -37,6 +37,8 @@ The answers are the parts inside `node` (V8, libuv, C++ bindings, a JavaScript c
 
 **Node.js is a single executable, `node`, that embeds V8, adds an event loop and asynchronous I/O from libuv, and exposes the operating system through a C++ layer and built-in modules such as `node:fs`, `node:http`, and `node:crypto`.** You give it a file. V8 compiles and runs it. The process stays alive while timers, sockets, or other work are pending, and it runs callbacks one at a time as events arrive.
 
+**Node.js is an open-source, cross-platform JavaScript runtime environment that executes JavaScript code outside of a web browser.**
+
 Ryan Dahl presented Node in 2009. Servers then usually gave each connection its own thread, and that thread spent most of its life waiting on a disk or a database. Node uses one thread that does not wait. The I/O call returns at once, the operating system reports when the data is ready, and a callback runs then. JavaScript fit because it had no blocking I/O library to unlearn, and browser programmers already used callbacks. A 2014 fork, io.js, merged back in 2015 as Node.js 4. The OpenJS Foundation runs the project.
 
 | Term | What it is | Examples |

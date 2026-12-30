@@ -54,9 +54,7 @@ The key word is **predictable**. In Redux, every state change follows the same p
 
 An action is a plain JavaScript object with a `type` property that describes what happened. It can carry additional data in a `payload`.
 
-jsx
-
-```
+```jsx
 // Action object
 { type: 'ADD_TODO', payload: { text: 'Learn Redux', id: 1 } }
 
@@ -71,9 +69,7 @@ const addTodo = (text) => ({
 
 A reducer takes the current state and an action, and returns the new state. It must be a pure function: same inputs always produce same outputs, no side effects.
 
-jsx
-
-```
+```jsx
 const initialState = { todos: [], filter: 'all' };
 
 function todoReducer(state = initialState, action) {
@@ -102,10 +98,10 @@ function todoReducer(state = initialState, action) {
 
 The store holds the state tree and provides methods to interact with it. There's only one store per application.
 
-jsx
-
-```
-import { createStore } from 'redux';
+```jsx
+// createStore is marked deprecated to push people to Redux Toolkit.
+// legacy_createStore is the same function without the warning. Fine for learning.
+import { legacy_createStore as createStore } from 'redux';
 
 const store = createStore(todoReducer);
 
@@ -141,11 +137,9 @@ The flow is always one-directional:
 
 Redux itself is framework-agnostic. The `react-redux` library connects it to React.
 
-jsx
-
-```
+```jsx
 import { Provider, useSelector, useDispatch } from 'react-redux';
-import { configureStore } from '@reduxjs/toolkit';
+import { store } from './store';
 
 // Wrap your app with Provider
 function Root() {
@@ -175,6 +169,8 @@ function AddTodoButton() {
 ```
 
 `useSelector` takes a selector function that picks out the piece of state you need. The component only re-renders when that specific piece changes, not on every store update. This is a major performance advantage over Context.
+
+**The selector trap:** `useSelector` compares the result by reference. A selector that builds a new array or object each time, like `state => state.todos.filter(t => !t.done)`, re-renders the component after every action. Select the raw data, or use a memoized selector (`createSelector`, Chapter 22).
 
 ---
 

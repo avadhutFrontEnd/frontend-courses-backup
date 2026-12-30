@@ -31,13 +31,9 @@ tags: [geeky-frontend, react-interview-kit]
 
 The simplest approach is to mock the `fetch` function globally.
 
-jsx
-
-jsx
-
-```
+```jsx
 beforeEach(() => {
-  global.fetch = jest.fn();
+  jest.spyOn(global, 'fetch');   // spyOn, so restoreAllMocks can put the real one back
 });
 
 afterEach(() => {
@@ -57,7 +53,7 @@ test('displays users from API', async () => {
 
   expect(await screen.findByText('Alice')).toBeInTheDocument();
   expect(screen.getByText('Bob')).toBeInTheDocument();
-  expect(global.fetch).toHaveBeenCalledWith('/api/users');
+
 });
 
 test('displays error message on API failure', async () => {
@@ -71,26 +67,22 @@ test('displays error message on API failure', async () => {
 
 ### Mock Service Worker (MSW) for realistic mocking
 
-MSW intercepts requests at the network level, making components behave exactly as in production.
+MSW intercepts requests at the network level, so the component runs its real fetch code. The same handlers can be reused in the browser during development.
 
-jsx
-
-jsx
-
-```
-import { rest } from 'msw';
+```jsx
+import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 
 const server = setupServer(
-  rest.get('/api/users', (req, res, ctx) => {
-    return res(ctx.json([
+  http.get('/api/users', () =>
+    HttpResponse.json([
       { id: 1, name: 'Alice' },
       { id: 2, name: 'Bob' },
-    ]));
-  })
+    ])
+  )
 );
 
-beforeAll(() => server.listen());
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));  // fail on a forgotten mock
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
@@ -100,15 +92,23 @@ test('loads users', async () => {
 });
 
 test('handles server error', async () => {
-  server.use(
-    rest.get('/api/users', (req, res, ctx) => {
-      return res(ctx.status(500));
-    })
-  );
-
+  server.use(http.get('/api/users', () => new HttpResponse(null, { status: 500 })));
   render(<UserList />);
   expect(await screen.findByText(/error/i)).toBeInTheDocument();
 });
+```
+
+Older code uses `rest.get('/url', (req, res, ctx) => res(ctx.json(...)))`. That is MSW v1. Since v2 it is `http` and `HttpResponse`.
+
+### Testing components that use TanStack Query
+
+Give each test its own client, so cached data doesn't leak between tests. Turn retries off, or error tests wait through the retry delays.
+
+```jsx
+function renderWithQuery(ui) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
 ```
 
 ---
@@ -117,11 +117,7 @@ test('handles server error', async () => {
 
 Wrap the component in the Provider during the test, supplying the values you want.
 
-jsx
-
-jsx
-
-```
+```jsx
 function renderWithAuth(ui, { user = null } = {}) {
   return render(
     <AuthContext.Provider value={{ user, login: jest.fn(), logout: jest.fn() }}>
@@ -149,11 +145,7 @@ Creating a custom `renderWith...` helper is the standard pattern. It keeps tests
 
 Use `renderHook` from `@testing-library/react` to test hooks outside of a component.
 
-jsx
-
-jsx
-
-```
+```jsx
 import { renderHook, act } from '@testing-library/react';
 import { useCounter } from './useCounter';
 

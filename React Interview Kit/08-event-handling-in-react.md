@@ -33,15 +33,11 @@ tags: [geeky-frontend, react-interview-kit]
 
 ## How Events Work in React
 
-Event delegation in ReactYour onClick handlerReact SyntheticEventone cross-browser wrapperOne listener on the React rootNative DOM event
-
-*React attaches ONE listener at the root and routes native events to your handlers as SyntheticEvents.*
+*React listens at the root and routes native events to your handlers as SyntheticEvents.*
 
 React's event system looks like regular HTML events but works differently under the hood. You write `onClick` instead of `onclick`, and you pass a function reference instead of a string.
 
-jsx
-
-```
+```jsx
 // HTML (plain)
 <button onclick="handleClick()">Click</button>
 
@@ -61,9 +57,7 @@ Three differences to remember:
 
 This is a very common interview question because there's a trap here.
 
-jsx
-
-```
+```jsx
 // ❌ WRONG: calls the function immediately on render, not on click
 <button onClick={handleDelete(item.id)}>Delete</button>
 
@@ -80,9 +74,7 @@ When you write `handleDelete(item.id)` without wrapping it, JavaScript executes 
 
 Every handler automatically receives the event object as its first argument.
 
-jsx
-
-```
+```jsx
 function SearchInput() {
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
@@ -106,9 +98,7 @@ function SearchInput() {
 
 When you need to pass both custom arguments AND the event object:
 
-jsx
-
-```
+```jsx
 const handleClick = (id, e) => {
   e.stopPropagation();
   console.log('Clicked item:', id);
@@ -121,8 +111,6 @@ return <button onClick={(e) => handleClick(item.id, e)}>Click</button>;
 
 ## Synthetic Events
 
-SyntheticEvent vs native eventSyntheticEventReact wrapper, same API everywheree.preventDefault() works cross-browserWhat your handler receivesNative eventBrowser-specific quirksReach it via e.nativeEventRarely needed directlyvs
-
 *SyntheticEvent normalizes browser differences so your handler code stays the same.*
 
 React doesn't attach event listeners directly to DOM nodes. Instead, it uses its own event system called **Synthetic Events**.
@@ -132,13 +120,15 @@ A SyntheticEvent is a cross-browser wrapper around the browser's native event. I
 | Feature | Native Events | React Synthetic Events |
 | --- | --- | --- |
 | Browser consistency | Varies by browser | Identical across all browsers |
-| Where listeners attach | Directly on elements | Single listener on the root (delegation) |
+| Where listeners attach | Where you call `addEventListener` | On the React root, per event type (delegation) |
 | Event object | Browser-specific | Normalized wrapper |
-| Performance | One listener per element | One listener total (pooled) |
+| Number of listeners | One per element you attach to | Shared, no matter how many buttons you render |
 
 ### Event Delegation in React
 
-React doesn't add a click listener to every button in your app. It attaches a single event listener at the root of your React tree and uses event delegation to figure out which component should handle each event.
+React doesn't add a click listener to every button in your app. It attaches listeners for each event type at the root container and uses event delegation to figure out which component should handle each event. Before React 17 it used `document` instead of the root. A few events that don't bubble, like media events, are attached to the element itself.
+
+**Event pooling is gone.** Before React 17 the event object was reused, so reading it later needed `e.persist()`. You don't need that now.
 
 ![i08_01_5204fa3d.png](assets/i08_01_5204fa3d.png)
 
@@ -148,15 +138,11 @@ This means you never need to worry about attaching or removing listeners manuall
 
 ## Preventing Default Behavior
 
-preventDefault vs stopPropagationpreventDefault()Cancels the browser defaulte.g. stop form submit / link navEvent still bubblesstopPropagation()Stops bubbling to parentsDefault action still happensUse to isolate a clickvs
-
 *They solve different problems — one cancels the default action, the other stops the event travelling up.*
 
 In vanilla HTML, you can return `false` from an event handler to prevent defaults. In React, that doesn't work. You must call `e.preventDefault()` explicitly.
 
-jsx
-
-```
+```jsx
 function LoginForm() {
   const handleSubmit = (e) => {
     e.preventDefault();  // Prevents page reload
@@ -176,9 +162,7 @@ function LoginForm() {
 
 To prevent an event from bubbling up to parent handlers:
 
-jsx
-
-```
+```jsx
 function Card() {
   const handleCardClick = () => console.log('Card clicked');
 
@@ -218,9 +202,7 @@ Without `stopPropagation`, clicking the button would fire both `handleButtonClic
 
 **Mistake 1: Calling the function instead of passing it.**
 
-jsx
-
-```
+```jsx
 // ❌ Executes immediately. Infinite loop if it sets state.
 <button onClick={setCount(count + 1)}>+</button>
 
@@ -236,9 +218,7 @@ jsx
 
 ## 🔥 Output Question
 
-jsx
-
-```
+```jsx
 function App() {
   const handleClick = () => console.log('Button');
   const handleDivClick = () => console.log('Div');
@@ -259,7 +239,7 @@ Answer: Both `"Button"` and `"Div"` log, in that order. Events bubble up from th
 
 ## 🗣️ Interview Answer
 
-> "React uses a Synthetic Event system that wraps native browser events to ensure consistent behavior across browsers. Events use camelCase naming like onClick and onChange, and you pass function references rather than strings. Under the hood, React uses event delegation by attaching a single listener at the root rather than one per element, which is more performant. You prevent default behavior with `e.preventDefault()` and stop bubbling with `e.stopPropagation()`."
+> "React uses a Synthetic Event system that wraps native browser events to ensure consistent behavior across browsers. Events use camelCase naming like onClick and onChange, and you pass function references rather than strings. Under the hood, React uses event delegation by attaching its listeners at the root rather than one per element. You prevent default behavior with `e.preventDefault()` and stop bubbling with `e.stopPropagation()`."
 
 ---
 

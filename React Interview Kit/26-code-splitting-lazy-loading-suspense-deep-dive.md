@@ -38,20 +38,16 @@ The user has to download this entire bundle before anything appears on screen. C
 
 ## Dynamic Import: The Foundation
 
-The standard `import` statement is static. It loads the module at build time and includes it in the main bundle.
+The standard `import` statement is static. The bundler includes the module in the same chunk as the file that imports it.
 
-jsx
-
-```
+```jsx
 // Static import: always included in the main bundle
 import { Chart } from 'chart.js';
 ```
 
 A dynamic `import()` is a function call that returns a Promise. The bundler sees it and creates a separate chunk that only loads when the import is actually executed.
 
-jsx
-
-```
+```jsx
 // Dynamic import: creates a separate chunk, loaded on demand
 const module = await import('chart.js');
 const Chart = module.Chart;
@@ -59,18 +55,22 @@ const Chart = module.Chart;
 
 React.lazy uses dynamic import under the hood. But you can also use dynamic import directly in event handlers or useEffect to load heavy libraries only when needed.
 
-jsx
+```jsx
+function ExportButton({ rows }) {
+  const [busy, setBusy] = useState(false);
 
-```
-function ChartPage() {
-  const [ChartComponent, setChartComponent] = useState(null);
-
-  const loadChart = async () => {
-    const { Chart } = await import('chart.js');
-    // Now use Chart only when the user actually needs it
+  const handleExport = async () => {
+    setBusy(true);
+    try {
+      // The heavy library downloads on the first click, not on page load
+      const { exportToExcel } = await import('./exportToExcel');
+      await exportToExcel(rows);
+    } finally {
+      setBusy(false);
+    }
   };
 
-  return <button onClick={loadChart}>Show Chart</button>;
+  return <button onClick={handleExport} disabled={busy}>{busy ? 'Exporting…' : 'Export'}</button>;
 }
 ```
 
@@ -84,9 +84,7 @@ For **Webpack**: use `webpack-bundle-analyzer`. It generates an interactive tree
 
 For **Vite**: use `rollup-plugin-visualizer`.
 
-bash
-
-```
+```bash
 # Webpack
 npm install --save-dev webpack-bundle-analyzer
 
@@ -102,7 +100,7 @@ Common findings and fixes:
 | --- | --- |
 | Large library used on one page | Lazy load that page |
 | Entire lodash imported | Use `lodash/specific-function` instead of full import |
-| moment.js (67KB+) | Replace with date-fns or dayjs (2KB) |
+| moment.js | Replace with dayjs, date-fns, or `Intl.DateTimeFormat` |
 | Duplicate dependencies | Check for version conflicts in package-lock.json |
 | Unused exports | Enable tree shaking (use ES modules, not CommonJS) |
 
@@ -112,9 +110,7 @@ Common findings and fixes:
 
 Tree shaking is a technique where the bundler removes code that is imported but never actually used. It works automatically with ES module syntax (`import`/`export`).
 
-jsx
-
-```
+```jsx
 // ✅ Tree-shakeable: bundler can remove unused exports
 import { debounce } from 'lodash-es';
 // Only debounce is included in the bundle
@@ -122,7 +118,7 @@ import { debounce } from 'lodash-es';
 // ❌ Not tree-shakeable: pulls in the entire library
 const _ = require('lodash');
 _.debounce(fn, 300);
-// Entire lodash (72KB) goes into the bundle
+// The entire lodash goes into the bundle
 ```
 
 For tree shaking to work:
@@ -137,9 +133,7 @@ For tree shaking to work:
 
 From Article 3.3, you know Suspense provides a fallback while lazy components load. The strategy is about *where* to put the boundaries.
 
-jsx
-
-```
+```jsx
 // Strategy 1: One boundary at the top (simple, but jarring transitions)
 <Suspense fallback={<FullPageSpinner />}>
   <Routes>
@@ -178,13 +172,13 @@ function Dashboard() {
 }
 ```
 
-Strategy 3 is what production apps use. Different sections of a page load independently, with their own skeleton loaders. The page feels fast because the lightweight parts appear instantly.
+Strategy 3 works well for complex pages. Different sections of a page load independently, with their own skeleton loaders. The page feels fast because the lightweight parts appear instantly.
 
 ---
 
 ## ⚡ Common Mistakes
 
-**Mistake 1: Not analyzing your bundle.** Most developers have no idea that 60% of their bundle is unused lodash or an enormous date library. Run an analyzer before optimizing anything else.
+**Mistake 1: Not analyzing your bundle.** The biggest item is often a surprise, like a full lodash or a date library with every locale. Run an analyzer before optimizing anything else.
 
 **Mistake 2: Lazy loading small components.** The overhead of creating a separate chunk and loading it over the network is worse than just including a 5KB component in the main bundle. Only lazy load page-level components or heavy libraries.
 

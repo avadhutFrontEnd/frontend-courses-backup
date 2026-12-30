@@ -31,9 +31,7 @@ tags: [geeky-frontend, react-interview-kit]
 
 Render Props is a technique where a component receives a function as a prop (or as `children`) and calls it to determine what to render. The component provides data or behavior, and the consuming code decides how to display it.
 
-jsx
-
-```
+```jsx
 // The component shares mouse position data through a render prop
 function MouseTracker({ render }) {
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -59,9 +57,7 @@ function App() {
 
 ### Using `children` as a function (common variation)
 
-jsx
-
-```
+```jsx
 function MouseTracker({ children }) {
   const [position, setPosition] = useState({ x: 0, y: 0 });
   // ... same event listener logic ...
@@ -82,9 +78,7 @@ Before hooks, render props were the main alternative to HOCs for sharing behavio
 
 Custom hooks replaced render props for most use cases. The logic stays the same, but the ergonomics are better.
 
-jsx
-
-```
+```jsx
 // Render props (pre-hooks)
 <MouseTracker>
   {({ x, y }) => <p>({x}, {y})</p>}
@@ -106,7 +100,7 @@ function App() {
 
 ---
 
-> **Part of the React Interview Preparation Kit** — [Back to Course Roadmap →](https://claude.ai/00-course-roadmap.md)
+> **Part of the React Interview Preparation Kit** — [Back to Course Roadmap →](00-course-roadmap.md)
 
 ---
 

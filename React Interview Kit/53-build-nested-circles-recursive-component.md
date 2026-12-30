@@ -17,11 +17,7 @@ tags: [geeky-frontend, react-interview-kit]
 
 **What This Tests:** Recursion in React, dynamic styling, component composition.
 
-jsx
-
-jsx
-
-```
+```jsx
 function Circle({ depth, maxDepth }) {
   if (depth > maxDepth) return null;
 
@@ -34,6 +30,7 @@ function Circle({ depth, maxDepth }) {
         width: size,
         height: size,
         borderRadius: '50%',
+        boxSizing: 'border-box',
         border: `2px solid ${colors[depth % colors.length]}`,
         display: 'flex',
         alignItems: 'center',
@@ -55,7 +52,9 @@ function NestedCircles() {
         min={1}
         max={10}
         value={count}
-        onChange={e => setCount(Number(e.target.value))}
+        aria-label="Number of circles"
+        // min and max don't stop typed values, so clamp here
+        onChange={e => setCount(Math.min(10, Math.max(1, Number(e.target.value) || 1)))}
       />
       <div style={{ marginTop: 20 }}>
         <Circle depth={1} maxDepth={count} />
@@ -65,7 +64,7 @@ function NestedCircles() {
 }
 ```
 
-**Key Concepts:** Recursive component rendering, base case (depth > maxDepth returns null), dynamic sizing and coloring, controlled number input with min/max.
+**Key Concepts:** Recursive component rendering, base case (depth > maxDepth returns null), dynamic sizing and coloring, controlled number input clamped to a safe range so a huge number can't freeze the page.
 
 ---
 

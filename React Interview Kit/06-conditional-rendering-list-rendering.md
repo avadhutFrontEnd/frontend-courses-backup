@@ -42,9 +42,7 @@ There are six patterns. You don't need all six in every project, but interviewer
 
 Best for: blocking the entire component from rendering when a condition isn't met.
 
-jsx
-
-```
+```jsx
 function Dashboard({ user }) {
   if (!user) {
     return <p>Please log in to continue.</p>;
@@ -65,9 +63,7 @@ This pattern keeps the happy path at the bottom without nesting. Senior develope
 
 Best for: choosing between two things to show inline.
 
-jsx
-
-```
+```jsx
 function Greeting({ isLoggedIn }) {
   return (
     <div>
@@ -79,9 +75,7 @@ function Greeting({ isLoggedIn }) {
 
 The ternary works great for simple A or B choices. Avoid nesting ternaries inside each other. If you need more than two branches, use a different pattern.
 
-jsx
-
-```
+```jsx
 // ❌ Nested ternary. Nobody wants to read this.
 {role === 'admin'
   ? <AdminPanel />
@@ -98,9 +92,7 @@ jsx
 
 Best for: show something or show nothing. No "else" branch.
 
-jsx
-
-```
+```jsx
 function Mailbox({ unreadCount }) {
   return (
     <div>
@@ -113,9 +105,7 @@ function Mailbox({ unreadCount }) {
 
 **The** `0` **trap:** This is the single most common bug with `&&`. If the left side evaluates to `0`, React renders the number `0` on screen instead of rendering nothing.
 
-jsx
-
-```
+```jsx
 // ❌ Bug: renders "0" when items is empty
 {items.length && <ItemList items={items} />}
 
@@ -129,9 +119,7 @@ Why does this happen? The `&&` operator returns the first falsy value it encount
 
 Best for: multiple conditions where inline JSX would be unreadable.
 
-jsx
-
-```
+```jsx
 function NotificationIcon({ type }) {
   let icon;
 
@@ -153,9 +141,7 @@ function NotificationIcon({ type }) {
 
 Best for: mapping a value to a component. Cleaner than chained if/else or switch.
 
-jsx
-
-```
+```jsx
 const STATUS_BADGES = {
   active:  <span className="badge green">Active</span>,
   pending: <span className="badge yellow">Pending</span>,
@@ -178,9 +164,7 @@ The `??` (nullish coalescing) operator provides a fallback when the key doesn't 
 
 Sometimes you want a component to exist in the tree but produce no visible output. Return `null`.
 
-jsx
-
-```
+```jsx
 function WarningBanner({ warn }) {
   if (!warn) {
     return null;  // Component exists but renders nothing
@@ -193,8 +177,6 @@ function WarningBanner({ warn }) {
 Returning `null` still mounts the component (lifecycle hooks and effects run), but it outputs nothing to the DOM. This is different from not rendering the component at all.
 
 ### When to Use Which: A Quick Reference
-
-Which conditional to reach forInline (in JSX)cond ? <A/> : <B/>cond && <A/>Short, two outcomesOutside JSXearly returnvariable / object lookupMany branches, cleanervs
 
 *Ternary/&& for small inline choices; early return or a lookup map when there are several cases.*
 
@@ -211,17 +193,13 @@ Which conditional to reach forInline (in JSX)cond ? <A/> : <B/>cond && <A/>Short
 
 ## List Rendering
 
-How lists renderarray ofdata.map()each itemarray ofelementsReactrenders list
-
 *.map() turns your data array into an array of elements. React renders each — and uses keys to track them.*
 
 Rendering a list of items is something you'll do in virtually every React component. The core tool is `.map()`.
 
 ### The Basics
 
-jsx
-
-```
+```jsx
 function FruitList() {
   const fruits = ['Apple', 'Banana', 'Cherry'];
 
@@ -241,9 +219,7 @@ function FruitList() {
 
 Beginners sometimes try `forEach` instead of `map`. It won't work because `forEach` returns `undefined`, not a new array. React needs an array of elements to render.
 
-jsx
-
-```
+```jsx
 // ❌ forEach returns undefined. Nothing renders.
 {fruits.forEach(fruit => <li>{fruit}</li>)}
 
@@ -255,9 +231,7 @@ jsx
 
 In real apps, your data is almost always objects, not plain strings.
 
-jsx
-
-```
+```jsx
 function UserList({ users }) {
   return (
     <ul>
@@ -275,9 +249,7 @@ function UserList({ users }) {
 
 You can chain `.filter()` before `.map()` to only show items that match a condition.
 
-jsx
-
-```
+```jsx
 function ActiveUsers({ users }) {
   return (
     <ul>
@@ -295,9 +267,7 @@ function ActiveUsers({ users }) {
 
 When each item needs to render more than one element (like a `<dt>` and `<dd>` pair), use `React.Fragment` with a key.
 
-jsx
-
-```
+```jsx
 function Glossary({ terms }) {
   return (
     <dl>
@@ -333,8 +303,6 @@ This is directly tied to the reconciliation algorithm we covered in Article 1.1.
 
 ### What Makes a Good Key?
 
-What makes a good keyBad keyindex (order changes)Math.random()Non-unique valuesGood keyA stable, unique iditem.id from your dataSame item → same key alwaysvs
-
 *A key must be stable across renders and unique among siblings.*
 
 A key needs to be:
@@ -343,9 +311,7 @@ A key needs to be:
 - **Stable** across re-renders (the same item always gets the same key)
 - **Predictable** (not random, not generated during render)
 
-jsx
-
-```
+```jsx
 // ✅ Database IDs are ideal
 {users.map(user => <UserCard key={user.id} user={user} />)}
 
@@ -358,8 +324,6 @@ jsx
 
 ### Why Index as Key Is Almost Always Wrong
 
-key = indexafter deleting first0Buy milk1Walk dog2Read book0Walk dog1Read bookKeys shift down — React re-labels rows and misplaces their state.
-
 *Deleting the first item shifts every index. Use item.id so each row keeps its identity.*
 
 This is one of the most asked React questions, period. And most candidates get it wrong because they memorize "don't use index" without understanding *why*.
@@ -370,9 +334,7 @@ Lets walk through what actually breaks. Say you have a todo list and the user de
 
 When you use index as key and remove item 0, everything shifts up. key=0 used to be "Buy milk" and now it's "Walk dog". React sees the same key, assumes it's the same component, and keeps all internal state (input values, checkbox states, animation progress). The UI becomes corrupt.
 
-jsx
-
-```
+```jsx
 // ❌ Index as key. Breaks when items are added, removed, or reordered.
 {todos.map((todo, index) => (
   <TodoItem key={index} todo={todo} />
@@ -400,9 +362,7 @@ React will use the index as the key by default and show a warning in the console
 
 A common mistake is putting the key in the wrong place.
 
-jsx
-
-```
+```jsx
 // ❌ Key is on the inner element, not the map's direct child
 {users.map(user => (
   <div>
@@ -426,9 +386,7 @@ Real components almost always combine both concepts. Here are patterns that come
 
 ### Empty State Handling
 
-jsx
-
-```
+```jsx
 function ProductList({ products }) {
   if (products.length === 0) {
     return (
@@ -451,15 +409,11 @@ function ProductList({ products }) {
 
 ### Loading + Error + Data Pattern
 
-One fetch, three UI statesfetch stateLoadingspinnerErrorretryDatathe list
-
 *Always render for loading, error, AND success — not just the happy path.*
 
 This is the most common real-world pattern. Every data-fetching component needs it.
 
-jsx
-
-```
+```jsx
 function UserList() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -467,7 +421,10 @@ function UserList() {
 
   useEffect(() => {
     fetch('/api/users')
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then(data => { setUsers(data); setLoading(false); })
       .catch(err => { setError(err.message); setLoading(false); });
   }, []);
@@ -492,9 +449,7 @@ Notice the order: loading first, then error, then empty state, then the actual d
 
 Sometimes you need to render different components based on each item's data.
 
-jsx
-
-```
+```jsx
 function NotificationFeed({ notifications }) {
   return (
     <div>
@@ -521,9 +476,7 @@ function NotificationFeed({ notifications }) {
 
 ### Mistake 1: Generating keys during render
 
-jsx
-
-```
+```jsx
 // ❌ Math.random() generates a new key every render.
 // React destroys and recreates the component each time. Terrible performance.
 {items.map(item => (
@@ -545,9 +498,7 @@ jsx
 
 Already covered above, but worth repeating because it's that common:
 
-jsx
-
-```
+```jsx
 // ❌ Shows "0" on screen
 {count && <Badge count={count} />}
 
@@ -559,9 +510,7 @@ jsx
 
 When you use curly braces `{}` in an arrow function, you need an explicit `return`. Parentheses `()` give you an implicit return.
 
-jsx
-
-```
+```jsx
 // ❌ No return statement. Renders nothing.
 {items.map(item => {
   <li>{item.name}</li>
@@ -580,9 +529,7 @@ jsx
 
 ### Mistake 4: Keys on the wrong element
 
-jsx
-
-```
+```jsx
 // ❌ Key is on <li>, but the direct child of map is the <div> wrapper
 {items.map(item => (
   <div>
@@ -604,9 +551,7 @@ jsx
 
 ### Question 1: What renders?
 
-jsx
-
-```
+```jsx
 function App() {
   const items = [];
 
@@ -623,9 +568,7 @@ function App() {
 
 ### Question 2: Is this a valid use of key?
 
-jsx
-
-```
+```jsx
 function App() {
   const [items, setItems] = useState(['a', 'b', 'c']);
 
@@ -646,13 +589,11 @@ function App() {
 }
 ```
 
-**Answer:** No. After clicking "Add", the inputs will be wrong. The new item "new" gets key=0, but the old key=0 component (with the input containing "a") already exists. React reuses it, so the input still shows "a" even though the item text is now "new". All inputs get shifted to the wrong items. Use a unique ID instead of index.
+**Answer:** No. After clicking "Add", the inputs will be wrong. The new item "new" gets key=0, but the old key=0 component (with the input containing "a") already exists. React reuses it, so the first input still shows "a" even though the item is now "new". `defaultValue` only applies on mount, so the inputs show a, b, c, c instead of new, a, b, c. Use a unique ID instead of index.
 
 ### Question 3: How many times does the list render?
 
-jsx
-
-```
+```jsx
 function App() {
   const [filter, setFilter] = useState('');
   const items = ['React', 'Redux', 'Router', 'Relay'];
@@ -680,9 +621,7 @@ function App() {
 
 This combines conditional rendering, list rendering, keys, and state.
 
-jsx
-
-```
+```jsx
 function UserTable({ users }) {
   const [search, setSearch] = useState('');
   const [sortField, setSortField] = useState('name');

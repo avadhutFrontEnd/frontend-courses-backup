@@ -1,11 +1,11 @@
 ---
-title: "state usestate deep dive"
+title: "State & useState Deep Dive"
 source: https://www.geekyfrontend.in/learn/react-interview-kit/state-usestate-deep-dive
 course: React Interview Kit
 tags: [geeky-frontend, react-interview-kit]
 ---
 
-# state usestate deep dive
+# State & useState Deep Dive
 
 *15 min read · Updated 26 Mar 2026 Topic 4 of 62 Bookmark Mark done 1 · Topic 4 of 62*
 
@@ -49,9 +49,7 @@ Think of it this way: props are what someone *tells* your component, state is wh
 
 A quick example to make it concrete:
 
-jsx
-
-```
+```jsx
 function Counter() {
   const [count, setCount] = useState(0);
   //      ↑ current value    ↑ function to update it    ↑ initial value
@@ -84,15 +82,11 @@ The initial value you pass to `useState()` is only used on the **very first rend
 
 ## The Biggest Gotcha: setState is Asynchronous
 
-setState is a request, not an assignmentsetCount(1)calledrequestqueuedbatch &re-rendercount isnow 1
-
 *setCount does not change count immediately — it schedules a re-render. The new value shows up on the NEXT render.*
 
 This trips up almost every developer at some point, and interviewers love testing it.
 
-jsx
-
-```
+```jsx
 function Counter() {
   const [count, setCount] = useState(0);
 
@@ -113,15 +107,11 @@ This isn't a bug — it's by design. React batches state updates for performance
 
 ## The Updater Function — Your Safety Net
 
-Why the updater function matterssetCount(count + 1) ×3All read the SAME stale countcount 0 → 1 (not 3!)Loses updates in a batchsetCount(c => c + 1) ×3Each gets the latest valuecount 0 → 3 ✓Safe for rapid updates
-
 *When the next value depends on the previous one, always use the updater form.*
 
 When the new state depends on the previous state, **always use the updater function form**. This is one of the most important rules in React, and interviewers check for it specifically.
 
-jsx
-
-```
+```jsx
 // ❌ WRONG — uses stale value when updates are batched
 const handleTripleIncrement = () => {
   setCount(count + 1);  // count is 0, so this sets 1
@@ -145,17 +135,13 @@ The rule is simple: if your next state depends on your previous state, use `prev
 
 ## State Batching
 
-Batching: many setStates, one rendersetName()setAge()setCity()merged intoone queueONEre-render
-
 *React groups state updates fired in the same event into a single re-render — not one render per call.*
 
 React groups multiple `setState` calls into a single re-render for performance. This is called **batching**.
 
 **React 18+ batches everything** — event handlers, setTimeout, promises, native event listeners. In earlier versions, only event handlers were batched.
 
-jsx
-
-```
+```jsx
 function App() {
   const [count, setCount] = useState(0);
   const [flag, setFlag] = useState(false);
@@ -174,9 +160,7 @@ function App() {
 
 Before React 18, if you had state updates inside a `setTimeout` or `fetch().then()`, each update would cause a separate re-render. React 18 fixed this with automatic batching.
 
-jsx
-
-```
+```jsx
 // React 18+ — batched (one re-render)
 setTimeout(() => {
   setCount(c => c + 1);
@@ -192,15 +176,11 @@ setTimeout(() => {
 
 ## Updating Objects in State
 
-Updating objects immutablyMutate (wrong)user.name = "Bo"setUser(user)Same reference → no re-renderCopy (right)setUser({ ...user, name:"Bo" })New object referenceReact sees the changevs
-
 *React compares by reference. Always spread into a new object instead of editing the old one.*
 
 This is where most bugs happen. You **cannot** mutate state directly — you must create a new object.
 
-jsx
-
-```
+```jsx
 const [user, setUser] = useState({ name: 'Alice', age: 25 });
 
 // ❌ WRONG — mutating the existing object
@@ -225,9 +205,7 @@ const handleBirthday = () => {
 
 ### Nested Objects — The Extra Annoying Part
 
-jsx
-
-```
+```jsx
 const [profile, setProfile] = useState({
   name: 'Alice',
   address: {
@@ -236,12 +214,19 @@ const [profile, setProfile] = useState({
   }
 });
 
-// ❌ WRONG — only spreads the top level, still mutates nested object
+// ❌ WRONG — the top level is copied, but address is still the same object
+const updateCityWrong = () => {
+  const next = { ...profile };
+  next.address.city = 'LA';   // mutates the old state's address too
+  setProfile(next);
+};
+
+// ✅ CORRECT — copy every level you change
 const updateCity = () => {
-  setProfile({
-    ...profile,
-    address: { ...profile.address, city: 'LA' } // ← must spread nested too
-  });
+  setProfile(prev => ({
+    ...prev,
+    address: { ...prev.address, city: 'LA' },
+  }));
 };
 
 // For deeply nested state, consider useReducer or a library like Immer
@@ -250,8 +235,6 @@ const updateCity = () => {
 ---
 
 ## Updating Arrays in State
-
-Arrays: avoid mutating methodsMutating (avoid)arr.push(x)arr.splice(...)arr.sort() (in place)New array (use)[...arr, x]arr.filter(...)arr.map(...)vs
 
 *Return a brand-new array so the reference changes and React re-renders.*
 
@@ -264,9 +247,7 @@ Same rule as objects — never mutate, always create a new array.
 | Replacing | `arr[i] = x` | `map` |
 | Sorting | `sort`, `reverse` | `[...arr].sort()` — copy first |
 
-jsx
-
-```
+```jsx
 const [todos, setTodos] = useState([
   { id: 1, text: 'Learn React', done: false },
   { id: 2, text: 'Build project', done: false },
@@ -303,9 +284,7 @@ const sortByText = () => {
 
 If your initial state requires an expensive computation, don't compute it on every render — pass a **function** to `useState`.
 
-jsx
-
-```
+```jsx
 // ❌ WRONG — createExpensiveData() runs on EVERY render (even though React ignores the result after the first)
 const [data, setData] = useState(createExpensiveData());
 
@@ -317,9 +296,7 @@ The difference is subtle but important. Without the arrow function wrapper, `cre
 
 Real-world example — reading from localStorage:
 
-jsx
-
-```
+```jsx
 const [theme, setTheme] = useState(() => {
   const saved = localStorage.getItem('theme');
   return saved ? JSON.parse(saved) : 'light';
@@ -330,15 +307,11 @@ const [theme, setTheme] = useState(() => {
 
 ## Multiple useState vs Single Object State
 
-Many useState vs one objectMultiple useStateOne per independent valueUpdate fields separatelySimplest defaultSingle objectGroup related fieldsMust spread on every updateGood for formsvs
-
 *Split unrelated values; group tightly-related ones (like a form) into one object.*
 
 A common interview question: should you use one `useState` per value, or put everything in one big object?
 
-jsx
-
-```
+```jsx
 // Approach A: Multiple useState calls
 const [firstName, setFirstName] = useState('');
 const [lastName, setLastName] = useState('');
@@ -368,24 +341,41 @@ const handleChange = (field, value) => {
 
 ---
 
+## Derived State: Don't Store What You Can Calculate
+
+If a value can be worked out from props or other state, calculate it during render. Storing it means two copies that can disagree.
+
+```jsx
+// ❌ Extra state plus an Effect to keep it in sync. Renders twice.
+const [fullName, setFullName] = useState('');
+useEffect(() => {
+  setFullName(`${firstName} ${lastName}`);
+}, [firstName, lastName]);
+
+// ✅ Just calculate it
+const fullName = `${firstName} ${lastName}`;
+```
+
+Same idea for a selected item: store `selectedId`, then find the item in the list. If the list updates, the selected item stays correct.
+
+**Resetting state when a prop changes:** give the component a `key`. `<ProfileForm key={userId} />` starts fresh for each user, with no Effect.
+
+---
+
 ## ⚡ Common Mistakes
 
 ### Mistake 1: Logging state right after setting it
 
-jsx
-
-```
+```jsx
 setCount(5);
 console.log(count); // Still the old value!
 ```
 
-State updates are scheduled, not instant. If you need to do something when state changes, use `useEffect`.
+State updates are scheduled, not instant. If you need the new value in the same handler, keep it in a variable: `const next = count + 1; setCount(next); save(next);`. Use `useEffect` only to sync with something outside React, not to react to your own click.
 
 ### Mistake 2: Forgetting the updater function in loops or rapid updates
 
-jsx
-
-```
+```jsx
 // ❌ All three calls see the same stale `count`
 [1, 2, 3].forEach(() => setCount(count + 1));
 
@@ -395,9 +385,7 @@ jsx
 
 ### Mistake 3: Mutating arrays/objects directly
 
-jsx
-
-```
+```jsx
 // ❌ push mutates the original array — React won't detect the change
 const addItem = (item) => {
   items.push(item);
@@ -412,9 +400,7 @@ const addItem = (item) => {
 
 ### Mistake 4: Too many useState calls for related data
 
-jsx
-
-```
+```jsx
 // ❌ Five separate state variables for one HTTP request
 const [data, setData] = useState(null);
 const [loading, setLoading] = useState(false);
@@ -434,9 +420,7 @@ const [state, dispatch] = useReducer(fetchReducer, {
 
 ### Question 1: What does this log?
 
-jsx
-
-```
+```jsx
 function App() {
   const [count, setCount] = useState(0);
 
@@ -451,15 +435,13 @@ function App() {
 }
 ```
 
-**After one click, the console shows:** `count: 1`
+**After one click, the console shows:** `count: 1` (in development with StrictMode the render log appears twice, here and in the questions below)
 
 All three `setCount(count + 1)` calls use the same snapshot of `count` (which is `0`). So they all compute `0 + 1 = 1`. React batches them, and the final value is `1`, not `3`.
 
 ### Question 2: And what about this one?
 
-jsx
-
-```
+```jsx
 function App() {
   const [count, setCount] = useState(0);
 
@@ -480,9 +462,7 @@ The updater function always receives the *latest pending state*, not a snapshot.
 
 ### Question 3: How many times does "Rendered" log?
 
-jsx
-
-```
+```jsx
 function App() {
   const [a, setA] = useState(0);
   const [b, setB] = useState(0);
@@ -501,9 +481,7 @@ function App() {
 
 ### Question 4: Will this re-render?
 
-jsx
-
-```
+```jsx
 function App() {
   const [count, setCount] = useState(0);
 
@@ -522,9 +500,7 @@ function App() {
 
 ## 🏗️ Scenario: "Build a form that tracks input changes with proper state management"
 
-jsx
-
-```
+```jsx
 function RegistrationForm() {
   const [formData, setFormData] = useState({
     username: '',
@@ -627,7 +603,8 @@ function RegistrationForm() {
 - **Lazy initialization** (`useState(() => expensiveComputation())`) prevents unnecessary work on re-renders.
 - **Multiple** `useState` for independent values. Single object or `useReducer` for related values.
 - Setting state to the **same value** causes React to bail out of re-rendering (usually).
-- When state logic gets complex, it's time to move to **useReducer** (next article).
+- **Don't store derived values.** Calculate them during render.
+- When state logic gets complex, it's time to move to **useReducer** (Chapter 11).
 
 ---
 

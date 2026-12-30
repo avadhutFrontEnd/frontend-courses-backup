@@ -39,7 +39,9 @@ Google uses Core Web Vitals as ranking factors for search. They measure real use
 | **INP** (Interaction to Next Paint) | How fast the page responds to user input | Under 200ms | Avoid long tasks on main thread, use `startTransition`, split heavy computations |
 | **CLS** (Cumulative Layout Shift) | How much the page layout shifts unexpectedly | Under 0.1 | Set explicit width/height on images, use skeleton screens, avoid injecting content above existing content |
 
-INP replaced FID (First Input Delay) in March 2024 as a Core Web Vital. Some interviewers still ask about FID, but INP is the current standard.
+INP replaced FID (First Input Delay) in March 2024 as a Core Web Vital. FID only measured the delay before the **first** interaction started. INP looks at the whole delay, up to the next paint, across all interactions on the page.
+
+A page passes when 75% of real visits meet the threshold. That needs field data from real users. Lighthouse is a lab test, so it can't report INP. It shows Total Blocking Time as the closest signal.
 
 ---
 
@@ -53,13 +55,13 @@ This is one of the most common senior interview questions.
 | --- | --- | --- | --- |
 | **How it works** | Browser downloads JS bundle, executes it, then renders the page | Server renders HTML, sends it to browser, then JS hydrates it | HTML is generated at build time, served as static files |
 | **Initial load** | Slower (blank page until JS loads and executes) | Faster (HTML appears immediately) | Fastest (pre-built HTML, no server processing) |
-| **SEO** | Poor (search crawlers may not execute JS) | Good (fully rendered HTML for crawlers) | Best (static HTML, instantly indexable) |
+| **SEO** | Riskier (Google runs JS but may do it later; many other crawlers and link previews don't) | Good (full HTML for crawlers) | Good (full HTML for crawlers) |
 | **Subsequent navigation** | Fast (no server round trips, client-side routing) | Depends on implementation | Fast with client-side hydration |
 | **Server cost** | Low (static hosting works) | Higher (server renders on every request) | Lowest (CDN serves static files) |
 | **Best for** | Dashboards, internal tools, apps behind login | Content sites, e-commerce, SEO-critical pages | Blogs, docs, marketing sites, landing pages |
-| **Framework** | Create React App, Vite | Next.js, Remix | Next.js (getStaticProps), Astro, Gatsby |
+| **Framework** | Vite (Create React App is deprecated) | Next.js, React Router framework mode | Next.js, Astro |
 
-**Hydration** is the process where React attaches event listeners and state to the server-rendered HTML, making it interactive. The HTML is visible immediately, but the page becomes fully interactive only after hydration completes.
+**Hydration** is the process where React attaches event listeners and state to the server-rendered HTML, making it interactive. The HTML is visible immediately, but the page becomes fully interactive only after hydration completes. Hydration errors, streaming, and Server Components are covered in [Chapter 65](65-ssr-hydration-server-components-nextjs.md).
 
 ---
 
@@ -71,20 +73,19 @@ Run a bundle analyzer (covered in 5.2) to see what's actually large.
 
 ### 2. Replace heavy dependencies
 
-| Heavy library | Lightweight alternative | Size savings |
+| Heavy library | Lightweight alternative | Why it helps |
 | --- | --- | --- |
-| moment.js (72KB) | dayjs (2KB) or date-fns (tree-shakeable) | ~70KB |
-| lodash (72KB) | lodash-es (tree-shakeable) or native JS | Up to 72KB |
-| axios (14KB) | Native fetch API | 14KB |
-| classnames (2KB) | Template literals or clsx (0.5KB) | Small but adds up |
+| moment.js | dayjs, date-fns, or `Intl` | moment ships everything and is in maintenance mode |
+| lodash | lodash-es (tree-shakeable) or native JS | You ship only the functions you use |
+| axios | Native fetch with a small wrapper | One less dependency, if you don't need interceptors |
+
+Check real sizes in your own bundle analyzer. They change with versions and with what you import.
 
 ### 3. Use tree shaking properly
 
 Import only what you use, using named imports from ES module packages.
 
-jsx
-
-```
+```jsx
 // ❌ Imports the entire library
 import _ from 'lodash';
 _.debounce(fn, 300);
@@ -110,26 +111,19 @@ Serve JavaScript, CSS, images, and fonts from a CDN (Cloudflare, AWS CloudFront,
 
 Images are often the largest assets on a page. Use modern formats (WebP, AVIF), responsive sizes (srcset), and lazy loading (`loading="lazy"` attribute).
 
-jsx
+```jsx
+// Main image at the top of the page (usually the LCP element): load it early
+<img src="/hero.webp" alt="Summer sale" width={1200} height={600} fetchPriority="high" />
 
-```
-<img
-  src="/hero.webp"
-  alt="Hero image"
-  width={1200}
-  height={600}
-  loading="lazy"
-  decoding="async"
-/>
+// Images further down the page: load them when they get close
+<img src="/review.webp" alt="Customer photo" width={400} height={300} loading="lazy" />
 ```
 
 ---
 
 ## Measuring Web Vitals in React
 
-jsx
-
-```
+```jsx
 import { onLCP, onINP, onCLS } from 'web-vitals';
 
 onLCP(metric => console.log('LCP:', metric.value));
@@ -143,17 +137,19 @@ Or use Lighthouse in Chrome DevTools (Ctrl+Shift+I, then Lighthouse tab) for a f
 
 ## ⚡ Common Mistakes
 
-**Mistake 1: Ignoring images.** Developers spend hours optimizing JavaScript bundle size while serving uncompressed 5MB hero images. Images are usually the biggest payload.
+**Mistake 1: Lazy loading the hero image.** `loading="lazy"` on the LCP image delays the exact thing LCP measures. Lazy load only what is below the fold.
 
-**Mistake 2: Using CSR for SEO-critical pages.** Search engines may not execute JavaScript, so CSR pages can appear empty to crawlers. Use SSR or SSG for pages that need to rank in search results.
+**Mistake 2: Ignoring images.** Developers spend hours optimizing JavaScript bundle size while serving uncompressed 5MB hero images. Images are usually the biggest payload.
 
-**Mistake 3: Not setting image dimensions.** Without explicit width and height, images cause layout shifts (CLS) when they load. Always set dimensions or use aspect-ratio CSS.
+**Mistake 3: Using CSR for SEO-critical pages.** Google can run JavaScript, but later and with limits. Many other crawlers don't run it at all. Use SSR or SSG for pages that need to rank in search results.
+
+**Mistake 4: Not setting image dimensions.** Without explicit width and height, images cause layout shifts (CLS) when they load. Always set dimensions or use aspect-ratio CSS.
 
 ---
 
 ## 🗣️ Interview Answer
 
-> "Core Web Vitals measure real user experience: LCP for loading speed, INP for interactivity, and CLS for visual stability. For loading performance, I optimize the bundle with tree shaking, code splitting, and replacing heavy libraries like moment.js with lighter alternatives. I analyze the bundle to find what's actually large. For SEO-critical pages, I use SSR or SSG with Next.js instead of pure client-side rendering. For images, I use modern formats like WebP, lazy loading, and explicit dimensions to prevent layout shifts. I serve static assets from a CDN with compression. And I always measure with Lighthouse before and after changes to validate the improvements."
+> "Core Web Vitals measure real user experience: LCP for loading speed, INP for interactivity, and CLS for visual stability. For loading performance, I optimize the bundle with tree shaking, code splitting, and replacing heavy libraries like moment.js with lighter alternatives. I analyze the bundle to find what's actually large. For SEO-critical pages, I use SSR or SSG with Next.js instead of pure client-side rendering. For images, I use modern formats like WebP, lazy loading, and explicit dimensions to prevent layout shifts. I serve static assets from a CDN with compression. I measure with Lighthouse while developing and check real-user data for the final word."
 
 ---
 

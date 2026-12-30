@@ -38,7 +38,9 @@ tags: [geeky-frontend, react-interview-kit]
 
 ### The Testing Pyramid
 
-The recommended ratio is: many unit tests at the base, fewer integration tests in the middle, and very few E2E tests at the top. Most React interview questions focus on unit and integration tests using React Testing Library.
+The classic shape is many unit tests at the base, fewer integration tests in the middle, and very few E2E tests at the top.
+
+For frontend work, many teams follow the **testing trophy** instead: most tests are integration tests that render a real screen with a mocked network. They catch more real bugs per test, because most UI bugs are in how the parts connect. Static checks (TypeScript, ESLint) form the base.
 
 ---
 
@@ -46,7 +48,8 @@ The recommended ratio is: many unit tests at the base, fewer integration tests i
 
 | Tool | Purpose |
 | --- | --- |
-| **Jest** | Test runner, assertions, mocking. Comes pre-configured with Create React App and Vite. |
+| **Vitest** | Test runner, assertions, mocking. The usual choice with Vite. API is almost the same as Jest. |
+| **Jest** | The older standard test runner. Still very common in existing projects. |
 | **React Testing Library (RTL)** | Renders components and provides queries to find elements the way a user would. |
 | **@testing-library/user-event** | Simulates user interactions more realistically than `fireEvent`. |
 | **MSW (Mock Service Worker)** | Intercepts network requests for testing API interactions without a real backend. |
@@ -66,11 +69,7 @@ This means:
 - Test **behavior** ("when I click the button, the count increases"), not **state** ("the count state variable equals 1").
 - Don't test whether a specific hook was called or whether a state variable changed. Test what the user sees and experiences.
 
-jsx
-
-jsx
-
-```
+```jsx
 // ❌ Testing implementation details
 expect(component.state.count).toBe(1);
 expect(useState).toHaveBeenCalled();
@@ -83,7 +82,7 @@ expect(screen.getByText('Count: 1')).toBeInTheDocument();
 
 ## 🗣️ Interview Answer
 
-> "I write three types of tests for React apps. Unit tests for individual components and hooks using Jest and React Testing Library. Integration tests that verify user workflows across multiple components. And a few E2E tests with Cypress for critical user flows like checkout or signup. I follow the React Testing Library philosophy of testing user behavior, not implementation details. I query elements by role and text, not by class names or internal state."
+> "I write three types of tests for React apps. Unit tests for logic, hooks, and small components using Vitest or Jest with React Testing Library. Integration tests that verify user workflows across multiple components. And a few E2E tests with Cypress for critical user flows like checkout or signup. I follow the React Testing Library philosophy of testing user behavior, not implementation details. I query elements by role and text, not by class names or internal state."
 
 ---
 

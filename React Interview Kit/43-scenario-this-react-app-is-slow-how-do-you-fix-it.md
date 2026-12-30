@@ -44,7 +44,7 @@ Before touching any code, profile the app:
 
 - **React DevTools Profiler** to find which components re-render unnecessarily and how long they take.
 - **Chrome Performance tab** to find long JavaScript tasks blocking the main thread.
-- **Lighthouse** to measure Core Web Vitals (LCP, INP, CLS).
+- **Lighthouse** for LCP, CLS, and blocking time in a lab test. **Real-user data** (the `web-vitals` library) for INP, which needs real interactions.
 - **Network tab** to check bundle size, image sizes, and API response times.
 - **Bundle analyzer** to see what's inside the JavaScript bundle.
 
@@ -60,7 +60,8 @@ Based on what the profiling reveals, apply the appropriate fix:
 | Slow interactions, entire page re-renders | State too high in the tree | Move state down, split components |
 | Slow interactions, child components re-render with same props | Missing memoization | React.memo on expensive children, useMemo/useCallback for stable props |
 | Slow interactions, huge list rendering | Thousands of DOM nodes | Virtualize with react-window |
-| Slow typing in search input | API call on every keystroke | Debounce the input (useDebounce hook) |
+| Too many requests while typing | API call on every keystroke | Debounce the search value (useDebounce hook) |
+| Typing itself lags | A slow list re-renders with each key | `useDeferredValue` or `useTransition`, then virtualize |
 | Layout shifting on load | Missing image dimensions, late-loaded content | Set explicit width/height, use skeleton screens |
 
 ### Step 4: Verify

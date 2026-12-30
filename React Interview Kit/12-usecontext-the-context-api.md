@@ -35,9 +35,7 @@ Context solves **prop drilling**: the problem of passing data through intermedia
 
 Without Context, you'd pass `theme` through every level:
 
-jsx
-
-```
+```jsx
 // Every component in the chain receives and forwards the prop
 <App theme="dark">
   <Layout theme="dark">
@@ -50,9 +48,7 @@ jsx
 
 With Context, the Button grabs the value directly:
 
-jsx
-
-```
+```jsx
 const ThemeContext = createContext('light');
 
 function App() {
@@ -77,18 +73,14 @@ function Button() {
 
 **Step 1: Create** the context.
 
-jsx
-
-```
+```jsx
 import { createContext } from 'react';
 export const UserContext = createContext(null);
 ```
 
 **Step 2: Provide** the context value by wrapping a part of your tree.
 
-jsx
-
-```
+```jsx
 function App() {
   const [user, setUser] = useState({ name: 'Alice', role: 'admin' });
 
@@ -100,11 +92,11 @@ function App() {
 }
 ```
 
+> **React 19:** you can write `<UserContext value={...}>` without `.Provider`. You can also read context with `use(UserContext)`, which is allowed inside an `if`.
+
 **Step 3: Consume** the context in any nested component.
 
-jsx
-
-```
+```jsx
 function UserGreeting() {
   const { user } = useContext(UserContext);
   return <p>Hello, {user.name}!</p>;
@@ -119,9 +111,7 @@ Any component inside the Provider can access the value, no matter how deep.
 
 This is a very common interview pattern. It gives you app-wide state management without installing any library.
 
-jsx
-
-```
+```jsx
 const AppContext = createContext();
 
 function appReducer(state, action) {
@@ -171,9 +161,7 @@ function Header() {
 
 Every component that calls `useContext(SomeContext)` re-renders whenever the Provider's `value` changes. If you put too much into one context, every consumer re-renders on every change, even if they only use a small part of the value.
 
-jsx
-
-```
+```jsx
 // ❌ Problem: changing theme re-renders everything that uses user too
 <AppContext.Provider value={{ user, theme, notifications, settings }}>
 ```
@@ -182,11 +170,9 @@ jsx
 
 1. **Split contexts** by domain (ThemeContext, UserContext, NotificationContext).
 2. **Memoize the value** to prevent unnecessary reference changes.
-3. Use **React.memo** on consumer components.
+3. **Split a consumer in two.** Read the context in a small outer component and pass the value to a `React.memo` child. `React.memo` alone does not help: a component that calls `useContext` re-renders on a context change even when its props are the same.
 
-jsx
-
-```
+```jsx
 // ✅ Split into separate contexts
 <ThemeContext.Provider value={theme}>
   <UserContext.Provider value={user}>
@@ -214,13 +200,11 @@ jsx
 
 ## ⚡ Common Mistakes
 
-**Mistake 1: Using Context for frequently changing state.** Context doesn't have selectors. If a counter updates 60 times per second and 20 components consume the context, all 20 re-render on every tick. Use a state library for high-frequency updates.
+**Mistake 1: Using Context for frequently changing state.** Context doesn't have selectors. If a value updates many times per second and 20 components consume the context, all 20 re-render every time. Use a state library for high-frequency updates.
 
 **Mistake 2: Creating a new object on every render as the Provider value.**
 
-jsx
-
-```
+```jsx
 // ❌ Creates a new object each render, all consumers re-render
 <UserContext.Provider value={{ user, setUser }}>
 
@@ -229,7 +213,7 @@ const value = useMemo(() => ({ user, setUser }), [user]);
 <UserContext.Provider value={value}>
 ```
 
-**Mistake 3: Putting everything in one giant context.** Split by domain to minimize unnecessary re-renders.
+**Mistake 3: Putting everything in one giant context.** Split by domain to minimize unnecessary re-renders. A good split is state in one context and `dispatch` in another. `dispatch` never changes, so components that only send actions don't re-render.
 
 ---
 

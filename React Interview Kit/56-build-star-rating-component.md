@@ -17,40 +17,47 @@ tags: [geeky-frontend, react-interview-kit]
 
 **What This Tests:** Controlled component, hover state management, dynamic styling.
 
-jsx
-
-jsx
-
-```
-function StarRating({ maxStars = 5, onRate }) {
-  const [rating, setRating] = useState(0);
-  const [hoverRating, setHoverRating] = useState(0);
-
-  const handleClick = (value) => {
-    setRating(value);
-    if (onRate) onRate(value);
-  };
+```jsx
+function StarRating({ value, onChange, max = 5, label = 'Rating' }) {
+  const [hovered, setHovered] = useState(0);
+  const name = useId();   // groups these radios together
 
   return (
-    <div style={{ display: 'flex', gap: 4, cursor: 'pointer' }}>
-      {Array.from({ length: maxStars }, (_, i) => i + 1).map(star => (
-        <span
+    <fieldset style={{ border: 'none', padding: 0 }} onMouseLeave={() => setHovered(0)}>
+      <legend>{label}</legend>
+      {Array.from({ length: max }, (_, i) => i + 1).map(star => (
+        <label
           key={star}
-          onClick={() => handleClick(star)}
-          onMouseEnter={() => setHoverRating(star)}
-          onMouseLeave={() => setHoverRating(0)}
-          style={{ fontSize: 32, color: star <= (hoverRating || rating) ? '#FFD700' : '#DDD' }}
+          onMouseEnter={() => setHovered(star)}
+          style={{ fontSize: 32, cursor: 'pointer', color: star <= (hovered || value) ? '#FFB400' : '#DDD' }}
         >
-          ★
-        </span>
+          <input
+            type="radio"
+            name={name}
+            value={star}
+            checked={value === star}
+            onChange={() => onChange(star)}
+            aria-label={`${star} star${star > 1 ? 's' : ''}`}
+            style={{ position: 'absolute', opacity: 0 }}
+          />
+          <span aria-hidden="true">★</span>
+        </label>
       ))}
-      <span style={{ marginLeft: 8 }}>{rating} / {maxStars}</span>
-    </div>
+      <span>{value} / {max}</span>
+    </fieldset>
   );
+}
+
+// Usage: the parent owns the value
+function Review() {
+  const [rating, setRating] = useState(0);
+  return <StarRating value={rating} onChange={setRating} label="Rate this product" />;
 }
 ```
 
-**Key Concepts:** Hover state separate from selected state, `hoverRating || rating` for preview fallback, callback prop for parent communication, `Array.from` for dynamic star count.
+**Key Concepts:** Hover state separate from the selected value, `hovered || value` for the preview, controlled component so the parent owns the rating, `Array.from` for a dynamic star count.
+
+**Why radio buttons?** A rating is "pick one of five", which is what radios are. You get arrow keys and screen reader support for free. Clickable `<span>` elements give you neither. In real CSS, also show a focus outline on the star when its input is focused.
 
 ---
 

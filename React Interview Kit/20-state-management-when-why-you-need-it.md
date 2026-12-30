@@ -55,7 +55,9 @@ Understanding what kind of state you're dealing with is the real skill. The tool
 | **Global app state** | Data needed across many unrelated parts of the app | Auth user, theme, language, cart items | Context + useReducer, Redux, or Zustand |
 | **Server/async state** | Data that lives on the server and is fetched, cached, synced | API responses, paginated lists, real-time data | React Query (TanStack Query), SWR, RTK Query |
 
-Most apps are a mix of all four. The mistake is treating everything as global state. Keep state as local as possible and only "promote" it when you have a concrete reason.
+**Don't forget the URL.** Filters, search text, sort order, page number, and the selected tab often belong in query params. The user can then share the link, refresh, and use the back button. If a value is in the URL, don't also copy it into `useState`.
+
+Most apps are a mix of all of these. The mistake is treating everything as global state. Keep state as local as possible and only "promote" it when you have a concrete reason.
 
 ---
 
@@ -65,14 +67,12 @@ Most apps are a mix of all four. The mistake is treating everything as global st
 
 State co-location means **putting state as close as possible to where it's used**. If only one component needs a piece of data, it should live in that component. If two siblings need it, lift it to their parent. Only reach for global state when the data is truly needed across distant parts of the tree.
 
-jsx
-
-```
+```jsx
 // ❌ Over-centralized: search text is global even though only SearchBar and ResultsList need it
-// This forces the entire app to re-render on every keystroke
-<GlobalStore>  // Redux or Context with everything
+// Every component that reads this context re-renders on every keystroke
+<AppContext value={{ searchText, setSearchText, user, theme, cart }}>
   <App />
-</GlobalStore>
+</AppContext>
 
 // ✅ Co-located: search state lives in the nearest common parent
 function SearchPage() {
@@ -126,6 +126,7 @@ Most apps never get past step 4. And that's perfectly fine.
 - **State co-location:** keep state as close to where it's used as possible.
 - Don't put form inputs or UI toggles in a global store.
 - **Context** is great for low-frequency global data (theme, auth). Not for high-frequency updates.
+- **URL state** (filters, page, tab) belongs in query params so links can be shared.
 - **Server state** (API data) is a separate category. Use React Query, SWR, or RTK Query instead of manually managing it in Redux.
 - Redux is for truly global, complex state that needs middleware, devtools, and predictable transitions.
 

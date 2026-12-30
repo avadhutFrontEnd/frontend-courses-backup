@@ -53,17 +53,13 @@ React gives you `useEffect` to handle all of these. The name literally tells you
 
 ## The Three Flavors of useEffect
 
-The dependency array controls everythinguseEffect(fn)runs after EVERY renderuseEffect(fn, [])runs ONCE on mountuseEffect(fn, [a, b])runs when a or b changes
-
 *The second argument decides how often your effect runs — the single most important thing to get right.*
 
 The dependency array is the entire control system. Everything about *when* your effect runs comes down to what you put in that second argument.
 
 ### Flavor 1: Runs after every render (no dependency array)
 
-jsx
-
-```
+```jsx
 useEffect(() => {
   console.log('I run after EVERY render');
 });
@@ -73,21 +69,17 @@ This fires on mount and after every single re-render. You'll rarely want this �
 
 ### Flavor 2: Runs once on mount (empty dependency array)
 
-jsx
-
-```
+```jsx
 useEffect(() => {
   console.log('I run ONCE — when the component first appears');
 }, []);  // ← empty array = no dependencies = only run on mount
 ```
 
-This is the functional equivalent of `componentDidMount`. Perfect for one-time setup: initial API calls, setting up subscriptions, reading from localStorage.
+This is the functional equivalent of `componentDidMount`. Use it for setup that belongs to the whole life of the component, like a subscription. To read localStorage for initial state, use a lazy `useState` initializer instead. (In development, StrictMode runs it twice. See below.)
 
 ### Flavor 3: Runs when specific values change (with dependencies)
 
-jsx
-
-```
+```jsx
 useEffect(() => {
   console.log(`userId changed to ${userId}, fetching new data...`);
   fetchUser(userId);
@@ -108,17 +100,13 @@ This covers `componentDidMount` AND `componentDidUpdate` in one shot. The effect
 
 ## The Cleanup Function
 
-When cleanup runsMounteffect runsRe-render (deps change)cleanup → effectUnmountcleanup runs
-
 *Cleanup runs before the next effect AND on unmount — that is how you cancel timers, listeners, and subscriptions.*
 
 Effects often create things that need to be torn down — event listeners, timers, subscriptions. If you don't clean these up, you get memory leaks, stale callbacks, and bugs that are incredibly hard to track down.
 
 Return a function from your effect, and React will call it before running the effect again and when the component unmounts.
 
-jsx
-
-```
+```jsx
 useEffect(() => {
   // SETUP: subscribe to something
   const handleResize = () => console.log(window.innerWidth);
@@ -138,9 +126,7 @@ There are two scenarios:
 1. **Component unmounts** — React calls your cleanup function. This is the equivalent of `componentWillUnmount`.
 2. **Effect re-runs** (because a dependency changed) — React calls the *previous* cleanup first, then runs the new effect. Think of it as tearing down the old world before building the new one.
 
-jsx
-
-```
+```jsx
 useEffect(() => {
   const connection = createConnection(roomId);
   connection.connect();
@@ -158,9 +144,22 @@ If `roomId` changes from `"general"` to `"random"`, the sequence is:
 
 ![i05_01_563f561e.png](assets/i05_01_563f561e.png)
 
-## Class Lifecycle → useEffect (The Migration Map)
+## StrictMode: Why Your Effect Runs Twice
 
-Class lifecycle → useEffectClass methodcomponentDidMountcomponentDidUpdatecomponentWillUnmountuseEffect equivalentuseEffect(fn, [])useEffect(fn, [deps])return () => {...}
+In development, `<StrictMode>` mounts each component, runs its Effects, runs the cleanup, then runs the Effects again. It also calls your component function twice. Production does neither.
+
+```text
+Development with StrictMode:  effect → cleanup → effect
+Production:                   effect
+```
+
+It is a test for missing cleanup. If the second run breaks something, the Effect was already fragile, and leaving and returning to the page would break it too.
+
+**The fix is a cleanup function, not a "has it run" ref.** Clear the timer, close the connection, abort the request. Things that should happen once per user action, like placing an order, belong in the event handler and not in an Effect.
+
+---
+
+## Class Lifecycle → useEffect (The Migration Map)
 
 *One hook replaces three lifecycle methods — and keeps related setup/cleanup together.*
 
@@ -168,9 +167,7 @@ Interviewers often ask you to convert class lifecycle methods to hooks, or expla
 
 ### componentDidMount → useEffect with `[]`
 
-jsx
-
-```
+```jsx
 // Class
 class MyComponent extends React.Component {
   componentDidMount() {
@@ -193,9 +190,7 @@ function MyComponent() {
 
 ### componentDidUpdate → useEffect with dependencies
 
-jsx
-
-```
+```jsx
 // Class
 componentDidUpdate(prevProps) {
   if (prevProps.userId !== this.props.userId) {
@@ -213,9 +208,7 @@ Notice how the functional version is cleaner — you don't need the manual `prev
 
 ### componentWillUnmount → cleanup function
 
-jsx
-
-```
+```jsx
 // Class
 componentWillUnmount() {
   clearInterval(this.timerId);
@@ -238,9 +231,7 @@ useEffect(() => {
 
 This is what makes hooks powerful — one `useEffect` can handle mount, update, AND unmount:
 
-jsx
-
-```
+```jsx
 useEffect(() => {
   // Runs on mount AND when userId changes (mount + update)
   const subscription = subscribeToUser(userId);
@@ -256,17 +247,13 @@ useEffect(() => {
 
 ## Fetching Data with useEffect
 
-The data-fetching cycleComponentrenderseffectfiresfetch()datasetStateresultre-renderwith data
-
 *Render first, fetch in the effect, then setState — which re-renders with the data. Never fetch during render.*
 
 This comes up in almost every interview. Here's the pattern, evolving from basic to production-ready.
 
 ### Basic fetch
 
-jsx
-
-```
+```jsx
 function UserProfile({ userId }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -274,6 +261,7 @@ function UserProfile({ userId }) {
 
   useEffect(() => {
     setLoading(true);
+    setError(null);   // clear the error from the previous user
     fetch(`/api/users/${userId}`)
       .then(res => {
         if (!res.ok) throw new Error('Failed to fetch');
@@ -299,9 +287,7 @@ function UserProfile({ userId }) {
 
 You **cannot** make the useEffect callback itself async. React expects the callback to return either nothing or a cleanup function — not a Promise.
 
-jsx
-
-```
+```jsx
 // ❌ WRONG — useEffect callback cannot be async
 useEffect(async () => {
   const data = await fetchUser(userId);  // Returns a Promise, not a cleanup function
@@ -313,7 +299,9 @@ useEffect(() => {
   const loadUser = async () => {
     try {
       setLoading(true);
+      setError(null);
       const res = await fetch(`/api/users/${userId}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);  // fetch does not throw on 404 or 500
       const data = await res.json();
       setUser(data);
     } catch (err) {
@@ -329,30 +317,26 @@ useEffect(() => {
 
 ### Handling race conditions (senior-level)
 
-Race conditions on fast changesNo guardRequest A (slow) firesRequest B (fast) returnsA returns late → overwrites BCleanup flaglet ignore = falsecleanup sets ignore = trueStale response is droppedvs
-
 *A boolean flag flipped in cleanup ensures only the latest request updates state.*
 
 When `userId` changes rapidly (e.g., user clicks through a list), you can end up with stale data — an older request might resolve after a newer one.
 
-jsx
-
-```
+```jsx
 useEffect(() => {
   let cancelled = false;  // Flag to track if this effect is still relevant
 
   const loadUser = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await fetch(`/api/users/${userId}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-
-      if (!cancelled) {  // Only update state if this effect hasn't been cleaned up
-        setUser(data);
-        setLoading(false);
-      }
+      if (!cancelled) setUser(data);  // Only update state if this effect is still current
     } catch (err) {
       if (!cancelled) setError(err.message);
+    } finally {
+      if (!cancelled) setLoading(false);
     }
   };
 
@@ -366,14 +350,15 @@ useEffect(() => {
 
 The modern alternative is `AbortController`, which actually cancels the network request:
 
-jsx
-
-```
+```jsx
 useEffect(() => {
   const controller = new AbortController();
 
   fetch(`/api/users/${userId}`, { signal: controller.signal })
-    .then(res => res.json())
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
     .then(data => setUser(data))
     .catch(err => {
       if (err.name !== 'AbortError') setError(err.message);
@@ -385,9 +370,47 @@ useEffect(() => {
 
 ---
 
-## useEffect vs useLayoutEffect
+In real apps, prefer a library like TanStack Query or your framework's data loading. They handle caching, deduplication, races, and retries. Interviewers still ask for the manual version to see if you know what those libraries solve.
 
-useEffect vs useLayoutEffectuseEffectRuns AFTER paintNon-blockingDefault choiceuseLayoutEffectRuns BEFORE paintBlocks the browserUse to measure/avoid flickervs
+---
+
+## You Might Not Need an Effect
+
+An Effect is for syncing with something **outside** React. This is a common mid-level question, and a common code review comment.
+
+| You want to | Do this instead of an Effect |
+| --- | --- |
+| Calculate a value from props or state | Calculate it during render |
+| Cache a slow calculation | `useMemo` |
+| Reset state when a prop changes | Pass a `key` |
+| Do something because the user clicked | Put it in the event handler |
+| Tell the parent about a change | Call the parent's callback in the same handler |
+| Subscribe to a store or browser value | `useSyncExternalStore` |
+
+### useEffectEvent: read the latest value without re-running
+
+Sometimes an Effect needs a value but should not re-run when it changes. `useEffectEvent` (React 19.2+) is made for this.
+
+```jsx
+function ChatRoom({ roomId, theme }) {
+  const onConnected = useEffectEvent(() => {
+    showNotification('Connected!', theme);  // always sees the latest theme
+  });
+
+  useEffect(() => {
+    const connection = createConnection(roomId);
+    connection.on('connected', () => onConnected());
+    connection.connect();
+    return () => connection.disconnect();
+  }, [roomId]);  // changing theme does not reconnect
+}
+```
+
+Call it only from inside Effects, and leave it out of the dependency array. Don't use it just to silence the lint rule.
+
+---
+
+## useEffect vs useLayoutEffect
 
 *Reach for useLayoutEffect only when you must read layout or mutate the DOM before the user sees it.*
 
@@ -395,16 +418,14 @@ This is an intermediate-to-senior question. The short answer: they have the same
 
 |  | useEffect | useLayoutEffect |
 | --- | --- | --- |
-| **When it runs** | Asynchronously, *after* the browser paints | Synchronously, *before* the browser paints |
+| **When it runs** | Usually *after* the browser paints (after a click or key press it can run before) | Synchronously, *before* the browser paints |
 | **Blocks painting?** | No | Yes |
 | **Use for** | API calls, subscriptions, logging — most things | DOM measurements, preventing visual flicker |
 | **Performance risk** | None | Can block UI if the logic is slow |
 
 **When do you actually need useLayoutEffect?** When you need to read from the DOM and immediately write back to it *before* the user sees anything. The classic example is measuring an element's size and positioning a tooltip:
 
-jsx
-
-```
+```jsx
 function Tooltip({ targetRef, text }) {
   const [coords, setCoords] = useState({ x: 0, y: 0 });
   const tooltipRef = useRef();
@@ -436,9 +457,7 @@ If you used `useEffect` here, the tooltip would briefly appear at `(0, 0)` and t
 
 The dependency array should include **every** value from your component scope that the effect uses. Missing one means your effect works with stale data.
 
-jsx
-
-```
+```jsx
 // ❌ BAD — uses userId but doesn't list it as a dependency
 useEffect(() => {
   fetchData(userId);
@@ -454,9 +473,7 @@ The `react-hooks/exhaustive-deps` ESLint rule catches this automatically. Don't 
 
 ### Mistake 2: Not cleaning up timers and subscriptions
 
-jsx
-
-```
+```jsx
 // ❌ BAD — creates a new interval on every render, never clears old ones
 useEffect(() => {
   setInterval(() => {
@@ -476,9 +493,7 @@ useEffect(() => {
 
 ### Mistake 3: Making the useEffect callback async
 
-jsx
-
-```
+```jsx
 // ❌ BAD — returns a Promise, React expects void or cleanup function
 useEffect(async () => {
   const data = await fetchData();
@@ -497,16 +512,15 @@ useEffect(() => {
 
 ### Mistake 4: Infinite loops from objects/arrays in dependencies
 
-jsx
-
-```
+```jsx
 // ❌ INFINITE LOOP — options is a new object every render
 function SearchResults({ query }) {
   const options = { sortBy: 'date', limit: 10 };  // New object each render!
 
   useEffect(() => {
     search(query, options);
-  }, [query, options]);  // options changes every render → effect runs forever
+  }, [query, options]);  // new options every render → effect runs after every render
+  // If search() sets state here, that is an infinite loop
 }
 
 // ✅ FIX — move the object inside the effect, or memoize it
@@ -531,9 +545,7 @@ function SearchResults({ query, sortBy }) {
 
 This used to cause a React warning. It's less dangerous in React 18, but still a code smell:
 
-jsx
-
-```
+```jsx
 // ❌ Potential issue — component might unmount before fetch finishes
 useEffect(() => {
   fetchData().then(data => setData(data));
@@ -555,9 +567,7 @@ useEffect(() => {
 
 ### Question 1: In what order do these log?
 
-jsx
-
-```
+```jsx
 function App() {
   console.log('1. Render');
 
@@ -576,13 +586,11 @@ function App() {
 
 **On unmount:** `3. Cleanup`
 
-The key insight: React renders first (synchronously), paints to the screen, *then* runs effects asynchronously. Cleanup always runs before the next effect.
+The key insight: React renders first, updates the screen, *then* runs effects. Cleanup always runs before the next effect. In development, StrictMode adds one extra effect → cleanup → effect cycle on mount.
 
 ### Question 2: How many times does the effect run?
 
-jsx
-
-```
+```jsx
 function App() {
   const [count, setCount] = useState(0);
 
@@ -598,9 +606,7 @@ function App() {
 
 ### Question 3: What's wrong with this code?
 
-jsx
-
-```
+```jsx
 function Timer() {
   const [seconds, setSeconds] = useState(0);
 
@@ -619,9 +625,7 @@ function Timer() {
 1. **Stale closure:** `seconds` is captured as `0` when the effect runs. The interval always computes `0 + 1 = 1`. The counter gets stuck at 1. Fix: use the updater function `setSeconds(s => s + 1)`.
 2. **No cleanup:** The interval is never cleared. If the component unmounts and remounts, you'll have multiple intervals running. Fix: return `() => clearInterval(id)`.
 
-jsx
-
-```
+```jsx
 // Fixed version
 useEffect(() => {
   const id = setInterval(() => {
@@ -634,9 +638,7 @@ useEffect(() => {
 
 ### Question 4: Spot the infinite loop
 
-jsx
-
-```
+```jsx
 function UserList() {
   const [users, setUsers] = useState([]);
 
@@ -658,9 +660,7 @@ function UserList() {
 
 This tests useEffect, cleanup, and custom hook extraction:
 
-jsx
-
-```
+```jsx
 // Step 1: Build it as a plain component
 function WindowSize() {
   const [size, setSize] = useState({
@@ -731,10 +731,12 @@ function Header() {
 - **useEffect** handles side effects: API calls, subscriptions, timers, DOM manipulation.
 - **No deps** → runs after every render. `[]` → runs once on mount. `[a, b]` → runs when `a` or `b` change.
 - **Cleanup function** (returned from the effect) runs before re-execution and on unmount. Use it to prevent memory leaks.
-- **useEffect replaces** `componentDidMount`, `componentDidUpdate`, and `componentWillUnmount` — all in one API.
+- **useEffect covers** `componentDidMount`, `componentDidUpdate`, and `componentWillUnmount` — all in one API. Think "keep this in sync", not "run on mount".
+- **StrictMode** runs effects twice in development to expose missing cleanup. Fix the cleanup.
+- **You might not need an Effect** for derived values, resets, or click logic.
 - **Never make the useEffect callback async.** Define an async function inside and call it.
 - **Always include all used values** in the dependency array. Trust the ESLint rule.
-- **Objects and arrays** in deps cause infinite loops because they're new references each render. Move them inside the effect or memoize them.
+- **Objects and arrays** created during render make the effect run every time, because they're new references. If the effect sets state, that loops. Move them inside the effect or memoize them.
 - **Stale closures** are the #1 useEffect bug. Use updater functions (`setCount(c => c + 1)`) in intervals/timeouts.
 - **Race conditions** in data fetching: use a `cancelled` flag or `AbortController` in the cleanup.
 - **useLayoutEffect** — same as useEffect but runs before paint. Only needed for DOM measurement + immediate update to prevent flicker.

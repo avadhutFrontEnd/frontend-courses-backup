@@ -32,17 +32,13 @@ tags: [geeky-frontend, react-interview-kit]
 
 ## Controlled Components
 
-The controlled-input loopusertypesonChangefiressetStateupdatesvalue={state}renders
-
 *React state is the single source of truth: every keystroke round-trips through state and back into the input.*
 
 A controlled component is a form element whose value is driven by React state. React owns the data. The DOM just displays it.
 
 The pattern is always the same: the `value` prop sets what the input shows, and the `onChange` handler updates the state whenever the user types.
 
-jsx
-
-```
+```jsx
 function ControlledInput() {
   const [name, setName] = useState('');
 
@@ -65,9 +61,7 @@ The reason this is called "controlled" is because React controls the value at al
 
 Writing a separate handler for every field gets old fast. Use the input's `name` attribute and computed property names instead.
 
-jsx
-
-```
+```jsx
 function SignupForm() {
   const [formData, setFormData] = useState({
     username: '',
@@ -107,9 +101,7 @@ This single `handleChange` works for text, email, password, and checkbox inputs.
 
 An uncontrolled component lets the DOM handle the form data. You access the value when you need it (usually on submit) using a `ref`.
 
-jsx
-
-```
+```jsx
 function UncontrolledForm() {
   const nameRef = useRef();
   const emailRef = useRef();
@@ -136,8 +128,6 @@ There's no `value` prop, no `onChange`, no state. The browser manages the input,
 
 ## When to Use Which
 
-Controlled vs UncontrolledControlledvalue + onChangeState is the truthInstant validation & formattingUncontrolleddefaultValue + refThe DOM holds the valueLess code, read on submitvs
-
 *Default to controlled; reach for uncontrolled for simple forms or file inputs.*
 
 | Situation | Controlled | Uncontrolled |
@@ -156,65 +146,60 @@ Controlled vs UncontrolledControlledvalue + onChangeState is the truthInstant va
 
 ## Form Validation
 
-Validation flowinputchangesvalidatevaluevalid?submitinvalid?show error
-
 *Validate on change (or on submit), then branch: enable submit when valid, surface a message when not.*
 
 Interviewers want to see that you can validate on submit AND provide inline feedback as the user types.
 
-jsx
-
-```
+```jsx
 function ValidatedForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
 
-  const validate = () => {
-    const newErrors = {};
-    if (!email.includes('@')) newErrors.email = 'Must be a valid email';
-    if (password.length < 8) newErrors.password = 'Must be at least 8 characters';
-    return newErrors;
-  };
+  // Errors are derived from the values, so they can never go stale
+  const errors = {};
+  if (!email.includes('@')) errors.email = 'Must be a valid email';
+  if (password.length < 8) errors.password = 'Must be at least 8 characters';
 
   const handleBlur = (field) => {
     setTouched(prev => ({ ...prev, [field]: true }));
-    setErrors(validate());
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const validationErrors = validate();
-    setErrors(validationErrors);
     setTouched({ email: true, password: true });
-
-    if (Object.keys(validationErrors).length === 0) {
+    if (Object.keys(errors).length === 0) {
       console.log('Form submitted:', { email, password });
     }
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} noValidate>
       <div>
+        <label htmlFor="email">Email</label>
         <input
+          id="email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           onBlur={() => handleBlur('email')}
-          placeholder="Email"
+          aria-invalid={Boolean(touched.email && errors.email)}
+          aria-describedby="email-error"
         />
-        {touched.email && errors.email && <span className="error">{errors.email}</span>}
+        <span id="email-error" className="error">{touched.email && errors.email}</span>
       </div>
       <div>
+        <label htmlFor="password">Password</label>
         <input
+          id="password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           onBlur={() => handleBlur('password')}
-          placeholder="Password"
+          aria-invalid={Boolean(touched.password && errors.password)}
+          aria-describedby="password-error"
         />
-        {touched.password && errors.password && <span className="error">{errors.password}</span>}
+        <span id="password-error" className="error">{touched.password && errors.password}</span>
       </div>
       <button type="submit">Login</button>
     </form>
@@ -222,7 +207,46 @@ function ValidatedForm() {
 }
 ```
 
-The `touched` state ensures errors only show after the user has interacted with a field, not immediately on page load.
+The `touched` state ensures errors only show after the user has interacted with a field, not immediately on page load. `noValidate` turns off the browser's own popups so your messages show. The labels and `aria` attributes let screen readers announce the error.
+
+Client-side validation is for a fast, friendly form. **The server must validate again**, because anyone can call your API directly.
+
+---
+
+## Larger Forms: React Hook Form + Zod
+
+For a login form, `useState` is fine. For long forms, a library saves work. React Hook Form keeps inputs uncontrolled, so typing in one field does not re-render the whole form. Zod describes the rules once, and TypeScript types come from the same schema.
+
+```tsx
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+
+const schema = z.object({
+  email: z.email('Enter a valid email'),
+  password: z.string().min(8, 'At least 8 characters'),
+});
+type FormValues = z.infer<typeof schema>;
+
+function SignupForm({ onSave }: { onSave: (values: FormValues) => Promise<void> }) {
+  const { register, handleSubmit, formState: { errors, isSubmitting } } =
+    useForm<FormValues>({ resolver: zodResolver(schema) });
+
+  return (
+    <form onSubmit={handleSubmit(onSave)} noValidate>
+      <label>Email <input type="email" {...register('email')} /></label>
+      {errors.email && <p role="alert">{errors.email.message}</p>}
+
+      <label>Password <input type="password" {...register('password')} /></label>
+      {errors.password && <p role="alert">{errors.password.message}</p>}
+
+      <button disabled={isSubmitting}>Sign up</button>
+    </form>
+  );
+}
+```
+
+React 19 also has form Actions (`<form action={fn}>` with `useActionState`). See [Chapter 64](64-react-19-features.md).
 
 ---
 
@@ -238,9 +262,7 @@ The `touched` state ensures errors only show after the user has interacted with 
 
 ## 🔥 Output Question
 
-jsx
-
-```
+```jsx
 function App() {
   const [value, setValue] = useState('hello');
 

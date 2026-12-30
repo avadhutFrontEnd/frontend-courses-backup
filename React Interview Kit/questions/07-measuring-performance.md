@@ -10,7 +10,9 @@ Came up in **Round 2: Technical Deep Dive** (~1 hour). Not a quiz. A discussion 
 
 **Ask:** A page "feels slow." How do you start?
 
-**What they wanted:** Do not jump to `useMemo`. Ask **slow how?**
+**Answer:**
+
+I would not begin with `useMemo` or any other fix. My first question would be what "slow" actually means here, because each kind of slowness has a different cause.
 
 | Symptom | What it often means | Where to look |
 | --- | --- | --- |
@@ -19,12 +21,9 @@ Came up in **Round 2: Technical Deep Dive** (~1 hour). Not a quiz. A discussion 
 | Layout jumps | Images or late content without size | CLS, element dimensions |
 | One interaction is janky | One subtree doing too much work | React Profiler flamegraph |
 
-**Tools to name concretely:**
+If the page takes a long time to appear, I would look at Lighthouse and the Network tab, because the cause is usually too much JavaScript, large images, or a slow server. If clicking or typing feels slow, I would record it in the Performance tab and look for long tasks on the main thread. If one particular interaction is slow, the React Profiler shows me which component is responsible.
 
-- **Web Vitals:** LCP (largest contentful paint), INP (interaction to next paint), CLS (layout shift).
-- **Chrome Performance tab:** long tasks on the main thread.
-- **React DevTools Profiler:** which components committed and how long they took.
-- **Bundle analyzer:** what is inside the JavaScript you ship.
+For a common language, I would use the Core Web Vitals. LCP measures loading, INP measures how quickly the page reacts, and CLS measures how much the layout jumps.
 
 ---
 
@@ -32,14 +31,12 @@ Came up in **Round 2: Technical Deep Dive** (~1 hour). Not a quiz. A discussion 
 
 **Ask:** What does measuring before fixing look like in practice?
 
-**What to say:**
+**Answer:**
 
-1. Reproduce the slow path once.
-2. Flamegraph the **commit** in the React Profiler (or the Performance recording).
-3. Find the **subtree that costs the most**, not a random child.
-4. Fix that cause: fewer renders, smaller work per render, less JS on first load, virtualize a huge list, debounce a hot input.
-5. Measure again. Keep the change only if the number moved.
+First, I reproduce the slow action in a way that I can repeat. Then I record it, either with the React Profiler or with the browser's Performance tab, and I look for the part of the tree that takes the most time.
 
-They cared about **reasoning**, not a list of API names. "Why does this fix help this measurement?" mattered more than saying `useMemo` out of habit.
+Once I know the cause, I choose the fix that matches it. If too many components render, I reduce the renders. If a list is very long, I virtualize it. If the first load is slow, I send less JavaScript.
 
-**Blind `useMemo` sweep:** usually wrong. Memoization costs a check every render. Use it where the profiler shows expensive work or where unstable props force a memoized child to re-render.
+Then I measure the same action again. If the number has not improved, I remove the change, because it only adds complexity.
+
+This is also why adding `useMemo` everywhere is usually a mistake. It costs something on every render, and it only helps where the profiler shows expensive work or where an unstable prop makes a memoized child render again.

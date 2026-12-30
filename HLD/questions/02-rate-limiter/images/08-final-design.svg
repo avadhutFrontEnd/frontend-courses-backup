@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker></defs>
+<rect width="900" height="430" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Final design</text>
+<g font-size="12" text-anchor="middle">
+<rect x="20" y="160" width="110" height="60" rx="10" fill="#e0f2fe" stroke="#0284c7"/><text x="75" y="186" font-weight="700">Clients</text><text x="75" y="204" font-size="11" fill="#0369a1">worldwide</text>
+<rect x="170" y="130" width="200" height="120" rx="10" fill="#dcfce7" stroke="#16a34a"/><text x="270" y="154" font-weight="700" fill="#166534">API gateways / LB</text><text x="270" y="172" font-size="11" fill="#166534">per region, autoscaled</text><text x="270" y="190" font-size="11" fill="#166534">identify: user / IP / API key</text><text x="270" y="206" font-size="11" fill="#166534">rules cached in memory</text><text x="270" y="222" font-size="11" fill="#166534">pooled Redis connections</text><text x="270" y="238" font-size="11" fill="#166534">local fallback counter</text>
+<rect x="440" y="250" width="230" height="110" rx="10" fill="#fee2e2" stroke="#dc2626"/><text x="555" y="274" font-weight="700" fill="#991b1b">Redis Cluster (same region)</text><text x="555" y="294" font-size="11" fill="#991b1b">~20–30 shards by client ID</text><text x="555" y="310" font-size="11" fill="#991b1b">16,384 hash slots</text><text x="555" y="326" font-size="11" fill="#991b1b">1–2 async replicas each</text><text x="555" y="342" font-size="11" fill="#991b1b">token bucket via Lua</text>
+<rect x="440" y="55" width="200" height="60" rx="10" fill="#ede9fe" stroke="#7c3aed"/><text x="540" y="80" font-weight="700" fill="#4c1d95">etcd / ZooKeeper</text><text x="540" y="98" font-size="11" fill="#5b21b6">rules, pushed on change</text>
+<rect x="720" y="110" width="160" height="44" rx="8" fill="#f1f5f9" stroke="#64748b"/><text x="800" y="137">Feed service</text>
+<rect x="720" y="165" width="160" height="44" rx="8" fill="#f1f5f9" stroke="#64748b"/><text x="800" y="192">Post service</text>
+<rect x="720" y="220" width="160" height="44" rx="8" fill="#f1f5f9" stroke="#64748b"/><text x="800" y="247">…</text></g>
+<line x1="130" y1="190" x2="167" y2="190" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="370" y1="160" x2="717" y2="132" stroke="#16a34a" stroke-width="1.8" marker-end="url(#g)"/><line x1="370" y1="180" x2="717" y2="187" stroke="#16a34a" stroke-width="1.8" marker-end="url(#g)"/><line x1="370" y1="200" x2="717" y2="242" stroke="#16a34a" stroke-width="1.8" marker-end="url(#g)"/>
+<text x="600" y="215" font-size="11" fill="#166534" font-weight="700">allowed</text>
+<line x1="350" y1="250" x2="437" y2="295" stroke="#dc2626" stroke-width="1.8" marker-end="url(#r)"/><text x="345" y="290" font-size="11" fill="#991b1b">EVALSHA</text>
+<path d="M440,85 Q330,85 300,127" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#p)"/><text x="340" y="80" font-size="11" fill="#5b21b6">watch / push</text>
+<path d="M170,230 Q120,290 80,223" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#r)"/><text x="30" y="290" font-size="11" fill="#991b1b" font-weight="700">429 + Retry-After</text>
+<rect x="20" y="380" width="860" height="40" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="450" y="405" text-anchor="middle" font-size="12" fill="#334155">Latency: 1 Lua call (sub-ms in Redis) + ~1 ms same-region network over a pooled connection ≪ 10 ms budget</text>
+</svg>

@@ -41,7 +41,9 @@ Here's the exact sequence when a component renders:
 2. React updates the DOM (commit phase)
 3. **useLayoutEffect runs** (synchronous, blocks paint)
 4. Browser paints the screen (user sees the update)
-5. **useEffect runs** (asynchronous, after paint)
+5. **useEffect runs** (usually after paint)
+
+One detail for a follow-up: if the render came from a direct interaction like a click, React may run the Effects before the paint. So don't rely on useEffect always being later.
 
 The critical difference is step 3 vs step 5. useLayoutEffect fires between DOM update and paint, so the user never sees the intermediate state. useEffect fires after paint, so there can be a brief flash of the old state.
 
@@ -55,19 +57,19 @@ You need it in one specific scenario: when you read from the DOM and immediately
 
 ### The Classic Example: Tooltip Positioning
 
-jsx
-
-```
+```jsx
 function Tooltip({ targetRef, text }) {
   const tooltipRef = useRef(null);
   const [position, setPosition] = useState({ top: 0, left: 0 });
 
   useLayoutEffect(() => {
     if (!targetRef.current || !tooltipRef.current) return;
-    const rect = targetRef.current.getBoundingClientRect();
+    const target = targetRef.current.getBoundingClientRect();
+    const tip = tooltipRef.current.getBoundingClientRect();
+    const fitsBelow = target.bottom + 8 + tip.height <= window.innerHeight;
     setPosition({
-      top: rect.bottom + 8,
-      left: rect.left,
+      top: fitsBelow ? target.bottom + 8 : target.top - tip.height - 8,  // flip above
+      left: target.left,
     });
   }, [targetRef]);
 
@@ -96,9 +98,7 @@ If you used `useEffect` here, the tooltip would first appear at position (0, 0),
 
 Start with `useEffect` for everything. Switch to `useLayoutEffect` only if you see a visual flicker caused by reading the DOM and then updating state based on that reading. In practice, this is rare.
 
-jsx
-
-```
+```jsx
 // 99% of the time: useEffect
 useEffect(() => {
   fetchData();
@@ -113,17 +113,17 @@ useLayoutEffect(() => {
 }, []);
 ```
 
-**Warning:** useLayoutEffect blocks rendering. If your logic is slow (heavy computation, network calls), it will freeze the UI. Never put async operations or expensive calculations inside useLayoutEffect.
+**Warning:** useLayoutEffect blocks rendering. If your logic is slow, it freezes the UI. Keep it to a quick measurement. A `fetch` started here doesn't block by itself, but it gains nothing and belongs in useEffect.
 
 ---
 
 ## ⚡ Common Mistakes
 
-**Mistake 1: Using useLayoutEffect for API calls.** It blocks the browser from painting. Use useEffect for anything async.
+**Mistake 1: Using useLayoutEffect for API calls.** The response arrives after the paint anyway, so there is no benefit. Use useEffect for anything async.
 
 **Mistake 2: Using useLayoutEffect "just to be safe."** It has a performance cost. Only use it when you've identified a visual flicker.
 
-**Mistake 3: SSR warning.** useLayoutEffect fires a warning during server-side rendering because there's no DOM to measure. Use useEffect for SSR-compatible code, or conditionally apply useLayoutEffect only on the client.
+**Mistake 3: Expecting it to run on the server.** Neither effect runs during server-side rendering, so the server HTML shows the unmeasured layout. React 18 and earlier also log a warning for useLayoutEffect on the server. React 19 removed the warning. If the first layout must be right, render that part only on the client.
 
 ---
 
@@ -139,7 +139,7 @@ useLayoutEffect(() => {
 - useLayoutEffect **blocks the browser** from painting until it finishes.
 - Use it for DOM measurement + immediate update to prevent visual flicker.
 - Use useEffect for **everything else** (API calls, subscriptions, logging, timers).
-- Never put async operations or heavy logic in useLayoutEffect.
+- Keep useLayoutEffect short. Async work belongs in useEffect.
 - Start with useEffect. Switch to useLayoutEffect only if you see a flicker.
 
 ---

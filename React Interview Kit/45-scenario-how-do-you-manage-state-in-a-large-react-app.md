@@ -45,6 +45,11 @@ API responses that need caching, refetching, pagination, optimistic updates. Sep
 
 ---
 
+### Don't forget the URL
+Filters, search, sort, page, and selected tab usually belong in query params, so links can be shared and the back button works.
+
+---
+
 ## 🗣️ Sample Answer
 
 > "I think of state in layers. Most state is local, using useState for simple values and useReducer for complex ones. For app-wide low-frequency values like theme and auth, I use Context with a custom hook. If the app has complex state with many transitions, I bring in Redux Toolkit. But the biggest win is separating server state from client state. I use React Query for all API data because it handles caching, background refetching, and loading states automatically. This layered approach keeps each type of state managed by the right tool."

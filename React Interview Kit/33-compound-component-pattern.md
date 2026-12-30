@@ -35,80 +35,89 @@ Think of `<select>` and `<option>` in HTML. They're separate elements but work t
 
 ## Building a Compound Tab Component
 
-jsx
+```jsx
+const TabsContext = createContext(null);
 
-```
-const TabsContext = createContext();
+function useTabs() {
+  const context = useContext(TabsContext);
+  if (!context) throw new Error('Tab components must be used inside <Tabs>');
+  return context;
+}
 
-function Tabs({ children, defaultIndex = 0 }) {
-  const [activeIndex, setActiveIndex] = useState(defaultIndex);
-
+function Tabs({ children, defaultValue }) {
+  const [active, setActive] = useState(defaultValue);
+  const baseId = useId();   // unique per <Tabs>, links each tab to its panel
   return (
-    <TabsContext.Provider value={{ activeIndex, setActiveIndex }}>
-      <div className="tabs">{children}</div>
+    <TabsContext.Provider value={{ active, setActive, baseId }}>
+      {children}
     </TabsContext.Provider>
   );
 }
 
-function TabList({ children }) {
-  return <div className="tab-list" role="tablist">{children}</div>;
+function TabList({ children, label }) {
+  return <div role="tablist" aria-label={label}>{children}</div>;
 }
 
-function Tab({ children, index }) {
-  const { activeIndex, setActiveIndex } = useContext(TabsContext);
-
+function Tab({ children, value }) {
+  const { active, setActive, baseId } = useTabs();
+  const selected = active === value;
   return (
     <button
+      type="button"
       role="tab"
-      className={activeIndex === index ? 'tab active' : 'tab'}
-      onClick={() => setActiveIndex(index)}
+      id={`${baseId}-tab-${value}`}
+      aria-selected={selected}
+      aria-controls={`${baseId}-panel-${value}`}
+      onClick={() => setActive(value)}
     >
       {children}
     </button>
   );
 }
 
-function TabPanels({ children }) {
-  const { activeIndex } = useContext(TabsContext);
-  return <div className="tab-panels">{children[activeIndex]}</div>;
-}
-
-function TabPanel({ children }) {
-  return <div role="tabpanel">{children}</div>;
+function TabPanel({ children, value }) {
+  const { active, baseId } = useTabs();
+  return (
+    <div
+      role="tabpanel"
+      id={`${baseId}-panel-${value}`}
+      aria-labelledby={`${baseId}-tab-${value}`}
+      hidden={active !== value}
+    >
+      {active === value && children}
+    </div>
+  );
 }
 ```
 
 ### The beauty is in the usage
 
-jsx
-
-```
-<Tabs defaultIndex={0}>
-  <TabList>
-    <Tab index={0}>Profile</Tab>
-    <Tab index={1}>Settings</Tab>
-    <Tab index={2}>Billing</Tab>
+```jsx
+<Tabs defaultValue="profile">
+  <TabList label="Account">
+    <Tab value="profile">Profile</Tab>
+    <Tab value="settings">Settings</Tab>
   </TabList>
-
-  <TabPanels>
-    <TabPanel><ProfilePage /></TabPanel>
-    <TabPanel><SettingsPage /></TabPanel>
-    <TabPanel><BillingPage /></TabPanel>
-  </TabPanels>
+  <TabPanel value="profile"><ProfilePage /></TabPanel>
+  <TabPanel value="settings"><SettingsPage /></TabPanel>
 </Tabs>
 ```
 
-The consumer doesn't pass `activeIndex` or `setActiveIndex` anywhere. The components communicate implicitly through Context. This is what makes compound components feel natural and declarative.
+The consumer doesn't pass `active` or `setActive` anywhere. The components communicate through Context. Named values are safer than indexes, because you can reorder or hide a tab without breaking the others.
 
-## Where You See This Pattern
-
-Libraries that use compound components include: Headless UI (`<Menu>`, `<Listbox>`), Reach UI, Radix UI, and Chakra UI's `<Accordion>`, `<Tabs>`, `<Menu>`.
-
-**Interview answer:** "Compound components are a group of components that share implicit state through Context. The parent manages the state, and children consume it without the user needing to pass props explicitly. It's like how HTML's `<select>` and `<option>` work together. I've used this pattern to build tabs, accordions, and dropdown menus where the API should be declarative and composable. Libraries like Headless UI and Radix use this pattern extensively."
+**To finish it for production:** add arrow-key movement between tabs, or use Radix or React Aria, which already handle it.
 
 ---
 
-> **Part of the React Interview Preparation Kit** — [Back to Course Roadmap →](https://claude.ai/00-course-roadmap.md)
+## Where You See This Pattern
+
+Libraries that use compound components include: Headless UI (`<Menu>`, `<Listbox>`), Radix UI, and Chakra UI's `<Accordion>`, `<Tabs>`, `<Menu>`.
+
+**Interview answer:** "Compound components are a group of components that share implicit state through Context. The parent manages the state, and children consume it without the user needing to pass props explicitly. It's like how HTML's `<select>` and `<option>` work together. It suits tabs, accordions, and dropdown menus, where the API should be declarative and composable. Libraries like Headless UI and Radix use this pattern extensively."
+
+---
+
+> **Part of the React Interview Preparation Kit** — [Back to Course Roadmap →](00-course-roadmap.md)
 
 ---
 

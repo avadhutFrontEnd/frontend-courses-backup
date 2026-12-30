@@ -32,12 +32,9 @@ tags: [geeky-frontend, react-interview-kit]
 
 Every test follows the same three phases: **Arrange** (render the component), **Act** (simulate user interactions), **Assert** (check the expected outcome).
 
-jsx
-
-jsx
-
-```
-import { render, screen, fireEvent } from '@testing-library/react';
+```jsx
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import Counter from './Counter';
 
 describe('Counter', () => {
@@ -46,9 +43,10 @@ describe('Counter', () => {
     expect(screen.getByText('Count: 0')).toBeInTheDocument();
   });
 
-  test('increments count when + button is clicked', () => {
+  test('increments count when + button is clicked', async () => {
+    const user = userEvent.setup();
     render(<Counter />);
-    fireEvent.click(screen.getByRole('button', { name: /increment/i }));
+    await user.click(screen.getByRole('button', { name: /increment/i }));
     expect(screen.getByText('Count: 1')).toBeInTheDocument();
   });
 
@@ -63,6 +61,8 @@ describe('Counter', () => {
 
 ## Query Methods
 
+These examples use Jest names. In Vitest, replace `jest.fn()` with `vi.fn()`. The rest is the same.
+
 RTL provides three families of queries, each for a different scenario:
 
 | Query | Returns | Throws if not found? | Use when |
@@ -71,11 +71,7 @@ RTL provides three families of queries, each for a different scenario:
 | `queryBy...` | The element or `null` | No | Checking that something is NOT rendered |
 | `findBy...` | A Promise that resolves to the element | Yes (after timeout) | Waiting for async content to appear |
 
-jsx
-
-jsx
-
-```
+```jsx
 // Element SHOULD exist
 const heading = screen.getByRole('heading', { name: /welcome/i });
 
@@ -94,17 +90,15 @@ const userData = await screen.findByText('Alice');
 4. `getByText` (for non-interactive text content)
 5. `getByTestId` (last resort, when nothing else works)
 
+`getByRole` only finds an element if its accessible name is right. If the query fails, the component often has a real accessibility problem, like an icon button with no label.
+
 ---
 
 ## Testing User Interactions
 
 `fireEvent` works for basic cases, but `userEvent` from `@testing-library/user-event` is more realistic. It simulates full interaction sequences (focus, keystrokes, blur) rather than just dispatching a single event.
 
-jsx
-
-jsx
-
-```
+```jsx
 import userEvent from '@testing-library/user-event';
 
 test('typing in search input filters the list', async () => {
@@ -126,11 +120,7 @@ test('typing in search input filters the list', async () => {
 
 Components that fetch data need `findBy` queries (which wait for elements to appear) and `waitFor` for more complex assertions.
 
-jsx
-
-jsx
-
-```
+```jsx
 test('loads and displays users', async () => {
   render(<UserList />);
 
@@ -145,13 +135,19 @@ test('loads and displays users', async () => {
 
 ---
 
+Use `waitFor` when the thing you expect is not a new element, for example a callback:
+
+```jsx
+await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+```
+
+Put one assertion inside `waitFor`, and no clicks or typing, because the callback can run many times.
+
+---
+
 ## Testing Forms
 
-jsx
-
-jsx
-
-```
+```jsx
 test('submits form with entered values', async () => {
   const handleSubmit = jest.fn();
   const user = userEvent.setup();
@@ -184,11 +180,7 @@ test('shows validation error for empty email', async () => {
 
 Snapshot tests capture the rendered output and compare it against a saved file. If the output changes unexpectedly, the test fails.
 
-jsx
-
-jsx
-
-```
+```jsx
 test('renders correctly', () => {
   const { container } = render(<Button variant="primary">Click me</Button>);
   expect(container).toMatchSnapshot();

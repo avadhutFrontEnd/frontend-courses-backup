@@ -17,11 +17,7 @@ tags: [geeky-frontend, react-interview-kit]
 
 **What This Tests:** Array state management, derived state, controlled checkboxes.
 
-jsx
-
-jsx
-
-```
+```jsx
 function CheckboxGroup() {
   const [items, setItems] = useState([
     { id: 1, label: 'React', checked: false },
@@ -39,9 +35,8 @@ function CheckboxGroup() {
     ));
   };
 
-  const toggleAll = () => {
-    const newState = !allChecked;
-    setItems(prev => prev.map(item => ({ ...item, checked: newState })));
+  const selectAll = () => {
+    setItems(prev => prev.map(item => ({ ...item, checked: true })));
   };
 
   return (
@@ -52,7 +47,7 @@ function CheckboxGroup() {
           {item.label}
         </label>
       ))}
-      <button onClick={toggleAll} disabled={allChecked}>
+      <button onClick={selectAll} disabled={allChecked}>
         {allChecked ? 'All Selected' : 'Select All'}
       </button>
       <p>Selected ({selectedItems.length}): {selectedItems.map(i => i.label).join(', ')}</p>
@@ -62,6 +57,27 @@ function CheckboxGroup() {
 ```
 
 **Key Concepts:** Derived state (allChecked, selectedItems computed from items, not stored separately), immutable array updates with `.map()`, controlled checkboxes.
+
+---
+
+**Common follow-up: a "select all" checkbox with a half-checked state.** `indeterminate` is a DOM property, not an attribute, so it needs a ref:
+
+```jsx
+function SelectAllCheckbox({ total, selected, onChange }) {
+  const allSelected = total > 0 && selected === total;
+  return (
+    <label>
+      <input
+        type="checkbox"
+        checked={allSelected}
+        ref={(node) => { if (node) node.indeterminate = selected > 0 && !allSelected; }}
+        onChange={() => onChange(!allSelected)}
+      />
+      Select all
+    </label>
+  );
+}
+```
 
 ---
 

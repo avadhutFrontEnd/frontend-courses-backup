@@ -35,21 +35,24 @@ The idea is simple: separate **what data to show** from **how to show it**.
 
 **Presentational components** (dumb) receive data via props and just render it. They have no idea where the data comes from. They're pure visual components.
 
-jsx
-
-```
+```jsx
 // Container: handles data, no UI
 function UserListContainer() {
   const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState('loading');
 
   useEffect(() => {
     fetch('/api/users')
-      .then(res => res.json())
-      .then(data => { setUsers(data); setLoading(false); });
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(data => { setUsers(data); setStatus('ready'); })
+      .catch(() => setStatus('error'));
   }, []);
 
-  if (loading) return <Spinner />;
+  if (status === 'loading') return <Spinner />;
+  if (status === 'error') return <p>Could not load users.</p>;
   return <UserList users={users} />;
 }
 

@@ -33,10 +33,8 @@ The Provider pattern uses React's Context API to make data available to any comp
 
 This pattern is used by virtually every React library that needs to share state: React Redux (`<Provider store={store}>`), React Router (`<BrowserRouter>`), Theme providers, Auth providers, and internationalization (i18n) providers.
 
-jsx
-
-```
-const ThemeContext = createContext('light');
+```jsx
+const ThemeContext = createContext(null);   // null, so the check in useTheme works
 
 function ThemeProvider({ children }) {
   const [theme, setTheme] = useState('light');
@@ -81,9 +79,7 @@ Composition in React means building complex UI by combining simpler components, 
 
 ### Using `children` for flexible content
 
-jsx
-
-```
+```jsx
 function Card({ children }) {
   return <div className="card">{children}</div>;
 }
@@ -103,9 +99,7 @@ function Card({ children }) {
 
 ### Named slots for multi-section layouts
 
-jsx
-
-```
+```jsx
 function Dialog({ title, content, actions }) {
   return (
     <div className="dialog-overlay">
@@ -132,9 +126,7 @@ function Dialog({ title, content, actions }) {
 
 ### Specialization through composition (not inheritance)
 
-jsx
-
-```
+```jsx
 // Base component
 function Button({ children, variant = 'default', ...props }) {
   return <button className={`btn btn-${variant}`} {...props}>{children}</button>;
@@ -160,7 +152,7 @@ This is React's alternative to class inheritance. The React team explicitly reco
 
 ---
 
-> **Part of the React Interview Preparation Kit** — [Back to Course Roadmap →](https://claude.ai/00-course-roadmap.md)
+> **Part of the React Interview Preparation Kit** — [Back to Course Roadmap →](00-course-roadmap.md)
 
 ---
 

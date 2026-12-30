@@ -31,13 +31,12 @@ tags: [geeky-frontend, react-interview-kit]
 
 Every component that fetches data cycles through these states. Missing any one of them creates a broken user experience.
 
-jsx
-
-```
+```jsx
 function UserList() {
   const [users, setUsers] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0);   // changing it runs the effect again
  
   useEffect(() => {
     let cancelled = false;
@@ -53,11 +52,11 @@ function UserList() {
       .catch(err => { if (!cancelled) { setError(err.message); setLoading(false); } });
  
     return () => { cancelled = true; };
-  }, []);
+  }, [attempt]);
  
   // The cascade order matters: loading, then error, then empty, then data
   if (loading) return <UserListSkeleton />;
-  if (error) return <ErrorCard message={error} onRetry={() => window.location.reload()} />;
+  if (error) return <ErrorCard message={error} onRetry={() => setAttempt(a => a + 1)} />;
   if (!users || users.length === 0) return <EmptyState message="No users found." icon="👥" />;
  
   return (
@@ -70,13 +69,15 @@ function UserList() {
 
 ### Why this order?
 
-Check **loading first** so you never show stale data during a refetch. Check **error next** because an error with stale data showing is confusing. Check **empty** before data because an empty array is technically "successful" but needs a different UI.
+On the **first load** there is no data yet, so loading and error come first. Check **empty** before data because an empty array is technically "successful" but needs a different UI.
+
+A **background refetch** is different. The user already has data on screen, so keep showing it with a small "updating" hint. Replacing a full page with a spinner every time data refreshes feels broken. If the refetch fails, keep the old data and show a small error.
 
 ### Skeleton screens vs spinners
 
 **Spinners** say "wait, something is happening." The user stares at a spinning circle with no context.
 
-**Skeleton screens** show the shape of the content that's loading. The user's brain starts processing the layout immediately, which makes the load feel 30-40% faster (perception, not actual speed). Every modern app (YouTube, Facebook, LinkedIn) uses skeletons.
+**Skeleton screens** show the shape of the content that's loading. The page feels faster because the layout is already there, and nothing jumps when the data arrives. The actual load time is the same. For very short waits, showing nothing is better than a flash of skeleton.
 
 ---
 
@@ -84,14 +85,16 @@ Check **loading first** so you never show stale data during a refetch. Check **e
 
 Extract the loading/error/data logic into a custom hook (covered in 2.4) or use React Query (8.1). The component should only care about rendering.
 
-jsx
-
-```
+```jsx
 // With React Query: zero boilerplate for loading/error
 function UserList() {
   const { data: users, isLoading, error } = useQuery({
     queryKey: ['users'],
-    queryFn: () => fetch('/api/users').then(r => r.json()),
+    queryFn: async () => {
+      const res = await fetch('/api/users');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    },
   });
  
   if (isLoading) return <UserListSkeleton />;
@@ -107,7 +110,7 @@ function UserList() {
 ## ✅ Key Takeaways
 
 - Every data component needs **four states**: loading, error, empty, success.
-- Check in order: **loading, error, empty, then data.**
+- On first load, check in order: **loading, error, empty, then data.** During a refetch, keep the old data visible.
 - Use **skeleton screens** over spinners for perceived speed.
 - Include a **retry mechanism** on error states.
 - **Empty states** should be helpful ("No results found. Try adjusting your filters."), not just blank.

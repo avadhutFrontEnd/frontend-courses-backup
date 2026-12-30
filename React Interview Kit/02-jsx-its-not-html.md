@@ -42,25 +42,22 @@ JSX stands for **JavaScript XML**. It's a **syntax extension** for JavaScript th
 
 Here's the key insight most beginners miss: **JSX is not HTML. It's not a template language. It's syntactic sugar for JavaScript function calls.**
 
-jsx
-
-```
+```jsx
 // What you write (JSX):
 const element = <h1 className="title">Hello, World!</h1>;
 
-// What the browser actually receives (JavaScript):
+// What it compiles to (classic form, easiest to read):
 const element = React.createElement('h1', { className: 'title' }, 'Hello, World!');
+// Modern builds emit jsx() from 'react/jsx-runtime' instead. Same idea, see Part 2.
 ```
 
-Your browser cannot understand JSX. A tool called **Babel** transforms your JSX into `React.createElement()` calls during the build process. This is why you need a build step (like Vite, Webpack, or Next.js) to run a React project.
+Your browser cannot understand JSX. A compiler such as **Babel**, SWC, or esbuild turns your JSX into plain function calls during the build. This is why you need a build step (like Vite, Webpack, or Next.js) to run a React project.
 
 ### Is JSX Mandatory?
 
 No. You can write React entirely without JSX using `React.createElement()`. But nobody does this in practice because it becomes unreadable very quickly:
 
-jsx
-
-```
+```jsx
 // ✅ With JSX — clean and intuitive
 function UserCard({ name, role }) {
   return (
@@ -92,13 +89,9 @@ Understanding the compilation step is critical — interviewers love asking this
 
 ### The Compilation Pipeline
 
-What really happens to your JSXYou writeJSXBabeltransformcreateElement()callsReact element(plain object)RealDOMbuild time (Babel)
-
 *JSX is syntax sugar. Babel rewrites it into createElement() calls before the browser ever runs your code.*
 
-javascript
-
-```
+```text
 Your Code (.jsx)
       ↓
    Babel (transpiler)
@@ -116,15 +109,11 @@ Real DOM (rendered on screen)
 
 ### React.createElement() — The Function Behind JSX
 
-JSX ⇄ createElementYou write (JSX)<h1 className="x">Hi</h1>Reads like markupNeeds a compilerReact runs (JS)createElement('h1', {className:'x'}, 'Hi')Returns a plain objectPure JavaScript
-
 *Every JSX tag is one createElement() call — nesting produces nested calls.*
 
 Every JSX tag becomes a `React.createElement()` call with three arguments:
 
-javascript
-
-```
+```javascript
 React.createElement(
   type,       // String ('div', 'h1') or Component (UserCard)
   props,      // Object of attributes/props (or null)
@@ -134,9 +123,7 @@ React.createElement(
 
 Let's trace a real example:
 
-jsx
-
-```
+```jsx
 // JSX
 <div id="container">
   <h1>Welcome</h1>
@@ -170,9 +157,7 @@ This object is what React uses to build the Virtual DOM. It's lightweight, fast 
 
 Since React 17, Babel uses a new transform that doesn't require you to import React in every file:
 
-jsx
-
-```
+```jsx
 // Before React 17 — you HAD to import React
 import React from 'react';  // ← Required even if you didn't use it directly
 function App() {
@@ -197,8 +182,6 @@ function App() {
 
 ## 📝 Part 3: JSX vs HTML — The Complete Difference Table
 
-HTML vs JSX — what changesHTMLclass="btn"style="color:red"onclick="..."<img> (no close)JSXclassName="btn"style={{color:"red"}}onClick={fn}<img /> (must close)vs
-
 *JSX attributes are JavaScript, so they follow camelCase and reserved-word rules.*
 
 This is one of the most frequently asked questions. Here's every difference you need to know:
@@ -219,13 +202,11 @@ This is one of the most frequently asked questions. Here's every difference you 
 
 ### Why `className` Instead of `class`?
 
-Because `class` is a **reserved keyword** in JavaScript (used for ES6 classes). Since JSX is JavaScript under the hood, using `class` would create a conflict. The same logic applies to `htmlFor` (because `for` is a loop keyword in JS).
+JSX attributes become keys on a JavaScript props object, and React follows the DOM property names, which are `className` and `htmlFor`. The DOM uses those names because `class` and `for` are **reserved words** in JavaScript. It also means you can destructure `className` from props, which you could not do with `class`.
 
-jsx
-
-```
+```jsx
 // ❌ This causes issues
-<div class="container">  // 'class' is a JS reserved word
+<div class="container">  // React warns and asks for className
 
 // ✅ Correct
 <div className="container">
@@ -235,9 +216,7 @@ jsx
 
 In HTML, styles are strings. In JSX, styles are **JavaScript objects** with camelCase property names:
 
-jsx
-
-```
+```jsx
 // ❌ HTML way — doesn't work in JSX
 <div style="background-color: red; font-size: 16px;">
 
@@ -253,9 +232,7 @@ jsx
 
 In HTML, some tags don't need closing. In JSX, **every tag must be closed**:
 
-jsx
-
-```
+```jsx
 // ✅ HTML — both are valid
 <br>
 <img src="photo.jpg">
@@ -279,9 +256,7 @@ The `{}` curly braces in JSX are your gateway to JavaScript. Anything inside `{}
 
 ### What Can Go Inside `{}`?
 
-jsx
-
-```
+```jsx
 function Profile({ user }) {
   const greeting = 'Hello';
 
@@ -311,9 +286,7 @@ function Profile({ user }) {
 
 ### What CANNOT Go Inside `{}`?
 
-jsx
-
-```
+```jsx
 function Bad() {
   return (
     <div>
@@ -333,9 +306,7 @@ function Bad() {
 
 **The rule is simple:** `{}` accepts **expressions** (things that produce a value), not **statements** (things that perform an action).
 
-javascript
-
-```
+```text
 Expression (has a value):        Statement (performs an action):
 ━━━━━━━━━━━━━━━━━━━━━━          ━━━━━━━━━━━━━━━━━━━━━━━━━━━
 2 + 2                            if (x > 5) { ... }
@@ -349,15 +320,11 @@ someFunction()                   while (true) { ... }
 
 ## 📝 Part 5: The Single Parent Rule & Fragments
 
-The single-parent ruleInvalid — two rootsreturn ( <h1/> <p/> ← second root)Valid — one wrapperreturn ( <> ← Fragment <h1/><p/> </>
-
 *A component must return a single node. Fragments (<>…</>) group siblings without adding a DOM element.*
 
 JSX must return **one single parent element**. This is because `React.createElement()` can only return one element — the function takes one `type` as its first argument.
 
-jsx
-
-```
+```jsx
 // ❌ Error: Adjacent JSX elements must be wrapped in an enclosing tag
 function App() {
   return (
@@ -391,9 +358,7 @@ function App() {
 
 Fragments (`<>...</>` or `<React.Fragment>...</React.Fragment>`) let you group elements without adding an extra node to the DOM.
 
-jsx
-
-```
+```jsx
 // With <div> wrapper → adds an unnecessary node to the DOM
 <div>         ← This div has no purpose, it's just a wrapper
   <td>Name</td>
@@ -409,9 +374,7 @@ jsx
 
 **When do you need the full** `<React.Fragment>` **syntax?** Only when you need a `key` prop (like in lists):
 
-jsx
-
-```
+```jsx
 {items.map(item => (
   <React.Fragment key={item.id}>
     <dt>{item.term}</dt>
@@ -431,9 +394,7 @@ Interviewers will ask you to render different UI based on conditions. Here are a
 
 Use when you have **two outcomes** — show one thing or another.
 
-jsx
-
-```
+```jsx
 function Greeting({ isLoggedIn }) {
   return (
     <div>
@@ -447,9 +408,7 @@ function Greeting({ isLoggedIn }) {
 
 Use when you want to **show something or nothing**.
 
-jsx
-
-```
+```jsx
 function Mailbox({ unreadCount }) {
   return (
     <div>
@@ -462,9 +421,7 @@ function Mailbox({ unreadCount }) {
 
 > **Gotcha:** Be careful with `0` and `&&`. React renders `0` on screen!
 
-jsx
-
-```
+```jsx
 // ❌ Bug — renders "0" on screen when count is 0
 {count && <p>Messages: {count}</p>}
 // When count = 0, this renders: 0 (because 0 is falsy but renderable)
@@ -477,9 +434,7 @@ jsx
 
 Use when a condition should **block the entire render**.
 
-jsx
-
-```
+```jsx
 function Dashboard({ user }) {
   if (!user) {
     return <p>Please log in to view dashboard.</p>;
@@ -498,9 +453,7 @@ function Dashboard({ user }) {
 
 Use when you have **multiple conditions** that would make inline JSX unreadable.
 
-jsx
-
-```
+```jsx
 function StatusBadge({ status }) {
   let badge;
 
@@ -522,9 +475,7 @@ function StatusBadge({ status }) {
 
 Use when you're mapping **a value to a component** — cleaner than a switch statement.
 
-jsx
-
-```
+```jsx
 const STATUS_COMPONENTS = {
   active:  <span className="green">Active</span>,
   pending: <span className="yellow">Pending</span>,
@@ -540,9 +491,7 @@ function StatusBadge({ status }) {
 
 Use when you absolutely need a `switch` or complex logic **inline inside JSX** (rare but asked in interviews):
 
-jsx
-
-```
+```jsx
 function Notification({ type }) {
   return (
     <div>
@@ -563,15 +512,11 @@ function Notification({ type }) {
 
 ## 📝 Part 7: createElement vs cloneElement
 
-createElement vs cloneElementcreateElementBuilds a NEW elementYou supply type + propsWhat JSX compiles tocloneElementCopies an EXISTING elementMerges/overrides propsUsed to inject props into childrenvs
-
 *cloneElement is how libraries add props to children they did not create.*
 
 This is an intermediate question that tests deeper understanding.
 
-javascript
-
-```
+```text
 React.createElement()                    React.cloneElement()
 ━━━━━━━━━━━━━━━━━━━━━                   ━━━━━━━━━━━━━━━━━━━━
 Creates a brand new React element        Clones an EXISTING element and
@@ -583,9 +528,7 @@ You use it every time you write JSX      You use it when you receive an element
 (even though you don't see it).          and want to enhance it.
 ```
 
-jsx
-
-```
+```jsx
 // createElement — creates a new element
 const element = React.createElement('div', { className: 'box' }, 'Hello');
 // Equivalent to: <div className="box">Hello</div>
@@ -596,11 +539,11 @@ const enhanced = React.cloneElement(original, { className: 'primary', disabled: 
 // Result: <button className="primary" disabled>Click</button>
 ```
 
-**Real-world use case for cloneElement** — injecting props into children:
+**Use it rarely.** The React docs list `cloneElement` as a legacy API because it hides where props come from. Prefer passing props directly, Context, or a render prop. You still need to recognise it in older code.
 
-jsx
+**Typical use** — injecting props into children:
 
-```
+```jsx
 function FormGroup({ children, error }) {
   return (
     <div className="form-group">
@@ -628,9 +571,7 @@ function FormGroup({ children, error }) {
 
 ### Mistake 1: Using `class` instead of `className`
 
-jsx
-
-```
+```jsx
 // ❌ Common beginner mistake
 <div class="container">Hello</div>
 // React will warn: "Invalid DOM property `class`. Did you mean `className`?"
@@ -641,9 +582,7 @@ jsx
 
 ### Mistake 2: Forgetting that JSX is case-sensitive for components
 
-jsx
-
-```
+```jsx
 // ❌ Lowercase = treated as HTML element
 <myComponent />  // React thinks this is a custom HTML tag, not your component
 
@@ -655,9 +594,7 @@ This rule exists because React uses the **casing** to distinguish between HTML t
 
 ### Mistake 3: Rendering objects directly
 
-jsx
-
-```
+```jsx
 const user = { name: 'Alice', age: 25 };
 
 // ❌ Error: Objects are not valid as a React child
@@ -672,9 +609,7 @@ const user = { name: 'Alice', age: 25 };
 
 ### Mistake 4: Forgetting `()` around multi-line JSX
 
-jsx
-
-```
+```jsx
 // ❌ Bug — returns undefined (semicolon is auto-inserted after return)
 function App() {
   return
@@ -693,9 +628,7 @@ JavaScript's **Automatic Semicolon Insertion (ASI)** adds a `;` after `return` o
 
 ### Mistake 5: The `&&` operator with `0`
 
-jsx
-
-```
+```jsx
 // ❌ Renders "0" on screen when items is an empty array
 {items.length && <ItemList items={items} />}
 
@@ -711,9 +644,7 @@ jsx
 
 ### Question 1: What renders on screen?
 
-jsx
-
-```
+```jsx
 function App() {
   const show = false;
   return (
@@ -732,24 +663,20 @@ function App() {
 
 **Answer:** Only `0` renders on screen. Everything else renders nothing.
 
-javascript
-
-```
+```text
 null        → renders nothing
 undefined   → renders nothing
 false       → renders nothing
 true        → renders nothing
 ''          → renders nothing (empty string)
-0           → renders "0" on screen! ← This is the trap
+0           → renders "0" on screen! ← This is the trap (NaN also renders)
 ```
 
 This is why `{count && <Component />}` is dangerous when `count` can be `0`.
 
 ### Question 2: Will this code work?
 
-jsx
-
-```
+```jsx
 function App() {
   return (
     <h1>Hello</h1>
@@ -762,9 +689,7 @@ function App() {
 
 ### Question 3: What does this render?
 
-jsx
-
-```
+```jsx
 function App() {
   const items = [];
   return (
@@ -779,9 +704,7 @@ function App() {
 
 ### Question 4: What's the difference?
 
-jsx
-
-```
+```jsx
 // Version A
 <input disabled />
 
@@ -800,9 +723,7 @@ jsx
 
 This tests conditional rendering knowledge:
 
-jsx
-
-```
+```jsx
 function Dashboard({ user }) {
   // Early return for unauthenticated users
   if (!user) {
@@ -869,11 +790,9 @@ function Dashboard({ user }) {
 
 ## ✅ Key Takeaways (Revision Cheat Sheet)
 
-javascript
-
-```
+```text
 □ JSX = JavaScript XML — syntax sugar, not HTML, not a template
-□ Babel compiles JSX → React.createElement() → plain JS objects
+□ A compiler turns JSX into jsx() / createElement() calls → plain JS objects
 □ React 17+ uses a new JSX transform (no more import React needed)
 □ Use className, htmlFor, camelCase events (onClick, onChange)
 □ Inline styles are JS objects: style={{ fontSize: '16px' }}

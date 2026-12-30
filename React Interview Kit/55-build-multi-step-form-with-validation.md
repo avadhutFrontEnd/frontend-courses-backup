@@ -17,101 +17,129 @@ tags: [geeky-frontend, react-interview-kit]
 
 **What This Tests:** Multi-step state management, form validation, step navigation, controlled inputs.
 
-jsx
+```jsx
+// Defined OUTSIDE the form. Inside, it would be a new component type on every
+// render, so the input would remount and lose focus after each key press.
+function Field({ name, label, type = 'text', value, error, onChange }) {
+  return (
+    <div>
+      <label htmlFor={name}>{label}</label>
+      <input
+        id={name}
+        name={name}
+        type={type}
+        value={value}
+        onChange={onChange}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${name}-error` : undefined}
+      />
+      {error && <span id={`${name}-error`} style={{ color: 'red' }}>{error}</span>}
+    </div>
+  );
+}
 
-jsx
+const STEPS = [
+  {
+    title: 'Personal Info',
+    fields: [
+      { name: 'name', label: 'Full Name' },
+      { name: 'email', label: 'Email', type: 'email' },
+      { name: 'password', label: 'Password', type: 'password' },
+    ],
+  },
+  {
+    title: 'Address',
+    fields: [
+      { name: 'street', label: 'Street' },
+      { name: 'city', label: 'City' },
+      { name: 'zip', label: 'ZIP Code' },
+    ],
+  },
+  { title: 'Review', fields: [] },
+];
 
-```
-function MultiStepForm() {
-  const [step, setStep] = useState(1);
+const required = (label) => (value) => (value.trim() ? '' : `${label} is required`);
+
+const VALIDATORS = {
+  name: required('Name'),
+  email: (value) => (/^\S+@\S+\.\S+$/.test(value) ? '' : 'Valid email required'),
+  password: (value) => (value.length >= 8 ? '' : 'Min 8 characters'),
+  street: required('Street'),
+  city: required('City'),
+  zip: required('ZIP'),
+};
+
+function MultiStepForm({ onSubmit }) {
+  const [stepIndex, setStepIndex] = useState(0);
   const [formData, setFormData] = useState({
-    name: '', email: '', password: '',
-    street: '', city: '', zip: '',
+    name: '', email: '', password: '', street: '', city: '', zip: '',
   });
   const [errors, setErrors] = useState({});
+
+  const step = STEPS[stepIndex];
+  const isLastStep = stepIndex === STEPS.length - 1;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-    if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
+    setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
-  const validateStep = () => {
-    const newErrors = {};
-    if (step === 1) {
-      if (!formData.name.trim()) newErrors.name = 'Name is required';
-      if (!formData.email.includes('@')) newErrors.email = 'Valid email required';
-      if (formData.password.length < 6) newErrors.password = 'Min 6 characters';
+  // One submit handler for both Next and Submit, so Enter works on every step
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const stepErrors = {};
+    for (const { name } of step.fields) {
+      const message = VALIDATORS[name](formData[name]);
+      if (message) stepErrors[name] = message;
     }
-    if (step === 2) {
-      if (!formData.street.trim()) newErrors.street = 'Street is required';
-      if (!formData.city.trim()) newErrors.city = 'City is required';
-      if (!formData.zip.trim()) newErrors.zip = 'ZIP is required';
-    }
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    setErrors(stepErrors);
+    if (Object.keys(stepErrors).length > 0) return;
+
+    if (isLastStep) onSubmit(formData);
+    else setStepIndex(i => i + 1);
   };
-
-  const nextStep = () => { if (validateStep()) setStep(s => s + 1); };
-  const prevStep = () => setStep(s => s - 1);
-
-  const handleSubmit = () => {
-    alert('Submitted: ' + JSON.stringify(formData, null, 2));
-  };
-
-  const Field = ({ name, label, type = 'text' }) => (
-    <div>
-      <label>{label}</label>
-      <input name={name} type={type} value={formData[name]} onChange={handleChange} />
-      {errors[name] && <span style={{ color: 'red' }}>{errors[name]}</span>}
-    </div>
-  );
 
   return (
-    <div>
-      <p>Step {step} of 3</p>
+    <form onSubmit={handleSubmit} noValidate>
+      <p>Step {stepIndex + 1} of {STEPS.length}</p>
+      <h3>{step.title}</h3>
 
-      {step === 1 && (
-        <div>
-          <h3>Personal Info</h3>
-          <Field name="name" label="Full Name" />
-          <Field name="email" label="Email" type="email" />
-          <Field name="password" label="Password" type="password" />
-        </div>
-      )}
+      {step.fields.map(field => (
+        <Field
+          key={field.name}
+          {...field}
+          value={formData[field.name]}
+          error={errors[field.name]}
+          onChange={handleChange}
+        />
+      ))}
 
-      {step === 2 && (
-        <div>
-          <h3>Address</h3>
-          <Field name="street" label="Street" />
-          <Field name="city" label="City" />
-          <Field name="zip" label="ZIP Code" />
-        </div>
-      )}
-
-      {step === 3 && (
-        <div>
-          <h3>Review</h3>
+      {isLastStep && (
+        <>
           <p>Name: {formData.name}</p>
           <p>Email: {formData.email}</p>
           <p>Address: {formData.street}, {formData.city} {formData.zip}</p>
-        </div>
+        </>
       )}
 
-      <div>
-        {step > 1 && <button onClick={prevStep}>Back</button>}
-        {step < 3 ? (
-          <button onClick={nextStep}>Next</button>
-        ) : (
-          <button onClick={handleSubmit}>Submit</button>
-        )}
-      </div>
-    </div>
+      {stepIndex > 0 && (
+        <button type="button" onClick={() => setStepIndex(i => i - 1)}>Back</button>
+      )}
+      <button type="submit">{isLastStep ? 'Submit' : 'Next'}</button>
+    </form>
   );
 }
 ```
 
-**Key Concepts:** Step-based navigation, per-step validation, shared form state across steps, clearing errors on input change, review step, internal reusable Field component.
+**Key Concepts:** Steps described as data, per-step validation, shared form state across steps, clearing errors on input change, a real `<form>` so Enter works, `Field` defined at the top level.
+
+**What interviewers push on:**
+
+- Why is `Field` outside? See the comment. This is one of the most common bugs in this round.
+- Why `type="button"` on Back? A button inside a form submits by default.
+- Extension: save a draft to `sessionStorage` (never the password), warn before leaving with unsaved changes, or keep the step in the URL.
 
 ---
 

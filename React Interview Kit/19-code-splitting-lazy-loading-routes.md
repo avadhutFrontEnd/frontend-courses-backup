@@ -45,9 +45,7 @@ They're related but distinct concepts. Code splitting is the technique of breaki
 
 `Suspense` wraps lazy components and shows a fallback UI while the component is loading.
 
-jsx
-
-```
+```jsx
 import { lazy, Suspense } from 'react';
 
 // Instead of: import Dashboard from './Dashboard';
@@ -79,9 +77,7 @@ When the user navigates to `/dashboard`, React downloads the Dashboard chunk, sh
 
 You can wrap individual routes or the entire Routes block. Each approach has tradeoffs:
 
-jsx
-
-```
+```jsx
 // Option A: Single Suspense around all routes
 // Simpler, but shows the same loading state for every route transition
 <Suspense fallback={<PageLoader />}>
@@ -121,9 +117,7 @@ Option B with skeleton screens gives a much better user experience because each 
 
 Lazy loading and auth guards work together naturally:
 
-jsx
-
-```
+```jsx
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const AdminPanel = lazy(() => import('./pages/AdminPanel'));
 
@@ -166,9 +160,7 @@ The AdminPanel code is never even downloaded unless the user navigates to `/admi
 
 `React.lazy` only works with **default exports**. If a module uses named exports, you need a wrapper:
 
-jsx
-
-```
+```jsx
 // ❌ Won't work with named export
 const MyComponent = lazy(() => import('./MyComponent'));
 // Error if MyComponent uses: export function MyComponent()
@@ -183,15 +175,15 @@ const MyComponent = lazy(() =>
 
 ## ⚡ Common Mistakes
 
-**Mistake 1: Lazy loading everything.** Only lazy load routes (page-level components). Don't lazy load small, frequently used components like buttons or inputs. The overhead of loading them on demand is worse than including them in the main bundle.
+**Mistake 1: Lazy loading everything.** Start with routes, then heavy widgets that not every user opens, like charts or editors. Don't lazy load small, frequently used components like buttons or inputs. The overhead of loading them on demand is worse than including them in the main bundle.
 
 **Mistake 2: Forgetting Suspense.** If a lazy component renders without a Suspense boundary above it, React throws an error. Always wrap lazy components in Suspense.
 
-**Mistake 3: No error handling for failed loads.** If the network fails while loading a chunk, the user sees an uncaught error. Wrap the Suspense in an Error Boundary for production apps.
+**Mistake 3: No error handling for failed loads.** A chunk can fail because of the network, or because you deployed a new version and the old file is gone. Wrap the Suspense in an Error Boundary that offers a reload.
 
-jsx
+**Mistake 4: Calling `lazy()` inside a component.** It creates a new component type on every render, so state is lost. Declare it at the top level of the file.
 
-```
+```jsx
 <ErrorBoundary fallback={<p>Failed to load page. Please refresh.</p>}>
   <Suspense fallback={<PageLoader />}>
     <Routes>...</Routes>
@@ -203,7 +195,7 @@ jsx
 
 ## 🗣️ Interview Answer
 
-> "Code splitting breaks the JavaScript bundle into smaller chunks. Lazy loading loads those chunks on demand. In React, I use `React.lazy` with dynamic `import()` to define components that load only when their route is visited. `Suspense` provides a fallback UI while the chunk downloads. I apply this at the route level, wrapping each page in a Suspense with a skeleton loader. For production, I combine it with Error Boundaries to handle network failures gracefully. The key rule is to only lazy load page-level components, not small reusable ones."
+> "Code splitting breaks the JavaScript bundle into smaller chunks. Lazy loading loads those chunks on demand. In React, I use `React.lazy` with dynamic `import()` to define components that load only when their route is visited. `Suspense` provides a fallback UI while the chunk downloads. I apply this at the route level, wrapping each page in a Suspense with a skeleton loader. For production, I combine it with Error Boundaries to handle network failures gracefully. The key rule is to lazy load pages and heavy widgets, not small reusable components."
 
 ---
 
@@ -212,10 +204,10 @@ jsx
 - **Code splitting** breaks the bundle into smaller files. **Lazy loading** loads them on demand.
 - `React.lazy(() => import('./Page'))` creates a dynamically loaded component.
 - `Suspense` provides a fallback while the lazy component loads. Required for every lazy component.
-- Apply lazy loading at the **route/page level**, not on small components.
+- Apply lazy loading to **routes first, then heavy widgets**, not to small components.
 - `React.lazy` only supports **default exports**. Wrap named exports if needed.
 - Combine with **Error Boundaries** to handle chunk loading failures.
-- Combine with **Protected Routes** so unauthorized users never download restricted code.
+- Combine with **Protected Routes** so most users never download admin code. The chunk is still a public file, so never put secrets in it.
 
 ---
 

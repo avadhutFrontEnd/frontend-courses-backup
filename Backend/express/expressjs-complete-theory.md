@@ -428,6 +428,16 @@ What happens to `req.body` if `express.json()` **is** correctly registered earli
 
 ### C3. Wildcard and Pattern Routes
 
+> **Version note: this section describes Express 4 syntax.** Express 5 uses a newer `path-to-regexp`, where a bare `*` and `:id?` throw a `PathError` when the route is registered.
+>
+> | Purpose | Express 4 | Express 5 |
+> |---|---|---|
+> | Anything under a prefix | `/files/*`, read from `req.params[0]` | `/files/*splat`, read from `req.params.splat` (an array of segments) |
+> | Any path, including `/` | `*` | `/{*splat}` |
+> | Optional parameter | `/tasks/:id?` | `/tasks{/:id}` |
+>
+> The registration-order rules below apply to both versions.
+
 #### Definition
 Wildcard (`*`) and optional-segment (`:id?`) route syntax are, per C1's mechanism, **not** interpreted via any string-matching special-casing inside Express itself — they are additional syntax `path-to-regexp` recognizes and compiles, at registration time, into correspondingly-shaped regular expression constructs: a bare `*` compiles into a capturing group matching **any sequence of characters** (roughly equivalent to `(.*)` in regex terms, across as many path segments as needed); a `?` suffix on a named parameter (`:id?`) compiles into a regex construct making that entire parameter's corresponding segment **optional** (roughly equivalent to wrapping that portion of the pattern in `(...)?`).
 
@@ -442,6 +452,8 @@ Some route-matching needs genuinely can't be expressed with only literal segment
 #### Worked Example
 A hypothetical catch-all fallback registered at the very end of the main `app`'s stack, after `app.use('/tasks', taskRouter)`:
 ```js
+// Express 4 only. In Express 5, use '/{*splat}'.
+// Leaving the path out, app.use((req, res) => ...), works in both versions.
 app.use('*', (req, res) => {
   res.status(404).json({ error: `No route matched ${req.originalUrl}` });
 });
@@ -814,7 +826,7 @@ A single `PATCH /tasks/123` request, carrying a valid JWT for an `'admin'`-role 
 20. Where does `req.params` come from, mechanically — is it available before or only after route matching occurs?
 21. Are `req.query` values ever automatically converted to numbers or booleans, or are they always strings?
 22. What happens to `req.body` if `express.json()` is registered correctly, but the request's `Content-Type` header doesn't match what it expects?
-23. What does a bare `*` in a route path compile down to, and what does registering a wildcard route first (before more specific routes) cause?
+23. In Express 4, what does a bare `*` in a route path compile down to (and what replaces it in Express 5), and what does registering a wildcard route first (before more specific routes) cause?
 
 ### Part D Questions
 24. Precisely how does Express's dispatcher distinguish error-handling middleware from ordinary middleware?

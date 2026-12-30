@@ -41,17 +41,13 @@ When you find yourself with multiple related `useState` calls, state transitions
 
 The pattern has three parts: a **reducer function**, an **initial state**, and a **dispatch function**.
 
-jsx
-
-```
+```jsx
 const [state, dispatch] = useReducer(reducer, initialState);
 ```
 
 The reducer is a pure function that takes the current state and an action, then returns the new state. It never modifies the existing state directly.
 
-jsx
-
-```
+```jsx
 function reducer(state, action) {
   switch (action.type) {
     case 'INCREMENT':
@@ -101,9 +97,7 @@ A good rule of thumb: if you have more than 3 related `useState` calls, or if yo
 
 This is the pattern interviewers want to see. It handles loading, success, and error states in one clean reducer.
 
-jsx
-
-```
+```jsx
 const initialState = {
   data: null,
   loading: false,
@@ -127,12 +121,18 @@ function UserProfile({ userId }) {
   const [state, dispatch] = useReducer(fetchReducer, initialState);
 
   useEffect(() => {
+    let ignore = false;   // drop the response if userId has changed since
     dispatch({ type: 'FETCH_START' });
 
     fetch(`/api/users/${userId}`)
-      .then(res => res.json())
-      .then(data => dispatch({ type: 'FETCH_SUCCESS', payload: data }))
-      .catch(err => dispatch({ type: 'FETCH_ERROR', payload: err.message }));
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(data => { if (!ignore) dispatch({ type: 'FETCH_SUCCESS', payload: data }); })
+      .catch(err => { if (!ignore) dispatch({ type: 'FETCH_ERROR', payload: err.message }); });
+
+    return () => { ignore = true; };
   }, [userId]);
 
   if (state.loading) return <p>Loading...</p>;
@@ -151,13 +151,11 @@ Compare this to the same thing with useState: you'd need three separate `set` ca
 
 This is the most common useReducer interview coding question.
 
-jsx
-
-```
+```jsx
 function todoReducer(state, action) {
   switch (action.type) {
     case 'ADD':
-      return [...state, { id: Date.now(), text: action.text, done: false }];
+      return [...state, { id: action.id, text: action.text, done: false }];
     case 'TOGGLE':
       return state.map(todo =>
         todo.id === action.id ? { ...todo, done: !todo.done } : todo
@@ -179,7 +177,8 @@ function TodoApp() {
 
   const handleAdd = () => {
     if (!input.trim()) return;
-    dispatch({ type: 'ADD', text: input });
+    // Create the id here, not in the reducer. Reducers must be pure.
+    dispatch({ type: 'ADD', id: crypto.randomUUID(), text: input.trim() });
     setInput('');
   };
 
@@ -212,7 +211,7 @@ Notice how the component stays clean. All the "what happens when" logic lives in
 
 ## ⚡ Common Mistakes
 
-**Mistake 1: Mutating state inside the reducer.** Reducers must be pure. Always return a new object/array, never modify the existing state.
+**Mistake 1: Mutating state inside the reducer.** Reducers must be pure. Always return a new object/array, never modify the existing state. Random ids, dates, and API calls don't belong there either. StrictMode calls reducers twice in development to expose this.
 
 **Mistake 2: Forgetting the default case.** Always include `default: return state;` in your switch. Without it, unrecognized actions silently return `undefined` and break your app.
 
@@ -222,9 +221,7 @@ Notice how the component stays clean. All the "what happens when" logic lives in
 
 ## 🔥 Output Question
 
-jsx
-
-```
+```jsx
 function reducer(state, action) {
   switch (action.type) {
     case 'INCREMENT':
@@ -236,12 +233,11 @@ function reducer(state, action) {
 
 function App() {
   const [state, dispatch] = useReducer(reducer, { count: 0 });
-  dispatch({ type: 'UNKNOWN' });
-  return <p>{state.count}</p>;
+  return <button onClick={() => dispatch({ type: 'UNKNOWN' })}>{state.count}</button>;
 }
 ```
 
-**Answer:** The reducer returns `undefined` for the 'UNKNOWN' action because there's no `default` case. `state.count` on the next render will throw because you can't read `.count` on `undefined`. Always include `default: return state;`.
+**What happens on click?** The reducer returns `undefined` for the 'UNKNOWN' action because there's no `default` case. The next render throws, because you can't read `.count` on `undefined`. Always include a default. Many teams throw there instead (`throw new Error('Unknown action')`) so a typo fails loudly.
 
 ---
 

@@ -33,7 +33,7 @@ tags: [geeky-frontend, react-interview-kit]
 
 Classic Redux requires too much boilerplate. For every feature, you write action types, action creators, reducers, and immutable update logic. Redux Toolkit (RTK) was created by the Redux team to be the official, recommended way to write Redux. It eliminates the boilerplate while keeping all the power.
 
-If someone says "Redux" in 2025, they mean Redux Toolkit. Writing classic Redux from scratch is for learning purposes only.
+If someone says "Redux" today, they usually mean Redux Toolkit. Writing classic Redux from scratch is for learning purposes only.
 
 ---
 
@@ -41,21 +41,17 @@ If someone says "Redux" in 2025, they mean Redux Toolkit. Writing classic Redux 
 
 `configureStore` replaces `createStore`. It automatically sets up Redux DevTools, includes redux-thunk middleware, and catches common mistakes in development.
 
-jsx
-
-```
+```jsx
 import { configureStore } from '@reduxjs/toolkit';
 import counterReducer from './features/counter/counterSlice';
 import todosReducer from './features/todos/todosSlice';
 
-const store = configureStore({
+export const store = configureStore({
   reducer: {
     counter: counterReducer,
     todos: todosReducer,
   },
 });
-
-export default store;
 ```
 
 That's it. No `combineReducers`, no manual DevTools setup, no middleware configuration. RTK handles all of it.
@@ -66,9 +62,7 @@ That's it. No `combineReducers`, no manual DevTools setup, no middleware configu
 
 `createSlice` is the star of Redux Toolkit. It generates action creators and action types automatically from the reducer functions you define.
 
-jsx
-
-```
+```jsx
 import { createSlice } from '@reduxjs/toolkit';
 
 const counterSlice = createSlice({
@@ -99,11 +93,11 @@ export default counterSlice.reducer;
 
 Notice the "mutation" syntax: `state.value += 1`. In classic Redux, this would be a bug. In RTK, it's safe because RTK uses **Immer** under the hood. Immer intercepts your mutations and produces a proper immutable update behind the scenes. You write mutating code, but the result is still immutable.
 
+One rule: in a reducer, either change the draft **or** return a new value. Doing both throws an error.
+
 ### Using it in a component
 
-jsx
-
-```
+```jsx
 import { useSelector, useDispatch } from 'react-redux';
 import { increment, decrement, reset } from './counterSlice';
 
@@ -128,14 +122,13 @@ function Counter() {
 
 Real apps fetch data from APIs. `createAsyncThunk` handles the async lifecycle (pending, fulfilled, rejected) automatically.
 
-jsx
-
-```
+```jsx
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 
 // Define the async operation
-export const fetchUsers = createAsyncThunk('users/fetchUsers', async () => {
-  const response = await fetch('/api/users');
+export const fetchUsers = createAsyncThunk('users/fetchUsers', async (_, { signal }) => {
+  const response = await fetch('/api/users', { signal });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);  // goes to "rejected"
   return response.json();
 });
 
@@ -167,9 +160,7 @@ const usersSlice = createSlice({
 export default usersSlice.reducer;
 ```
 
-jsx
-
-```
+```jsx
 // Component usage
 function UserList() {
   const dispatch = useDispatch();
@@ -194,6 +185,52 @@ function UserList() {
 
 ---
 
+## createSelector: Memoized Selectors
+
+Keep the raw data in the store and calculate the rest in selectors. `createSelector` returns the same reference until its inputs change, so `useSelector` doesn't re-render for nothing.
+
+```jsx
+import { createSelector } from '@reduxjs/toolkit';
+
+const selectOpenTodos = createSelector(
+  [(state) => state.todos.items],
+  (items) => items.filter((todo) => !todo.done)   // runs only when items changes
+);
+
+const openTodos = useSelector(selectOpenTodos);
+```
+
+## RTK Query: Server Data in Redux
+
+RTK Query ships with Redux Toolkit. You describe the endpoints and it generates hooks with caching, loading states, and refetching. In a Redux app, use it for API data instead of writing thunks by hand.
+
+```jsx
+import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+
+export const api = createApi({
+  reducerPath: 'api',
+  baseQuery: fetchBaseQuery({ baseUrl: '/api' }),
+  tagTypes: ['User'],
+  endpoints: (build) => ({
+    getUsers: build.query({ query: () => '/users', providesTags: ['User'] }),
+    addUser: build.mutation({
+      query: (body) => ({ url: '/users', method: 'POST', body }),
+      invalidatesTags: ['User'],   // refetches getUsers
+    }),
+  }),
+});
+
+export const { useGetUsersQuery, useAddUserMutation } = api;
+
+// Store: add the reducer AND the middleware
+export const store = configureStore({
+  reducer: { [api.reducerPath]: api.reducer },
+  middleware: (getDefault) => getDefault().concat(api.middleware),
+});
+```
+
+---
+
 ## Classic Redux vs Redux Toolkit
 
 | Feature | Classic Redux | Redux Toolkit |
@@ -210,9 +247,7 @@ function UserList() {
 
 ## Folder Structure for RTK
 
-javascript
-
-```
+```text
 src/
   app/
     store.js              // configureStore
@@ -255,6 +290,7 @@ Each "feature" gets a folder with its slice and component(s). The slice file con
 - `createSlice` auto-generates actions and lets you write "mutations" safely via **Immer**.
 - `createAsyncThunk` handles async operations with built-in pending/fulfilled/rejected states.
 - Handle async thunk results in `extraReducers`, not `reducers`.
+- `createSelector` keeps derived data stable. **RTK Query** handles API data with caching.
 - Organize by **feature folders**: each feature gets a slice file and a component file.
 
 ---

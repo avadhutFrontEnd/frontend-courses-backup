@@ -33,20 +33,20 @@ tags: [geeky-frontend, react-interview-kit]
 
 ## Why React Router Exists
 
-React is a single-page application (SPA) framework. When the user clicks a navigation link, you don't want the browser to reload the entire page from the server. You want to swap out components while keeping the URL in sync. React Router handles this mapping between URLs and components.
+React is a UI library and has no router of its own. In a single-page application (SPA), when the user clicks a navigation link, you don't want the browser to reload the entire page from the server. You want to swap out components while keeping the URL in sync. React Router handles this mapping between URLs and components.
 
 Without React Router, you'd have to manually listen to `window.location`, parse the URL yourself, and conditionally render components based on it. React Router does all of this with a clean, declarative API.
 
 ---
 
-## Basic Setup (React Router v6)
+## Basic Setup
 
-React Router v6 is the current standard. If you see `Switch`, `component={}`, or `exact` in code, that's v5 syntax. Interviewers may ask about both, but always default to v6 in new code.
+The API below was introduced in v6 and still works in v7 and v8. If you see `Switch`, `component={}`, or `exact` in code, that's v5 syntax.
 
-jsx
+**Imports changed.** v6 used the `react-router-dom` package. v7 moved everything into `react-router`, and v8 removed the old package. If your project is on v6, import from `react-router-dom`.
 
-```
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+```jsx
+import { BrowserRouter, Routes, Route, Link } from 'react-router';  // v6: 'react-router-dom'
 
 function App() {
   return (
@@ -90,9 +90,7 @@ Use `BrowserRouter` unless you're deploying to a static host that doesn't suppor
 
 ### useParams: Reading URL Parameters
 
-jsx
-
-```
+```jsx
 // Route definition
 <Route path="/users/:userId" element={<UserProfile />} />
 
@@ -109,9 +107,7 @@ Parameters are always strings. If you need a number, convert it: `Number(userId)
 
 ### useNavigate: Programmatic Navigation
 
-jsx
-
-```
+```jsx
 function LoginForm() {
   const navigate = useNavigate();
 
@@ -132,9 +128,7 @@ function LoginForm() {
 
 ### useSearchParams: Query String Parameters
 
-jsx
-
-```
+```jsx
 // URL: /products?category=shoes&sort=price
 
 function ProductList() {
@@ -144,7 +138,11 @@ function ProductList() {
   const sort = searchParams.get('sort');          // "price"
 
   const updateSort = (newSort) => {
-    setSearchParams({ category, sort: newSort });
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);  // keep the other params
+      next.set('sort', newSort);
+      return next;
+    });
   };
 
   return (
@@ -158,9 +156,7 @@ function ProductList() {
 
 ### useLocation: Current Location Object
 
-jsx
-
-```
+```jsx
 function Breadcrumb() {
   const location = useLocation();
   // location.pathname = "/users/42"
@@ -177,9 +173,7 @@ function Breadcrumb() {
 
 Nested routes let you build layouts where some parts of the page change and other parts stay constant.
 
-jsx
-
-```
+```jsx
 function App() {
   return (
     <BrowserRouter>
@@ -218,13 +212,44 @@ function Layout() {
 
 ---
 
+## Data Routers: Loaders and Actions
+
+Since v6.4 you can also define routes as objects. Each route can load its data before the component renders, and has its own error UI. This avoids the "render, then fetch, then render again" waterfall.
+
+```jsx
+import { createBrowserRouter, useLoaderData } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+
+const router = createBrowserRouter([
+  {
+    path: '/users/:userId',
+    loader: async ({ params, request }) => {
+      const res = await fetch(`/api/users/${params.userId}`, { signal: request.signal });
+      if (!res.ok) throw new Response('Not found', { status: res.status });
+      return res.json();
+    },
+    Component: UserProfile,
+    ErrorBoundary: UserError,
+  },
+]);
+
+function UserProfile() {
+  const user = useLoaderData();   // already loaded, no loading state here
+  return <h1>{user.name}</h1>;
+}
+
+root.render(<RouterProvider router={router} />);
+```
+
+`<BrowserRouter>` does not support loaders. v7 and v8 also have a "framework mode" with server rendering, which is what Remix became.
+
+---
+
 ## Link vs NavLink
 
 `Link` is for basic navigation. `NavLink` is for navigation links that need to show an "active" state.
 
-jsx
-
-```
+```jsx
 // Link: simple navigation
 <Link to="/about">About</Link>
 
@@ -245,7 +270,7 @@ Use NavLink for navigation menus and sidebars where highlighting the current pag
 
 Interviewers sometimes ask about migration or show v5 code and ask you to update it.
 
-| Feature | v5 | v6 |
+| Feature | v5 | v6 and later |
 | --- | --- | --- |
 | Route component | `<Route component={Home} />` | `<Route element={<Home />} />` |
 | Wrapping routes | `<Switch>` | `<Routes>` |
@@ -264,15 +289,13 @@ Interviewers sometimes ask about migration or show v5 code and ask you to update
 
 **Mistake 3: Forgetting the catch-all route.** Without `path="*"`, unmatched URLs show a blank page instead of a 404 component.
 
-**Mistake 4: Not handling trailing slashes.** `/about` and `/about/` can be different routes. Be consistent.
+**Mistake 4: Forgetting the server fallback.** With BrowserRouter, refreshing `/users/42` asks the server for that path. The server or CDN must return `index.html` for app routes, or the user sees a 404.
 
 ---
 
 ## 🔥 Output Question
 
-jsx
-
-```
+```jsx
 <Routes>
   <Route path="/users" element={<Users />} />
   <Route path="/users/:id" element={<UserDetail />} />
@@ -282,13 +305,13 @@ jsx
 
 **What renders at URL** `/users/42`**?**
 
-`<UserDetail />` renders. React Router v6 picks the most specific match. `/users/:id` is more specific than `/users` for the URL `/users/42`. No `exact` keyword needed in v6.
+`<UserDetail />` renders. Routes match the whole path, so `/users` does not match `/users/42` at all. Between routes that do match, React Router picks the most specific one, so `/users/new` beats `/users/:id`. Order doesn't matter and there's no `exact` keyword.
 
 ---
 
 ## 🗣️ Interview Answer
 
-> "React Router is a client-side routing library for React SPAs. It maps URLs to components without full page reloads. In v6, you define routes with `<Routes>` and `<Route>`, use `useParams` for URL parameters, `useNavigate` for programmatic navigation, and `useSearchParams` for query strings. Nested routes with `<Outlet>` let you build persistent layouts. BrowserRouter uses clean URLs and needs server-side URL rewriting, while HashRouter uses the hash fragment and works on any static host."
+> "React Router is a client-side routing library for React SPAs. It maps URLs to components without full page reloads. You define routes with `<Routes>` and `<Route>`, use `useParams` for URL parameters, `useNavigate` for programmatic navigation, and `useSearchParams` for query strings. Nested routes with `<Outlet>` let you build persistent layouts. BrowserRouter uses clean URLs and needs server-side URL rewriting, while HashRouter uses the hash fragment and works on any static host."
 
 ---
 

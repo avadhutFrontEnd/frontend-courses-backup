@@ -106,22 +106,22 @@ Creates a deep clone of an object.
 javascript
 
 ```
-function deepCopy(obj) {
-  let newObj = {};
+function deepCopy(value) {
+  // Primitives, null and functions are returned as they are
+  if (value === null || typeof value !== "object") return value;
+  if (value instanceof Date) return new Date(value);
 
-  for (let key in obj) {
-    if (obj.hasOwnProperty(key)) {
-      if (typeof obj[key] === "object") {
-        newObj[key] = deepCopy(obj[key]);
-      } else {
-        newObj[key] = obj[key];
-      }
-    }
+  const copy = Array.isArray(value) ? [] : {};
+
+  for (const key of Object.keys(value)) {
+    copy[key] = deepCopy(value[key]);
   }
 
-  return newObj;
+  return copy;
 }
 ```
+
+`typeof null` and `typeof []` are both `"object"`, so `null` and arrays need their own checks. This version does not handle circular references, `Map` or `Set`. The built-in `structuredClone()` does, but it throws on functions.
 
 ## Example
 
@@ -500,7 +500,7 @@ javascript
 ```
 function createSum(num) {
   const sumInner = (num2) => {
-    if (!num2) {
+    if (num2 === undefined) {
       return num;
     } else {
       return createSum(num + num2);
@@ -518,8 +518,10 @@ javascript
 ```
 const sum1 = createSum(1);
 
-console.log(sum1(2)(3)); // 6
+console.log(sum1(2)(3)()); // 6
 ```
+
+The final empty call `()` returns the total. Without it, `sum1(2)(3)` is still a function waiting for the next number.
 
 ---
 
@@ -679,6 +681,11 @@ function allSettled(promises) {
   let completedCount = 0;
 
   return new Promise((resolve) => {
+    if (promises.length === 0) {
+      resolve(results);
+      return;
+    }
+
     promises.forEach((promise, index) => {
       Promise.resolve(promise)
         .then((value) => {
@@ -733,22 +740,31 @@ javascript
 ```
 function any(promises) {
   let errors = [];
+  let rejectedCount = 0;
 
   return new Promise((resolve, reject) => {
+    if (promises.length === 0) {
+      reject(new AggregateError(errors, "All promises were rejected"));
+      return;
+    }
+
     for (let [index, promise] of promises.entries()) {
-      promise
+      Promise.resolve(promise)
         .then(resolve)
         .catch((error) => {
           errors[index] = error;
+          rejectedCount++;
 
-          if (errors.length === promises.length) {
-            reject(new AggregateError(errors));
+          if (rejectedCount === promises.length) {
+            reject(new AggregateError(errors, "All promises were rejected"));
           }
         });
     }
   });
 }
 ```
+
+Count the rejections instead of checking `errors.length`. If the last promise rejects first, `errors[index]` already makes the array full length while other promises are still pending.
 
 ---
 

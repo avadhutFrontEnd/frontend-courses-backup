@@ -17,12 +17,8 @@ tags: [geeky-frontend, react-interview-kit]
 
 **What This Tests:** Context + useReducer, complex state transitions, derived values (total), component communication.
 
-jsx
-
-jsx
-
-```
-const CartContext = createContext();
+```jsx
+const CartContext = createContext(null);
 
 function cartReducer(state, action) {
   switch (action.type) {
@@ -50,8 +46,11 @@ function CartProvider({ children }) {
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
+  // Without useMemo, every consumer re-renders whenever CartProvider's parent does
+  const value = useMemo(() => ({ cart, dispatch, total, itemCount }), [cart, total, itemCount]);
+
   return (
-    <CartContext.Provider value={{ cart, dispatch, total, itemCount }}>
+    <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
   );
@@ -98,9 +97,9 @@ function Cart() {
         <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 8, borderBottom: '1px solid #eee' }}>
           <span>{item.name} - ${item.price}</span>
           <div>
-            <button onClick={() => dispatch({ type: 'UPDATE_QUANTITY', id: item.id, quantity: item.quantity - 1 })}>-</button>
+            <button aria-label={`Remove one ${item.name}`} onClick={() => dispatch({ type: 'UPDATE_QUANTITY', id: item.id, quantity: item.quantity - 1 })}>-</button>
             <span style={{ margin: '0 8px' }}>{item.quantity}</span>
-            <button onClick={() => dispatch({ type: 'UPDATE_QUANTITY', id: item.id, quantity: item.quantity + 1 })}>+</button>
+            <button aria-label={`Add one ${item.name}`} onClick={() => dispatch({ type: 'UPDATE_QUANTITY', id: item.id, quantity: item.quantity + 1 })}>+</button>
             <button onClick={() => dispatch({ type: 'REMOVE_ITEM', id: item.id })} style={{ marginLeft: 8, color: 'red' }}>Remove</button>
           </div>
         </div>
@@ -123,6 +122,13 @@ function App() {
 ```
 
 **Key Concepts:** Context + useReducer for global state, add-or-increment logic (checking if item exists), derived values (total, itemCount), removing items when quantity reaches 0, custom useCart hook with safety check, Provider pattern, component separation (ProductList and Cart are independent).
+
+**What interviewers push on:**
+
+- **Money:** `0.1 + 0.2` is not `0.3` in JavaScript. Store prices as whole cents and format at the end with `Intl.NumberFormat`.
+- **Trust:** the server must calculate the final price. A total from the browser can be edited.
+- **Re-renders:** ProductList only needs `dispatch`, but re-renders on every cart change. Put `dispatch` in its own context.
+- **Extension:** save the cart to localStorage, and merge it with the server cart after login.
 
 ---
 

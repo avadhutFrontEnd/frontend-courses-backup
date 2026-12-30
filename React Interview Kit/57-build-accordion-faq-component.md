@@ -17,13 +17,10 @@ tags: [geeky-frontend, react-interview-kit]
 
 **What This Tests:** Conditional rendering, single-open logic, component composition.
 
-jsx
-
-jsx
-
-```
+```jsx
 function Accordion({ items }) {
   const [openIndex, setOpenIndex] = useState(null);
+  const baseId = useId();
 
   const toggle = (index) => {
     setOpenIndex(prev => prev === index ? null : index);
@@ -32,18 +29,23 @@ function Accordion({ items }) {
   return (
     <div>
       {items.map((item, index) => (
-        <div key={index} style={{ borderBottom: '1px solid #eee', padding: '12px 0' }}>
+        <div key={item.question} style={{ borderBottom: '1px solid #eee', padding: '12px 0' }}>
           <button
+            type="button"
+            aria-expanded={openIndex === index}
+            aria-controls={`${baseId}-${index}`}
             onClick={() => toggle(index)}
             style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', fontSize: 16, cursor: 'pointer', fontWeight: 'bold', padding: 8 }}
           >
-            {openIndex === index ? '▼' : '▶'} {item.question}
+            <span aria-hidden="true">{openIndex === index ? '▼' : '▶'}</span> {item.question}
           </button>
-          {openIndex === index && (
-            <div style={{ padding: '8px 8px 8px 24px', color: '#555' }}>
-              {item.answer}
-            </div>
-          )}
+          <div
+            id={`${baseId}-${index}`}
+            hidden={openIndex !== index}
+            style={{ padding: '8px 8px 8px 24px', color: '#555' }}
+          >
+            {item.answer}
+          </div>
         </div>
       ))}
     </div>
@@ -60,7 +62,9 @@ const faqData = [
 <Accordion items={faqData} />
 ```
 
-**Key Concepts:** Single-open logic with `openIndex === index ? null : index`, data-driven rendering from an items array, conditional content display.
+**Key Concepts:** Single-open logic with `openIndex === index ? null : index`, data-driven rendering from an items array, a real `<button>` with `aria-expanded` so screen readers know the state.
+
+**Worth mentioning:** HTML has this built in. `<details name="faq"><summary>...</summary>...</details>` opens and closes with no JavaScript, and a shared `name` keeps only one open.
 
 **Extension:** Allow multiple items open simultaneously (use a Set instead of a single index).
 

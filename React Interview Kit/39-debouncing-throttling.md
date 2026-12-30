@@ -45,11 +45,7 @@ tags: [geeky-frontend, react-interview-kit]
 
 ## useDebounce hook
 
-jsx
-
-jsx
-
-```
+```jsx
 function useDebounce(value, delay = 300) {
   const [debouncedValue, setDebouncedValue] = useState(value);
 
@@ -64,29 +60,39 @@ function useDebounce(value, delay = 300) {
 
 ### Using it for search
 
-jsx
-
-jsx
-
-```
+```jsx
 function SearchBar() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
   const debouncedQuery = useDebounce(query, 300);
 
   useEffect(() => {
-    if (!debouncedQuery.trim()) { setResults([]); return; }
+    if (!debouncedQuery.trim()) {
+      setResults([]);
+      setLoading(false);   // a cancelled request will not reset this for us
+      setError(null);
+      return;
+    }
 
-    let cancelled = false;
+    const controller = new AbortController();
     setLoading(true);
+    setError(null);
 
-    fetch(`/api/search?q=${encodeURIComponent(debouncedQuery)}`)
-      .then(r => r.json())
-      .then(data => { if (!cancelled) { setResults(data); setLoading(false); } })
-      .catch(() => { if (!cancelled) setLoading(false); });
+    fetch(`/api/search?q=${encodeURIComponent(debouncedQuery)}`, { signal: controller.signal })
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(data => { setResults(data); setLoading(false); })
+      .catch(err => {
+        if (err.name === 'AbortError') return;
+        setError('Search failed. Try again.');
+        setLoading(false);
+      });
 
-    return () => { cancelled = true; };
+    return () => controller.abort();
   }, [debouncedQuery]);
 
   return (
@@ -96,7 +102,8 @@ function SearchBar() {
       {!loading && results.length > 0 && (
         <ul>{results.map(r => <li key={r.id}>{r.name}</li>)}</ul>
       )}
-      {!loading && debouncedQuery && results.length === 0 && <p>No results found.</p>}
+      {error && <p role="alert">{error}</p>}
+      {!loading && !error && debouncedQuery.trim() && results.length === 0 && <p>No results found.</p>}
     </div>
   );
 }
@@ -106,11 +113,7 @@ function SearchBar() {
 
 ## useThrottle hook
 
-jsx
-
-jsx
-
-```
+```jsx
 function useThrottle(value, interval = 500) {
   const [throttledValue, setThrottledValue] = useState(value);
   const lastRun = useRef(Date.now());
@@ -139,11 +142,15 @@ function useThrottle(value, interval = 500) {
 
 ## ⚡ Common Mistakes
 
-**Mistake 1: Debouncing the setter instead of the value.** Debounce the *value* and use it as a useEffect dependency. Don't try to debounce `setQuery` directly.
+**Mistake 1: Debouncing the input's own state.** If you debounce `setQuery`, the text box lags behind the keyboard. Update the input right away and debounce the value you search with.
 
-**Mistake 2: Not cancelling the previous request.** Without a `cancelled` flag or AbortController, old API results can overwrite newer ones (race condition).
+**Mistake 2: Creating the debounced function during render.** `debounce(fn, 300)` in the component body makes a new timer on every render, so nothing is debounced. Use the hook above, or keep the function in a ref or `useMemo`.
 
-**Mistake 3: Using throttle where debounce is needed.** Throttle for scroll/resize (continuous events that need periodic updates). Debounce for search input (want the final value only).
+**Mistake 3: Not cancelling the previous request.** Without a `cancelled` flag or AbortController, old API results can overwrite newer ones (race condition).
+
+**Mistake 4: Using throttle where debounce is needed.** Throttle when you need updates during the action, like scroll position. Debounce when you only want the final value, like search text.
+
+**Debounce vs `useDeferredValue`:** debounce waits a fixed time and cuts network requests. `useDeferredValue` has no fixed delay and doesn't cut requests. It only lets React delay a slow re-render. See [Chapter 63](63-concurrent-react-transitions-deferred-values.md).
 
 ---
 

@@ -1,0 +1,1 @@
+{ "testEnvironment": "node", "roots": ["<rootDir>/testing"], "transform": {}, "modulePathIgnorePatterns": ["<rootDir>/.pgdata", "<rootDir>/.tmp"] }

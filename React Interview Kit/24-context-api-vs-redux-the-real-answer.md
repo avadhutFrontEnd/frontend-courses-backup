@@ -60,9 +60,7 @@ This is where most people get it wrong when they say "Context replaces Redux."
 
 **Context:** When the Provider value changes, *every* component that calls `useContext(ThatContext)` re-renders. There's no way to subscribe to just a part of the context value.
 
-jsx
-
-```
+```jsx
 // Every component calling useContext(AppContext) re-renders
 // when ANY part of this value changes
 <AppContext.Provider value={{ user, theme, cart, notifications }}>
@@ -72,9 +70,7 @@ If `notifications` updates but a component only uses `theme`, it still re-render
 
 **Redux:** `useSelector` only triggers a re-render when the specific piece of state you selected changes. This is granular and efficient.
 
-jsx
-
-```
+```jsx
 // Only re-renders when state.theme changes, ignores everything else
 const theme = useSelector(state => state.theme);
 ```
@@ -121,7 +117,7 @@ Most candidates say "Context for small apps, Redux for big apps." That's true bu
 
 ## The Modern Stack (What Senior Developers Actually Use)
 
-In practice, most production apps in 2025 use a combination:
+In practice, most production apps use a combination:
 
 | Layer | Tool | Handles |
 | --- | --- | --- |
@@ -131,6 +127,31 @@ In practice, most production apps in 2025 use a combination:
 | Complex global state | Redux Toolkit (if needed) | Cart, complex workflows, state machines |
 
 The trend is moving **away** from putting everything in Redux and toward specialized tools for each type of state. Server state management libraries like React Query handle caching, background refetching, and stale-while-revalidate patterns that would require hundreds of lines of Redux code.
+
+---
+
+## Zustand in One Minute
+
+Zustand comes up often as the middle ground. It is a small store with selectors and no Provider.
+
+```jsx
+import { create } from 'zustand';
+
+const useCartStore = create((set) => ({
+  items: [],
+  addItem: (item) => set((state) => ({ items: [...state.items, item] })),
+  clear: () => set({ items: [] }),
+}));
+
+function CartBadge() {
+  const count = useCartStore((state) => state.items.length);  // re-renders only when this changes
+  return <span>{count}</span>;
+}
+```
+
+**When I would pick it:** a few pieces of shared client state that change often, in an app that doesn't need Redux's strict structure. **When I would pick Redux Toolkit:** a large team, many related transitions, or a need for the action log and middleware.
+
+If a selector returns a new object or array, wrap it in `useShallow` from `zustand/react/shallow`. Otherwise it can loop.
 
 ---
 

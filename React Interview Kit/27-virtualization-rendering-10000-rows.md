@@ -40,163 +40,133 @@ But the user can only see maybe 20-30 rows at a time. Why render the other 9,970
 
 ---
 
-## react-window (Recommended)
+## react-window
 
-`react-window` is the lightweight successor to `react-virtualized`. It covers the most common use cases with a much smaller bundle.
+`react-window` is small and covers most lists. Version 2 changed the API: `FixedSizeList` and `VariableSizeList` became one `List` component. You will still see the v1 names in older code and tutorials.
 
-bash
-
-```
+```bash
 npm install react-window
 ```
 
 ### Fixed-size list
 
-jsx
+```jsx
+import { List } from 'react-window';
 
-```
-import { FixedSizeList } from 'react-window';
+function Row({ index, style, items }) {
+  return <div style={style} className="row">{items[index].name}</div>;
+}
 
 function VirtualizedList({ items }) {
-  const Row = ({ index, style }) => (
-    <div style={style} className="row">
-      {items[index].name}
-    </div>
-  );
-
   return (
-    <FixedSizeList
-      height={500}        // Height of the scrollable container
-      width="100%"
-      itemCount={items.length}
-      itemSize={50}        // Height of each row in pixels
-    >
-      {Row}
-    </FixedSizeList>
+    <List
+      style={{ height: 500 }}     // the scrollable container
+      rowComponent={Row}
+      rowCount={items.length}
+      rowHeight={50}              // pixels per row
+      rowProps={{ items }}        // passed to every Row
+    />
   );
 }
 ```
 
-Even with 100,000 items, only ~10-15 DOM nodes exist at any time. The list scrolls smoothly because React only mounts/unmounts a few items as you scroll.
+Even with 100,000 items, only the visible rows plus a few extra exist in the DOM.
 
-### Variable-size list
+**Declare `Row` outside the component.** Inside, it would be a new component type on every render, so every row would remount.
 
-When rows have different heights:
+| react-window v1 | react-window v2 |
+| --- | --- |
+| `<FixedSizeList itemSize={50}>` | `<List rowHeight={50}>` |
+| `<VariableSizeList itemSize={fn}>` | `<List rowHeight={fn}>` |
+| `itemCount`, `itemData` | `rowCount`, `rowProps` |
+| Row passed as `children` | `rowComponent={Row}` |
 
-jsx
+### Rows with different heights
 
+If you can calculate the height, pass a function:
+
+```jsx
+const rowHeight = (index, { messages }) => (messages[index].text.length > 100 ? 100 : 50);
+
+<List
+  style={{ height: 600 }}
+  rowComponent={MessageRow}
+  rowCount={messages.length}
+  rowHeight={rowHeight}
+  rowProps={{ messages }}
+/>
 ```
-import { VariableSizeList } from 'react-window';
 
-function ChatMessages({ messages }) {
-  const getItemSize = (index) => {
-    // Short messages get 50px, long ones get 100px
-    return messages[index].text.length > 100 ? 100 : 50;
-  };
-
-  const Row = ({ index, style }) => (
-    <div style={style} className="message">
-      <strong>{messages[index].sender}:</strong> {messages[index].text}
-    </div>
-  );
-
-  return (
-    <VariableSizeList
-      height={600}
-      width="100%"
-      itemCount={messages.length}
-      itemSize={getItemSize}
-    >
-      {Row}
-    </VariableSizeList>
-  );
-}
-```
+If the height is only known after rendering (chat bubbles, images), the rows must be measured. Use `useDynamicRowHeight` in react-window, or TanStack Virtual, which gives you the numbers and leaves the markup to you.
 
 ---
 
 ## Infinite Scroll
 
-Infinite scroll loads more data as the user scrolls near the bottom. You combine virtualization with the Intersection Observer API or a library like `react-window-infinite-loader`.
+Infinite scroll loads the next page when the user gets near the end. It solves a different problem: virtualization limits **DOM nodes**, infinite scroll limits **data fetched**. Long feeds often need both.
 
-jsx
+### With a virtualized list
 
-```
-import { FixedSizeList } from 'react-window';
-import InfiniteLoader from 'react-window-infinite-loader';
-
-function InfiniteList({ hasMore, loadMore, items }) {
-  const isItemLoaded = (index) => index < items.length;
-
-  return (
-    <InfiniteLoader
-      isItemLoaded={isItemLoaded}
-      itemCount={hasMore ? items.length + 1 : items.length}
-      loadMoreItems={loadMore}
-    >
-      {({ onItemsRendered, ref }) => (
-        <FixedSizeList
-          ref={ref}
-          onItemsRendered={onItemsRendered}
-          height={600}
-          width="100%"
-          itemCount={items.length}
-          itemSize={50}
-        >
-          {({ index, style }) => (
-            <div style={style}>
-              {items[index]?.name || 'Loading...'}
-            </div>
-          )}
-        </FixedSizeList>
-      )}
-    </InfiniteLoader>
-  );
-}
+```jsx
+<List
+  style={{ height: 600 }}
+  rowComponent={Row}
+  rowCount={items.length}
+  rowHeight={50}
+  rowProps={{ items }}
+  onRowsRendered={({ stopIndex }) => {
+    const nearEnd = stopIndex >= items.length - 10;
+    if (nearEnd && hasMore && !isLoading) loadMore();
+  }}
+/>
 ```
 
 ### Manual Intersection Observer approach
 
-If you don't want a library, use the browser's Intersection Observer:
+Without virtualization, put an empty "sentinel" element after the list and watch it:
 
-jsx
-
-```
-function InfiniteScrollList({ fetchMore }) {
-  const observerRef = useRef();
-  const lastItemRef = useRef();
+```jsx
+function InfiniteScrollList({ items, hasMore, isLoading, loadMore }) {
+  const sentinelRef = useRef(null);
 
   useEffect(() => {
-    observerRef.current = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        fetchMore();
-      }
-    });
-
-    if (lastItemRef.current) {
-      observerRef.current.observe(lastItemRef.current);
-    }
-
-    return () => observerRef.current?.disconnect();
-  }, [fetchMore]);
+    if (!hasMore || isLoading) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) loadMore(); },
+      { rootMargin: '200px' }          // start before the user reaches the end
+    );
+    observer.observe(sentinelRef.current);
+    return () => observer.disconnect();
+  }, [hasMore, isLoading, loadMore]);
 
   return (
-    <ul>
-      {items.map((item, i) => (
-        <li key={item.id} ref={i === items.length - 1 ? lastItemRef : null}>
-          {item.name}
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul>{items.map(item => <li key={item.id}>{item.name}</li>)}</ul>
+      <div ref={sentinelRef} />
+      {isLoading && <p>Loading…</p>}
+    </>
   );
 }
 ```
 
 ---
 
+## The Trade-offs of Virtualization
+
+A good follow-up answer covers what you lose:
+
+- Browser find (Ctrl+F) only finds rows that are in the DOM.
+- Screen readers need help knowing the full list size. react-window v2 passes `ariaAttributes` to each row for this.
+- Row state is lost when a row scrolls away, so keep it outside the row.
+- Scroll position and unknown heights need care.
+
+Pagination avoids all of this and is often the better product choice. CSS `content-visibility: auto` is a lighter option that skips rendering work for off-screen content but keeps it in the DOM.
+
+---
+
 ## When to Virtualize
 
-Not every list needs virtualization. Here's the threshold:
+Not every list needs virtualization. Rough starting points, since row complexity matters more than the count:
 
 | Item count | Recommendation |
 | --- | --- |
@@ -213,20 +183,20 @@ Not every list needs virtualization. Here's the threshold:
 
 **Mistake 2: Forgetting the** `style` **prop.** react-window passes a `style` prop to each row for positioning. If you don't apply it, all rows stack on top of each other.
 
-**Mistake 3: Not handling dynamic content.** If row height depends on content (text length, images), use `VariableSizeList` instead of `FixedSizeList`. Otherwise items will overlap.
+**Mistake 3: Not handling dynamic content.** If row height depends on content, pass a height function or measure the rows. Otherwise items will overlap.
 
 ---
 
 ## 🗣️ Interview Answer
 
-> "When I need to render thousands of items, I use virtualization. Instead of rendering all 10,000 rows to the DOM, I render only the 20-30 that are visible in the viewport. As the user scrolls, new items mount and old ones unmount. I use react-window for this because it's lightweight and covers both fixed and variable-size lists. For infinite scroll, I combine it with Intersection Observer to trigger data fetching when the user approaches the bottom. I only virtualize when the list exceeds a few hundred items. For short lists, it's unnecessary overhead."
+> "When I need to render thousands of items, I use virtualization. Instead of rendering all 10,000 rows to the DOM, I render only the 20-30 that are visible in the viewport. As the user scrolls, new items mount and old ones unmount. I use react-window for this because it's small, or TanStack Virtual when I need full control of the markup or measured heights. For infinite scroll, I combine it with Intersection Observer to trigger data fetching when the user approaches the bottom. I only virtualize when the list exceeds a few hundred items. For short lists, it's unnecessary overhead."
 
 ---
 
 ## ✅ Key Takeaways
 
 - **Virtualization** renders only visible items, keeping the DOM small and fast.
-- Use `react-window` for most cases. `FixedSizeList` for uniform rows, `VariableSizeList` for dynamic heights.
+- `react-window` v2 has one `List` component. `rowHeight` takes a number or a function. v1 used `FixedSizeList` and `VariableSizeList`.
 - **Always apply the** `style` **prop** from react-window to each row for correct positioning.
 - **Infinite scroll** combines virtualization with Intersection Observer to load data on demand.
 - Only virtualize lists with **hundreds or thousands** of items. Short lists don't need it.

@@ -55,9 +55,7 @@ Instead of memorizing a list, understand the **problems React solves**:
 
 **Problem 1: Manually updating the DOM is painful and error-prone.**
 
-javascript
-
-```
+```javascript
 // Without React — vanilla JavaScript DOM manipulation
 document.getElementById('username').textContent = user.name;
 document.getElementById('email').textContent = user.email;
@@ -65,9 +63,7 @@ document.getElementById('avatar').src = user.avatar;
 // Imagine doing this for 50 dynamic elements...
 ```
 
-jsx
-
-```
+```jsx
 // With React — just describe what the UI should look like
 function UserCard({ user }) {
   return (
@@ -87,13 +83,11 @@ React's **component-based architecture** lets you break a complex UI into small,
 
 **Problem 3: Updating the DOM directly is slow.**
 
-React's **Virtual DOM** computes the minimum set of changes needed and applies them in a batch — far more efficient than touching the real DOM for every small change.
+React compares the old and new UI descriptions, works out a small set of changes, and applies them together. Hand-written DOM code can be just as fast. The win is that you get good-enough performance without writing the update code yourself.
 
 ### Core Features of React (The Interview-Ready List)
 
-javascript
-
-```
+```text
 1. Component-Based Architecture — Build encapsulated, reusable UI pieces
 2. Declarative Syntax (JSX)       — Describe what the UI should look like, not how to build it
 3. Virtual DOM                    — Efficient UI updates without manual DOM manipulation
@@ -110,9 +104,7 @@ Before understanding the **Virtual DOM**, you must understand the **real DOM**.
 
 **DOM (Document Object Model)** is a tree-like representation of your webpage created by the browser. Every HTML element becomes a **node** in this tree.
 
-html
-
-```
+```html
 <html>
   <body>
     <div id="app">
@@ -123,9 +115,7 @@ html
 </html>
 ```
 
-javascript
-
-```
+```text
 The browser builds this tree:
 ```
 
@@ -137,7 +127,7 @@ The DOM itself isn't inherently slow. What's slow is what happens **after** you 
 
 ![i01_02_e9de64f7.png](assets/i01_02_e9de64f7.png)
 
-When you make **10 separate DOM changes**, the browser may go through this expensive cycle up to **10 times**. React batches these changes and applies them all at once — triggering the cycle just **once**.
+Browsers already group plain DOM writes and lay out once. The expensive case is **layout thrashing**: your code writes to the DOM, then reads a size like `offsetHeight`, then writes again. Each read forces a fresh layout. React applies its DOM changes together in the commit phase, so your components avoid that write-read-write pattern by default.
 
 ---
 
@@ -147,13 +137,9 @@ The Virtual DOM is a **lightweight JavaScript object** — a copy of the real DO
 
 ### How It Actually Works (Step by Step)
 
-How one state change flows through ReactState orprops changeBuild a newVirtual DOMDiff againstthe old treeCompute theminimal patchPatch thereal DOMReconciliation
-
 *Watch the update travel left→right: React only touches the real DOM at the final step — everything before it is cheap work on plain JS objects.*
 
-javascript
-
-```
+```text
 Step 1: Initial Render
 ━━━━━━━━━━━━━━━━━━━
 Your JSX → React.createElement() → Virtual DOM tree → Real DOM
@@ -179,9 +165,7 @@ React applies ONLY those changes to the real DOM
 
 ### Let's See It in Code
 
-jsx
-
-```
+```jsx
 function Counter() {
   const [count, setCount] = useState(0);
   
@@ -198,13 +182,9 @@ function Counter() {
 
 When `setCount(1)` is called, here's what happens internally:
 
-Previous treeNew tree (after setCount)<div><h1>Count: 0<button>Increment<div><h1>Count: 1<button>Increment✱ changedunchangedSame shape → only the <h1> text node is patched. The button is untouched.
-
 *React walks both trees in a single pass and flags just the node that actually differs — here, only the counter text.*
 
-javascript
-
-```
+```text
 Previous Virtual DOM:             New Virtual DOM:
 {                                 {
   type: 'div',                      type: 'div',
@@ -232,8 +212,8 @@ Result: React only updates the text node inside <h1> — nothing else.
 | Feature | Real DOM | Virtual DOM |
 | --- | --- | --- |
 | What is it? | Browser's actual HTML tree | JavaScript object in memory |
-| Speed of manipulation | Slow (triggers reflow/repaint) | Fast (just JS object manipulation) |
-| Update approach | Updates the whole node + children | Computes minimal changeset |
+| Cost of a change | Can trigger layout and paint | Just JavaScript objects, no layout or paint |
+| Update approach | You change nodes by hand | React works out which nodes to change |
 | Creates directly? | Yes — rendered on screen | No — not rendered until committed |
 | Memory | Heavy (full browser node) | Lightweight (plain JS object) |
 
@@ -241,7 +221,7 @@ Result: React only updates the text node inside <h1> — nothing else.
 
 ## 📝 Part 4: Reconciliation & The Diffing Algorithm
 
-**Reconciliation** is the entire process React uses to update the DOM efficiently — from detecting changes to applying the minimum number of updates.
+**Reconciliation** is how React works out what changed between two renders, so the commit phase only touches the DOM nodes that need it.
 
 The **diffing algorithm** is the specific comparison logic React uses during reconciliation.
 
@@ -249,9 +229,7 @@ The **diffing algorithm** is the specific comparison logic React uses during rec
 
 Comparing two trees node-by-node would have O(n³) complexity — way too slow for UI rendering. React makes **two smart assumptions** to bring this down to **O(n)**:
 
-javascript
-
-```
+```text
 Assumption 1: Different element types produce different trees.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 If a <div> changes to a <span>, React doesn't try to diff the children.
@@ -260,20 +238,16 @@ It tears down the entire old tree and builds a new one.
 Assumption 2: Keys tell React which children are the "same" across renders.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 When rendering lists, the `key` prop helps React identify which items
-moved, were added, or were removed — without re-rendering everything.
+moved, were added, or were removed — without rebuilding every row.
 ```
 
 ### Diffing Rules in Action
 
 **Rule 1: Different element types → full rebuild**
 
-BeforeAfter<div><Counter />state kepttype changed<span><Counter />state LOSTDifferent tag → React destroys the whole subtree and rebuilds it from scratch.
-
 *This is why swapping a wrapper element (div → span) silently resets any state living inside it.*
 
-jsx
-
-```
+```jsx
 // Before
 <div>
   <Counter />
@@ -291,9 +265,7 @@ jsx
 
 **Rule 2: Same element type → update only changed attributes**
 
-jsx
-
-```
+```jsx
 // Before
 <div className="old" title="stuff" />
 
@@ -307,9 +279,7 @@ jsx
 
 **Rule 3: Same component type → keep instance, update props**
 
-jsx
-
-```
+```jsx
 // Before
 <UserCard name="Alice" role="admin" />
 
@@ -323,11 +293,9 @@ jsx
 
 **Rule 4: Keys matter in lists**
 
-jsx
-
-```
+```jsx
 // Without keys (or using index as key)
-// React can't tell which items moved — re-renders everything
+// React matches items by position, so it can't tell which ones moved
 
 // With stable, unique keys
 <ul>
@@ -340,13 +308,9 @@ jsx
 
 ### Why You Should Never Use Index as Key (The Classic Trap)
 
-Why index-as-key breakskey = indexafter deleting "Buy milk"0Buy milk1Walk dog2Read book0Walk dog1Read bookReact thinks key 0 just changed text — not that an item was removed. State attaches to the wrong row.
-
 *With index keys, deleting the first item shifts every key down by one. Stable ids (key={item.id}) keep each row bound to its own state.*
 
-jsx
-
-```
+```jsx
 // BAD — using index as key
 {items.map((item, index) => (
   <TodoItem key={index} text={item.text} />
@@ -355,9 +319,7 @@ jsx
 
 What happens when you **delete the first item**:
 
-javascript
-
-```
+```text
 Before (index as key):          After deleting "Buy milk":
 key=0 → "Buy milk"             key=0 → "Walk dog"      ← React thinks this is an UPDATE, not a removal
 key=1 → "Walk dog"             key=1 → "Read book"     ← React re-renders unnecessarily
@@ -368,9 +330,7 @@ key=2 → "Read book"
 // This causes bugs with component state and is inefficient.
 ```
 
-jsx
-
-```
+```jsx
 // ✅ GOOD — using unique id as key
 {items.map(item => (
   <TodoItem key={item.id} text={item.text} />
@@ -389,9 +349,7 @@ jsx
 
 Before React 16, the reconciliation algorithm (called the **Stack Reconciler**) was **synchronous and recursive**. Once React started comparing trees, it couldn't stop until it finished the entire tree.
 
-javascript
-
-```
+```text
 The Old Problem:
 ━━━━━━━━━━━━━━━
 User types in a search box
@@ -407,9 +365,7 @@ User's keystrokes are delayed — UI feels janky and frozen
 
 React Fiber is a **complete rewrite of React's core reconciliation engine**, introduced in React 16. It reimplements the call stack so that React can:
 
-javascript
-
-```
+```text
 ✅ Pause rendering work and resume it later
 ✅ Assign priority to different types of updates
 ✅ Reuse previously completed work
@@ -420,9 +376,7 @@ javascript
 
 A **Fiber Node** is a JavaScript object that represents a single unit of work. Every component in your app has a corresponding Fiber.
 
-javascript
-
-```
+```text
 Key fields in a Fiber Node:
 ━━━━━━━━━━━━━━━━━━━━━━━━━
 type          → Component function/class or DOM tag ('div', 'span')
@@ -437,13 +391,9 @@ flags         → What needs to change (Update, Placement, Deletion)
 
 ### The Two Phases of Fiber Rendering
 
-Two phases of a Fiber renderRENDER — build & diffcan pause / resume / discardCOMMIT — apply to DOMsynchronous, runs to completion
-
 *The render phase is interruptible, so typing stays responsive. Only the short commit phase touches the DOM.*
 
-javascript
-
-```
+```text
 Phase 1: RENDER PHASE (can be interrupted)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 - React walks the fiber tree
@@ -456,9 +406,10 @@ Phase 1: RENDER PHASE (can be interrupted)
 
 Phase 2: COMMIT PHASE (synchronous, cannot be interrupted)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-- React walks the list of changes (effect list)
+- React walks the fibers that were flagged with changes
 - Applies all DOM mutations in one go
-- Runs lifecycle methods / useEffect cleanups
+- Runs useLayoutEffect and componentDidMount / componentDidUpdate
+- useEffect runs a little later, usually after the browser has painted
 - Must complete without interruption (for UI consistency)
 ```
 
@@ -466,13 +417,9 @@ Phase 2: COMMIT PHASE (synchronous, cannot be interrupted)
 
 React maintains **two fiber trees** at all times:
 
-current (on screen)work-in-progressFiber AFiber BFiber CFiber A′Fiber B′Fiber C′alternatealternatealternatewhen done → swap the pointers
-
 *React keeps two fiber trees. It builds the new one in the background, then flips a single pointer to make it live — the same double-buffering trick games use to avoid screen tearing.*
 
-javascript
-
-```
+```text
 "current" tree          "work-in-progress" tree
 (what's on screen)      (being built in background)
        │                        │
@@ -493,25 +440,26 @@ This technique is called **double buffering** — the same concept used in video
 
 With Fiber, React can prioritize updates:
 
-javascript
-
-```
+```javascript
 import { startTransition } from 'react';
 
-// HIGH PRIORITY — user typing (should feel instant)
 function handleInput(e) {
-  setSearchText(e.target.value);  // Urgent update
-}
+  const next = e.target.value;
+  setSearchText(next);        // Urgent: the input updates immediately
 
-// LOW PRIORITY — filtering a huge list (can wait)
-function handleInput(e) {
-  setSearchText(e.target.value);  // Urgent — update input immediately
-  
   startTransition(() => {
-    setFilteredResults(filterList(e.target.value));  // Non-urgent — can be interrupted
+    setListQuery(next);       // Non-urgent: re-rendering the list can be interrupted
   });
 }
+
+// The list filters during ITS render, using listQuery.
+// Do not call filterList() inside startTransition itself: that code runs
+// straight away and blocks. Only the resulting re-render is low priority.
 ```
+
+---
+
+For `useTransition` and `useDeferredValue` in detail, see [Chapter 63](63-concurrent-react-transitions-deferred-values.md).
 
 ---
 
@@ -527,13 +475,13 @@ The Virtual DOM doesn't magically make things fast. In fact, maintaining a Virtu
 
 ### Mistake 3: Confusing reconciliation with rendering
 
-Reconciliation is the process of **figuring out what changed** (the diffing). Rendering is the process of **applying those changes** to the actual DOM. React separates these two phases intentionally — this separation is what allows React to support multiple targets (DOM, Native, Canvas, etc.) with the same reconciliation logic.
+In React, **rendering** means calling your component functions to get the next UI description. **Reconciliation** is comparing that description with the previous one to find what changed. **Committing** is applying those changes to the real DOM. So a component can render without the DOM changing at all.
+
+This separation is also why React works on multiple targets. The reconciler is shared, and a renderer (React DOM, React Native) does the commit.
 
 ### Mistake 4: Not understanding when state gets destroyed
 
-jsx
-
-```
+```jsx
 // State is PRESERVED when component type stays the same
 <UserCard name="Alice" />  →  <UserCard name="Bob" />
 // Same component type → state is kept, only props update
@@ -542,9 +490,12 @@ jsx
 <UserCard />  →  <ProfileCard />
 // Different component type → old tree torn down, state lost!
 
-// State is DESTROYED when position in tree changes (without key)
+// Same rule inside a ternary: different types at the same position
 {isAdmin ? <AdminPanel /> : <UserPanel />}
-// Switching between these destroys and recreates state
+// Switching destroys one component's state and starts the other fresh
+
+// State is also DESTROYED when the key changes
+<UserCard key="alice" />  →  <UserCard key="bob" />
 ```
 
 ---
@@ -553,9 +504,7 @@ jsx
 
 ### Question 1: What gets re-rendered?
 
-jsx
-
-```
+```jsx
 function Parent() {
   const [count, setCount] = useState(0);
   
@@ -580,9 +529,7 @@ function Child({ name }) {
 
 When `Parent` re-renders (due to state change), **all its children re-render too** — even if their props haven't changed. This is React's default behavior. To prevent this, you'd use `React.memo`:
 
-jsx
-
-```
+```jsx
 const Child = React.memo(function Child({ name }) {
   console.log('Child rendered');
   return <p>Hello, {name}</p>;
@@ -592,9 +539,7 @@ const Child = React.memo(function Child({ name }) {
 
 ### Question 2: Is state preserved or lost?
 
-jsx
-
-```
+```jsx
 function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   
@@ -615,9 +560,7 @@ Both branches render `<Counter />` at the **same position** in the tree, with th
 
 If you **want** to reset state, add a `key`:
 
-jsx
-
-```
+```jsx
 {isAdmin ? <Counter key="admin" label="Admin" /> : <Counter key="user" label="User" />}
 // Now React treats them as different components → state resets on toggle
 ```
@@ -636,7 +579,7 @@ jsx
 
 ### "What is Fiber?" — Sample Answer for Senior Interviews (60 seconds)
 
-> "Fiber is React's internal reconciliation engine, introduced in React 16 as a complete rewrite of the old synchronous stack reconciler. The core innovation is that rendering work is broken into small units called 'fibers' — each fiber is a JS object representing one component. This lets React **pause**, **prioritize**, and **resume** rendering work, which was impossible before.
+> "Fiber is React's internal reconciliation engine, introduced in React 16 as a complete rewrite of the old synchronous stack reconciler. The core innovation is that rendering work is broken into small units called 'fibers' — each fiber is a JS object representing one component or DOM element. This lets React **pause**, **prioritize**, and **resume** rendering work, which was impossible before.
 >
 > The rendering process is split into two phases: the **render phase**, where React builds a work-in-progress fiber tree and diffs it against the current tree — this phase can be interrupted. Then the **commit phase**, where all DOM mutations are applied synchronously. This architecture is what enables concurrent features like `startTransition`, `Suspense`, and automatic batching in React 18 and 19."
 
@@ -654,9 +597,7 @@ This is asked to test your communication skills. Here's a solid answer:
 
 This tests whether you understand React's tradeoffs:
 
-javascript
-
-```
+```text
 Use React when:
 ├── Building complex, interactive UIs with lots of state
 ├── Need reusable components across a large team
@@ -666,7 +607,7 @@ Use React when:
 Consider NOT using React when:
 ├── Simple static websites (use plain HTML/CSS)
 ├── Content-heavy sites with minimal interactivity (use a static site generator)
-├── You need the fastest possible initial load (React adds ~40KB gzipped to bundle)
+├── You need the fastest possible initial load (React and React DOM add tens of KB gzipped)
 └── SEO-critical pages without SSR setup (though Next.js solves this)
 ```
 
@@ -674,12 +615,11 @@ Consider NOT using React when:
 
 ## ✅ Key Takeaways (Revision Cheat Sheet)
 
-javascript
-
-```
+```text
 □ React is a LIBRARY (not framework) for building UIs
 □ Virtual DOM = lightweight JS copy of the real DOM
-□ Reconciliation = the entire update process (diff + apply changes)
+□ Rendering = React calls your components
+□ Reconciliation = comparing the new result with the old one to find changes
 □ Diffing algorithm = how React compares two Virtual DOM trees
 □ Two heuristics: different types → full rebuild; keys identify list items
 □ NEVER use array index as key in dynamic lists

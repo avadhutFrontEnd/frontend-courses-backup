@@ -43,10 +43,8 @@ A protected route deals with both. It first checks if the user is authenticated 
 
 The pattern is straightforward: wrap your route in a component that checks authentication status. If the user is logged in, render the child. If not, redirect to login.
 
-jsx
-
-```
-import { Navigate, useLocation } from 'react-router-dom';
+```jsx
+import { Navigate, useLocation } from 'react-router';
 
 function ProtectedRoute({ children }) {
   const { user } = useAuth();  // Your auth hook/context
@@ -63,9 +61,7 @@ function ProtectedRoute({ children }) {
 
 ### Using it in your routes
 
-jsx
-
-```
+```jsx
 function App() {
   return (
     <BrowserRouter>
@@ -100,29 +96,58 @@ function App() {
 
 ---
 
+### Protecting many routes at once
+
+Wrapping every route gets repetitive. Use a layout route with `<Outlet />` instead, so new routes are protected by default.
+
+```jsx
+function RequireAuth() {
+  const { user } = useAuth();
+  const location = useLocation();
+  return user ? <Outlet /> : <Navigate to="/login" state={{ from: location }} replace />;
+}
+
+<Route element={<RequireAuth />}>
+  <Route path="/dashboard" element={<Dashboard />} />
+  <Route path="/profile" element={<Profile />} />
+</Route>
+```
+
+---
+
 ## Redirecting Back After Login
 
 The `state={{ from: location }}` in the Navigate component saves where the user was trying to go. After login, you can redirect them back:
 
-jsx
-
-```
+```jsx
 function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
 
-  const from = location.state?.from?.pathname || '/dashboard';
+  const [error, setError] = useState(null);
+  const from = location.state?.from ?? '/dashboard';   // keeps ?query and #hash too
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const success = await login(credentials);
-    if (success) {
+    setError(null);
+    const form = new FormData(e.currentTarget);
+    try {
+      await login({ email: form.get('email'), password: form.get('password') });
       navigate(from, { replace: true });  // Go back to where they came from
+    } catch {
+      setError('Wrong email or password.');
     }
   };
 
-  return <form onSubmit={handleSubmit}>...</form>;
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>Email <input name="email" type="email" required /></label>
+      <label>Password <input name="password" type="password" required /></label>
+      {error && <p role="alert">{error}</p>}
+      <button>Log in</button>
+    </form>
+  );
 }
 ```
 
@@ -132,9 +157,7 @@ function LoginPage() {
 
 For apps with different user roles (admin, editor, viewer), extend the protected route to check roles.
 
-jsx
-
-```
+```jsx
 function RoleRoute({ children, allowedRoles }) {
   const { user } = useAuth();
   const location = useLocation();
@@ -151,9 +174,7 @@ function RoleRoute({ children, allowedRoles }) {
 }
 ```
 
-jsx
-
-```
+```jsx
 // Usage
 <Route
   path="/admin"
@@ -179,9 +200,7 @@ jsx
 
 Most apps use a Context to provide authentication state throughout the app.
 
-jsx
-
-```
+```jsx
 const AuthContext = createContext(null);
 
 function AuthProvider({ children }) {
@@ -189,26 +208,27 @@ function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user is already logged in (e.g., from a stored token)
-    const token = localStorage.getItem('token');
-    if (token) {
-      validateToken(token)
-        .then(userData => setUser(userData))
-        .catch(() => localStorage.removeItem('token'))
-        .finally(() => setLoading(false));
-    } else {
-      setLoading(false);
-    }
+    // The session is in an httpOnly cookie, so ask the server who is logged in
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(setUser)
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
   }, []);
 
   const login = async (credentials) => {
-    const response = await api.post('/auth/login', credentials);
-    localStorage.setItem('token', response.token);
-    setUser(response.user);
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(credentials),
+    });
+    if (!res.ok) throw new Error('Login failed');   // the login page catches this
+    setUser(await res.json());
   };
 
-  const logout = () => {
-    localStorage.removeItem('token');
+  const logout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     setUser(null);
   };
 
@@ -234,7 +254,7 @@ function useAuth() {
 
 ## ⚡ Common Mistakes
 
-**Mistake 1: Storing tokens in state only.** If the user refreshes the page, they get logged out. Persist tokens in localStorage or httpOnly cookies.
+**Mistake 1: Losing the session on refresh.** React state is gone after a reload. Keep the session in an httpOnly cookie and ask the server for the user on load. Token storage is compared in [Chapter 38](38-authentication-jwt-in-react.md).
 
 **Mistake 2: Not showing a loading state.** While checking if the user is authenticated (e.g., validating a token on mount), show a spinner. Otherwise the user briefly sees the login page before being redirected to the dashboard.
 
@@ -254,7 +274,7 @@ function useAuth() {
 - Save the **intended destination** with `location.state` so users return after login.
 - **Role-based routes** extend the pattern by checking `user.role` against allowed roles.
 - Use **AuthContext** to provide auth state app-wide.
-- Show a **loading spinner** while validating the token on initial load.
+- Show a **loading spinner** while checking the session on initial load.
 - Client-side protection is **UX only**. API must validate tokens independently.
 
 ---

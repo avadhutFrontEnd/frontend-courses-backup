@@ -32,18 +32,15 @@ tags: [geeky-frontend, react-interview-kit]
 
 A Higher-Order Component is a function that takes a component and returns a new component with enhanced behavior. It's a pattern, not a React API. The concept comes from higher-order functions in JavaScript (functions that take or return other functions).
 
-jsx
-
-```
+```jsx
 // The HOC
 function withAuth(WrappedComponent) {
   return function AuthenticatedComponent(props) {
     const { user } = useAuth();
 
     if (!user) {
-      return <Navigate to="/login" />;
+      return <Navigate to="/login" replace />;
     }
-
     return <WrappedComponent {...props} user={user} />;
   };
 }
@@ -59,9 +56,7 @@ The HOC doesn't modify the original component. It wraps it in a new component th
 
 **withLoading:** Shows a spinner while data loads
 
-jsx
-
-```
+```jsx
 function withLoading(WrappedComponent) {
   return function LoadingComponent({ isLoading, ...props }) {
     if (isLoading) return <Spinner />;
@@ -77,9 +72,7 @@ const UserListWithLoading = withLoading(UserList);
 
 **withStyles:** Injects common styles
 
-jsx
-
-```
+```jsx
 function withStyles(WrappedComponent) {
   return function StyledComponent(props) {
     const style = { padding: '16px', margin: '8px', borderRadius: '8px' };
@@ -92,8 +85,9 @@ function withStyles(WrappedComponent) {
 
 1. **Wrapper hell.** Nesting multiple HOCs creates deeply nested component trees that are hard to debug: `withAuth(withLoading(withStyles(MyComponent)))`.
 2. **Prop collisions.** If two HOCs inject a prop with the same name, one overwrites the other silently.
-3. **Difficult to trace.** In React DevTools, you see layers of anonymous wrapper components instead of your actual component.
-4. **Static composition only.** You can't use HOCs inside a render method or conditionally. They must be applied at the module level.
+3. **Difficult to trace.** In React DevTools, you see layers of wrapper components. Set `displayName` on the wrapper, like `withAuth(Dashboard)`, to make this readable.
+4. **Static composition only.** Apply HOCs at the module level. Calling one during render creates a new component type each time, so its state is lost.
+5. **Hard to type.** Getting the prop types right in TypeScript takes generics. A hook just returns a typed value.
 
 ## HOC vs Custom Hooks
 
@@ -108,9 +102,7 @@ Custom hooks solve the same problem (sharing logic between components) without t
 | Conditional usage | Cannot use conditionally | Same restriction (hooks rules apply) |
 | Modern preference | Legacy pattern | Preferred approach |
 
-jsx
-
-```
+```jsx
 // HOC approach (legacy)
 const EnhancedComponent = withAuth(withLoading(MyComponent));
 
@@ -129,7 +121,7 @@ function MyComponent() {
 
 ---
 
-> **Part of the React Interview Preparation Kit** — [Back to Course Roadmap →](https://claude.ai/00-course-roadmap.md)
+> **Part of the React Interview Preparation Kit** — [Back to Course Roadmap →](00-course-roadmap.md)
 
 ---
 

@@ -10,7 +10,7 @@ Came up in **Round 1: Online Assessment**.
 
 **Ask:** Build a responsive dashboard layout using CSS Grid.
 
-**Idea they test:** `grid-template-areas` for a clear desktop layout, then a media query that stacks the areas on small screens.
+**Answer:**
 
 ```css
 .dashboard {
@@ -36,10 +36,8 @@ Came up in **Round 1: Online Assessment**.
 }
 ```
 
-**What to say:**
+I would use `grid-template-areas`, because it lets me describe the layout almost like a drawing. On desktop, the navigation is named in both columns of the first row, so it stretches across the top. The second row contains the sidebar, which is 240 pixels wide, and the main content, which takes the remaining space with `1fr`.
 
-- Desktop: nav spans the top; side and main sit in a second row (`240px` + `1fr`).
-- Mobile: one column. Areas stack as nav → side → main.
-- Named areas make the layout readable and easy to rearrange in a media query without rewriting lots of placement rules.
+Each element is then assigned to an area by name with `grid-area`.
 
-**Related concepts:** `display: grid`, `grid-template-columns`, `grid-template-areas`, `grid-area`, responsive breakpoints.
+On screens up to 768 pixels, the media query changes the grid to a single column and lists the areas one below the other. I only redefine the template, and the elements themselves do not need any new rules. That is the main advantage of named areas: the layout is easy to read and easy to rearrange.

@@ -32,11 +32,9 @@ tags: [geeky-frontend, react-interview-kit]
 
 ## The Problem: React Apps Crash Entirely
 
-One error takes down everythingAppDashboardWidget throws ✱Without a boundary → whole app unmounts
-
 *An uncaught render error unmounts the entire React tree — the user sees a blank screen. An Error Boundary stops the fall.*
 
-Before Error Boundaries existed (pre React 16), a single JavaScript error inside a component would corrupt React's internal state and cause the entire app to show a blank white screen on the next render. No fallback UI, no error message. Just nothing.
+Before Error Boundaries existed (pre React 16), a single JavaScript error inside a component would corrupt React's internal state and leave a broken UI on screen. Since React 16, an uncaught render error unmounts the whole tree instead, because a blank page is safer than a wrong one.
 
 React 16 introduced Error Boundaries to solve this. An Error Boundary is a component that catches JavaScript errors anywhere in its child component tree, logs those errors, and displays a fallback UI instead of crashing the whole app.
 
@@ -50,9 +48,7 @@ Error Boundaries must be **class components**. There is no hook equivalent for `
 
 ### The Minimal Version
 
-jsx
-
-```
+```jsx
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -83,9 +79,7 @@ class ErrorBoundary extends React.Component {
 
 Wrap any part of your component tree with it:
 
-jsx
-
-```
+```jsx
 function App() {
   return (
     <div>
@@ -104,8 +98,6 @@ If `MainContent` (or any of its children) throws during rendering, the Error Bou
 ---
 
 ## The Two Lifecycle Methods
-
-The two Error Boundary methodsgetDerivedStateFromErrorRuns during renderReturns new state → show fallback UINo side effects herecomponentDidCatchRuns after the errorReceives error + stack infoLog to your service here
 
 *One flips to the fallback UI; the other is where you log the error for debugging.*
 
@@ -127,9 +119,7 @@ A component becomes an Error Boundary when it implements **at least one** of the
 
 The minimal version above is fine for learning, but real apps need more:
 
-jsx
-
-```
+```jsx
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -174,9 +164,7 @@ class ErrorBoundary extends React.Component {
 }
 ```
 
-jsx
-
-```
+```jsx
 // Usage with custom fallback and error logging
 function App() {
   return (
@@ -193,13 +181,13 @@ function App() {
 }
 ```
 
-The `handleReset` method lets users retry after an error. This is useful when the error is transient (like a network hiccup). Clicking "Try Again" clears the error state, which causes React to re-render the children instead of the fallback.
+The `handleReset` method lets users retry after an error. Clicking "Try Again" clears the error state, so React renders the children again. If the bad data is still there, it throws again, so a real retry should also refetch or clear that data.
+
+Many teams use the small `react-error-boundary` package instead of writing the class. It adds `resetKeys`, `onReset`, and a `useErrorBoundary` hook.
 
 ---
 
 ## What Error Boundaries Catch (and Don't Catch)
-
-What Error Boundaries catchCaught ✓Errors during renderIn lifecycle methodsIn child constructorsNOT caught ✗Event handlers (use try/catch)Async code / setTimeoutServer-side renderingErrors in the boundary itselfvs
 
 *Boundaries cover the render path only — handle events and async errors with plain try/catch and .catch().*
 
@@ -217,9 +205,7 @@ This is a very common interview question. Error Boundaries only catch errors in 
 
 Event handlers don't happen during rendering. They fire after the component has already rendered successfully. React doesn't need Error Boundaries for these because you can use regular `try/catch`.
 
-jsx
-
-```
+```jsx
 function DeleteButton({ onDelete, itemId }) {
   const handleClick = async () => {
     try {
@@ -239,13 +225,12 @@ function DeleteButton({ onDelete, itemId }) {
 
 Same reasoning. By the time a promise rejects or an async function throws, the render phase is long over. Use `try/catch` inside `useEffect` or event handlers for async errors.
 
-jsx
-
-```
+```jsx
 useEffect(() => {
   const loadData = async () => {
     try {
       const res = await fetch('/api/data');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
       setData(json);
     } catch (error) {
@@ -258,9 +243,16 @@ useEffect(() => {
 
 ---
 
-## Placement Strategy: Where to Put Error Boundaries
+**Two async cases a boundary does catch.** These come up as a follow-up:
 
-Layer your boundariesApp-level boundarylast-resort full-page fallbackRoute / section boundaryisolate a page areaWidget boundaryone broken widget, rest survives
+- An error thrown inside a `startTransition` function from `useTransition`, including after an `await` in React 19.
+- A rejected promise read with `use(promise)`.
+
+React surfaces both during rendering, so the nearest boundary shows its fallback. For any other async error, you can store it in state and throw it during render to reach the boundary.
+
+---
+
+## Placement Strategy: Where to Put Error Boundaries
 
 *Nest boundaries: a granular one keeps a single widget failure from blanking the whole route.*
 
@@ -270,9 +262,7 @@ You don't wrap your entire app in one giant Error Boundary. You place them strat
 
 ### Practical placement:
 
-jsx
-
-```
+```jsx
 function App() {
   return (
     <div>
@@ -308,8 +298,6 @@ If `Dashboard` throws an error, only its section shows the fallback. `UserProfil
 
 ## The Full Error Handling Strategy for a React App
 
-Full error-handling strategyRender errorsError BoundariesShow fallback UIEverything elseEvents → try/catchAsync → .catch()Report to logging servicevs
-
 *Three layers of defense together: boundaries for render, try/catch for events, .catch() for async.*
 
 Error Boundaries are one piece of the puzzle. A production app needs a complete strategy:
@@ -322,10 +310,14 @@ Error Boundaries are one piece of the puzzle. A production app needs a complete 
 | Global unhandled errors | `window.onerror` or `window.addEventListener('unhandledrejection', ...)` |
 | Form validation errors | State-based validation (covered in 1.7) |
 
-jsx
+```jsx
+// React 19: report render errors in one place when you create the root
+createRoot(document.getElementById('root'), {
+  onCaughtError: (error, info) => report(error, info.componentStack),    // a boundary caught it
+  onUncaughtError: (error, info) => report(error, info.componentStack),  // no boundary did
+}).render(<App />);
 
-```
-// Global error listener (catches anything Error Boundaries miss)
+// Global listener for everything outside React's render
 useEffect(() => {
   const handleGlobalError = (event) => {
     console.error('Unhandled error:', event.error);
@@ -366,9 +358,7 @@ useEffect(() => {
 
 ### Question 1: Will the Error Boundary catch this?
 
-jsx
-
-```
+```jsx
 function BuggyButton() {
   const handleClick = () => {
     throw new Error('Crash!');
@@ -390,9 +380,7 @@ function App() {
 
 ### Question 2: Will THIS one catch it?
 
-jsx
-
-```
+```jsx
 function BuggyComponent() {
   throw new Error('Crash during render!');
   return <div>Hello</div>;
@@ -411,9 +399,7 @@ function App() {
 
 ### Question 3: What happens here?
 
-jsx
-
-```
+```jsx
 function App() {
   return (
     <ErrorBoundary>
@@ -431,9 +417,7 @@ function App() {
 
 ## 🏗️ Scenario: "Build a reusable Error Boundary with retry and error logging"
 
-jsx
-
-```
+```jsx
 class AppErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -459,13 +443,12 @@ class AppErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
-      // Custom fallback takes priority
-      if (typeof this.props.fallback === 'function') {
-        return this.props.fallback({
-          error: this.state.error,
-          retry: this.handleRetry,
-        });
+      // Custom fallback takes priority. It can be a function or plain JSX.
+      const { fallback } = this.props;
+      if (typeof fallback === 'function') {
+        return fallback({ error: this.state.error, retry: this.handleRetry });
       }
+      if (fallback !== undefined) return fallback;
 
       return (
         <div style={{
@@ -504,9 +487,7 @@ class AppErrorBoundary extends React.Component {
 
 Usage with a render-prop style fallback for maximum flexibility:
 
-jsx
-
-```
+```jsx
 <AppErrorBoundary
   onError={(error, info) => sendToSentry(error, info)}
   fallback={({ error, retry }) => (
@@ -545,7 +526,7 @@ jsx
 - **Error Boundaries** catch rendering errors and display fallback UI instead of a white screen.
 - They must be **class components** because `getDerivedStateFromError` and `componentDidCatch` have no hook equivalents.
 - `getDerivedStateFromError` runs during render (pure, for updating state). `componentDidCatch` runs during commit (for side effects like logging).
-- Error Boundaries do **not** catch: event handler errors, async errors, setTimeout errors, SSR errors, or errors in the boundary itself.
+- Error Boundaries do **not** catch: event handler errors, most async errors, setTimeout errors, SSR errors, or errors in the boundary itself. Errors from a transition or from `use(promise)` do reach them.
 - Use **try/catch** for event handlers and async code. Error Boundaries are only for the render phase.
 - Place boundaries **strategically** around independent features, not just one at the top.
 - Always include a **reset/retry mechanism** so users can recover without refreshing.

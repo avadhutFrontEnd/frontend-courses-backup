@@ -35,12 +35,10 @@ tags: [geeky-frontend, react-interview-kit]
 
 That's it. Everything else is details.
 
-jsx
-
-```
+```jsx
 // useMemo: caches the RETURN VALUE
 const sortedList = useMemo(() => {
-  return items.sort((a, b) => a.name.localeCompare(b.name));
+  return [...items].sort((a, b) => a.name.localeCompare(b.name));  // copy first: sort() mutates
 }, [items]);
 // sortedList is the sorted array. Recalculated only when items changes.
 
@@ -59,9 +57,7 @@ In fact, `useCallback(fn, deps)` is exactly the same as `useMemo(() => fn, deps)
 
 Use useMemo when you have a computation that's slow and its inputs don't change on every render.
 
-jsx
-
-```
+```jsx
 function ProductList({ products, searchTerm }) {
   // Without useMemo: filters and sorts on EVERY render, even if products/searchTerm didn't change
   // With useMemo: only recalculates when products or searchTerm change
@@ -90,9 +86,7 @@ It helps when the computation is genuinely expensive (sorting thousands of items
 
 Every time a component renders, all functions defined inside it are recreated as new references. This is normally fine. But it becomes a problem when you pass functions as props to memoized child components.
 
-jsx
-
-```
+```jsx
 // Without useCallback: increment is a NEW function on every render
 // This defeats React.memo on the Child component
 function Parent() {
@@ -116,9 +110,7 @@ const MemoizedChild = React.memo(({ onClick }) => {
 // Child re-renders on every toggle because increment is a new reference each time
 ```
 
-jsx
-
-```
+```jsx
 // With useCallback: increment keeps the same reference across renders
 function Parent() {
   const [count, setCount] = useState(0);
@@ -169,9 +161,7 @@ This is the question that separates senior developers from those who just memori
 
 Premature optimization makes code harder to read for zero performance benefit. Profile first with React DevTools, identify actual bottlenecks, then optimize.
 
-jsx
-
-```
+```jsx
 // ❌ Pointless memoization. Adding two numbers costs nothing.
 const total = useMemo(() => price + tax, [price, tax]);
 
@@ -190,6 +180,12 @@ const handleClick = () => setCount(c => c + 1);
 
 ---
 
+## What About the React Compiler?
+
+React Compiler is stable. It runs at build time and adds this memoization for you, so projects that use it rarely need manual `useMemo`, `useCallback`, or `React.memo`. Many codebases don't use it yet, and interviewers still ask about the hooks. See [Chapter 28](28-memoization-strategies-when-not-to-optimize.md).
+
+---
+
 ## ⚡ Common Mistakes
 
 **Mistake 1: Using useMemo/useCallback everywhere "just in case."** They have their own cost (storing the cached value, comparing deps). Only use them when there's a measurable benefit.
@@ -202,9 +198,7 @@ const handleClick = () => setCount(c => c + 1);
 
 ## 🔥 Output Question
 
-jsx
-
-```
+```jsx
 const MemoChild = React.memo(({ data, onClick }) => {
   console.log('Child rendered');
   return <button onClick={onClick}>{data.label}</button>;
@@ -233,7 +227,7 @@ Yes. Even though `handleClick` is stable (thanks to useCallback), `data` is a ne
 
 ## 🗣️ Interview Answer
 
-> "useMemo caches the result of a computation, useCallback caches the function reference itself. They're both about preventing unnecessary work across re-renders, but they only matter in specific situations: useMemo when a computation is genuinely expensive, useCallback when a function is passed to a React.memo child or used as a hook dependency. Without React.memo on the child, useCallback alone doesn't prevent re-renders. I avoid using them everywhere because they add complexity, and I always profile with React DevTools before optimizing."
+> "useMemo caches the result of a computation, useCallback caches the function reference itself. They're both about preventing unnecessary work across re-renders, but they only matter in specific situations: useMemo when a computation is genuinely expensive or a stable object reference is needed, useCallback when a function is passed to a React.memo child or used as a hook dependency. Without React.memo on the child, useCallback alone doesn't prevent re-renders. I avoid using them everywhere because they add complexity, and I always profile with React DevTools before optimizing."
 
 ---
 
@@ -242,7 +236,7 @@ Yes. Even though `handleClick` is stable (thanks to useCallback), `data` is a ne
 - **useMemo** = cache the computed value. **useCallback** = cache the function.
 - `useCallback(fn, deps)` is identical to `useMemo(() => fn, deps)`.
 - useCallback only matters when paired with **React.memo** on the child, or as a **hook dependency**.
-- useMemo only matters when the computation is **genuinely expensive**.
+- useMemo matters when the computation is **genuinely expensive**, or when a memoized child or a hook dependency needs a **stable object**.
 - Don't memoize everything. Measure first, optimize second.
 - Stale dependencies are the most common bug. Trust the lint rule.
 

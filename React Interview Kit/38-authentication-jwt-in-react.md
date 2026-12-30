@@ -32,136 +32,87 @@ tags: [geeky-frontend, react-interview-kit]
 
 1. User submits login credentials (email + password)
 2. Server validates credentials and returns a **JWT** (JSON Web Token)
-3. Client stores the token
-4. Client sends the token with every API request via the `Authorization: Bearer <token>` header
+3. The token is kept somewhere safe (see the table below)
+4. The browser sends it with every API request, as a cookie or an `Authorization: Bearer <token>` header
 5. Server validates the token on each request and returns data or 401
 
-### Login implementation
+A JWT has three parts: header, payload, signature. The payload is only encoded, **not encrypted**. Anyone can read it, so never put secrets in it. The signature stops people from changing it.
 
-jsx
+### Where should the token live?
 
-jsx
+|  | localStorage | httpOnly cookie | In memory (a JS variable) |
+| --- | --- | --- | --- |
+| Can JavaScript read it? | Yes | No | Only your own module, but injected code can still act |
+| Survives a refresh? | Yes | Yes | No |
+| Sent automatically? | No, you add a header | Yes | No, you add a header |
+| Main risk | XSS can steal the token | CSRF | Lost on refresh, so it needs a refresh token |
 
-```
+**What I would answer:** keep the session or refresh token in a `Secure`, `HttpOnly`, `SameSite` cookie. If the API needs a bearer token, keep a short-lived access token in memory. localStorage is simple and common in tutorials, but any XSS bug can copy the token and use it elsewhere.
+
+Be careful with one claim: httpOnly does not make XSS harmless. Injected code can still send requests as the user while the page is open. It just can't take the token away.
+
+### Option A: cookie session (simplest and safest for one web app)
+
+The server sets the cookie. React never touches a token.
+
+```jsx
 async function login(email, password) {
-  const response = await fetch('/api/auth/login', {
+  const res = await fetch('/api/auth/login', {
     method: 'POST',
+    credentials: 'include',      // send and accept cookies
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
   });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.message || 'Login failed');
-  }
-
-  const { token, user } = await response.json();
-  localStorage.setItem('token', token);
-  return user;
+  if (!res.ok) throw new Error('Wrong email or password');
+  return res.json();             // the user, not a token
 }
 ```
 
-### Authenticated API calls
+`credentials: 'include'` is only needed when the API is on a different origin. The server must then name the exact origin in its CORS headers, not `*`.
 
-jsx
+### Option B: access token in memory + refresh cookie
 
-jsx
+The access token lasts minutes. When it expires, the API returns 401, the client asks for a new one using the refresh cookie, and repeats the request once.
 
-```
+```jsx
+let accessToken = null;
+let refreshing = null;   // the refresh request in progress, shared by everyone
+
+function refreshAccessToken() {
+  refreshing ??= fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
+    .then(async (res) => {
+      if (!res.ok) throw new Error('Session expired');
+      accessToken = (await res.json()).accessToken;
+    })
+    .finally(() => { refreshing = null; });
+  return refreshing;
+}
+
 async function fetchWithAuth(url, options = {}) {
-  const token = localStorage.getItem('token');
+  const send = () => {
+    const headers = new Headers(options.headers);
+    if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
+    return fetch(url, { ...options, headers });
+  };
 
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      ...options.headers,
-      'Content-Type': 'application/json',
-      Authorization: token ? `Bearer ${token}` : '',
-    },
-  });
-
-  if (response.status === 401) {
-    localStorage.removeItem('token');
-    window.location.href = '/login';
-    throw new Error('Session expired');
+  let res = await send();
+  if (res.status === 401) {
+    await refreshAccessToken();   // throws if the session is really over
+    res = await send();           // retry once, not in a loop
   }
-
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response.json();
+  return res;
 }
 ```
+
+**The part interviewers look for:** if five requests get a 401 together, they must share **one** refresh call. Many servers rotate refresh tokens, so a second refresh with the old token would log the user out.
 
 ### AuthContext pattern
 
-jsx
+`AuthProvider` and `useAuth` are built in [Chapter 18](18-protected-routes-authentication-flow.md). The provider asks `/api/auth/me` who is logged in, shows a loader until it knows, and exposes `user`, `login`, and `logout`.
 
-jsx
+### On logout
 
-```
-const AuthContext = createContext(null);
-
-function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      fetch('/api/auth/me', {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-        .then(r => r.ok ? r.json() : Promise.reject())
-        .then(setUser)
-        .catch(() => localStorage.removeItem('token'))
-        .finally(() => setLoading(false));
-    } else {
-      setLoading(false);
-    }
-  }, []);
-
-  const login = async (email, password) => {
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-    const { token, user } = await res.json();
-    localStorage.setItem('token', token);
-    setUser(user);
-  };
-
-  const logout = () => {
-    localStorage.removeItem('token');
-    setUser(null);
-  };
-
-  if (loading) return <FullPageSpinner />;
-
-  return (
-    <AuthContext.Provider value={{ user, login, logout, isAuthenticated: !!user }}>
-      {children}
-    </AuthContext.Provider>
-  );
-}
-
-function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth must be used inside AuthProvider');
-  return context;
-}
-```
-
-### Token storage comparison
-
-|  | localStorage | httpOnly cookie |
-| --- | --- | --- |
-| JS access | Yes (vulnerable to XSS) | No (more secure) |
-| Sent with requests | Manual header | Automatic with same-domain requests |
-| XSS vulnerability | High | Low |
-| CSRF vulnerability | Low | High (mitigate with CSRF tokens) |
-| Setup complexity | Simple | Requires backend cooperation |
-
-For interviews, localStorage is the standard answer. Mention httpOnly cookies as the more secure production option.
+Clear the server session or refresh token, clear the in-memory token, and clear cached user data (`queryClient.clear()` with TanStack Query). Otherwise the next person on that computer may see old data.
 
 ---
 
@@ -169,9 +120,10 @@ For interviews, localStorage is the standard answer. Mention httpOnly cookies as
 
 - JWT flow: login, receive token, store it, attach to every request, handle 401.
 - Use **AuthContext + useAuth hook** for app-wide auth state.
-- **localStorage** for simplicity. **httpOnly cookies** for production security.
-- Always handle **token expiration** (401 responses) with redirect to login.
-- Show a **loading spinner** while validating the token on initial load.
+- Prefer an **httpOnly cookie**. If you need a bearer token, keep a short-lived one **in memory**. localStorage is exposed to XSS.
+- **Share one refresh request** when several calls get a 401 at once.
+- On a **401**, refresh once and retry. If that fails, go to login.
+- Show a **loading spinner** while checking the session on initial load.
 - Client-side auth is **UX only**. Server must validate tokens independently.
 
 ---

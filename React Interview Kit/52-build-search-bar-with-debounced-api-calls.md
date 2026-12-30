@@ -17,11 +17,7 @@ tags: [geeky-frontend, react-interview-kit]
 
 **What This Tests:** Custom hooks (useDebounce), useEffect with dependencies, loading/error states, API integration.
 
-jsx
-
-jsx
-
-```
+```jsx
 function useDebounce(value, delay = 500) {
   const [debouncedValue, setDebouncedValue] = useState(value);
 
@@ -36,57 +32,75 @@ function useDebounce(value, delay = 500) {
 function SearchBar() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const debouncedQuery = useDebounce(query, 300);
+  const [status, setStatus] = useState('idle');   // idle | loading | success | error
+  const debouncedQuery = useDebounce(query.trim(), 300);
 
   useEffect(() => {
-    if (!debouncedQuery.trim()) {
+    if (!debouncedQuery) {
       setResults([]);
+      setStatus('idle');   // also covers clearing the box while a request is running
       return;
     }
 
-    let cancelled = false;
-    setLoading(true);
+    const controller = new AbortController();
+    setStatus('loading');
 
-    fetch(`https://api.github.com/search/users?q=${debouncedQuery}`)
-      .then(res => res.json())
-      .then(data => {
-        if (!cancelled) {
-          setResults(data.items || []);
-          setLoading(false);
-        }
+    fetch(`https://api.github.com/search/users?q=${encodeURIComponent(debouncedQuery)}`, {
+      signal: controller.signal,
+    })
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);   // GitHub returns 403 when rate limited
+        return res.json();
       })
-      .catch(() => {
-        if (!cancelled) setLoading(false);
+      .then(data => {
+        setResults(data.items ?? []);
+        setStatus('success');
+      })
+      .catch(err => {
+        if (err.name !== 'AbortError') setStatus('error');
       });
 
-    return () => { cancelled = true; };
+    return () => controller.abort();   // a newer search cancels the older one
   }, [debouncedQuery]);
 
   return (
     <div>
-      <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search GitHub users..." />
+      <input
+        type="search"
+        value={query}
+        onChange={e => setQuery(e.target.value)}
+        aria-label="Search GitHub users"
+        placeholder="Search GitHub users..."
+      />
 
-      {loading && <p>Searching...</p>}
+      <div aria-live="polite">
+        {status === 'loading' && <p>Searching...</p>}
+        {status === 'error' && <p>Search failed. Please try again.</p>}
+        {status === 'success' && results.length === 0 && <p>No results found.</p>}
+      </div>
 
-      {!loading && results.length > 0 && (
+      {status === 'success' && results.length > 0 && (
         <ul>
           {results.slice(0, 10).map(user => (
             <li key={user.id}>
-              <img src={user.avatar_url} alt={user.login} width={32} height={32} />
+              <img src={user.avatar_url} alt="" width={32} height={32} />
               {user.login}
             </li>
           ))}
         </ul>
       )}
-
-      {!loading && debouncedQuery && results.length === 0 && <p>No results found.</p>}
     </div>
   );
 }
 ```
 
-**Key Concepts:** Custom useDebounce hook, race condition prevention with cancelled flag, conditional rendering for loading/empty/results states, limiting displayed results.
+**Key Concepts:** Custom useDebounce hook, `AbortController` so an old response can't replace a new one, one `status` value instead of several booleans, separate empty and error states, `encodeURIComponent` for user input.
+
+**What interviewers push on:**
+
+- Debounce alone does not fix the race. Two requests can still overlap on a slow network.
+- What happens if the user clears the box mid-request? The loading text must go away.
+- Extension: cache results by query, or move to TanStack Query with `queryKey: ['users', debouncedQuery]`. For keyboard selection, see the autocomplete in [questions/26](questions/26-machine-coding.md).
 
 ---
 

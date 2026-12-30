@@ -17,11 +17,7 @@ tags: [geeky-frontend, react-interview-kit]
 
 **What This Tests:** 2D state management, game logic, derived state (winner), conditional rendering.
 
-jsx
-
-jsx
-
-```
+```jsx
 function TicTacToe() {
   const [board, setBoard] = useState(Array(9).fill(null));
   const [isXTurn, setIsXTurn] = useState(true);
@@ -49,11 +45,12 @@ function TicTacToe() {
 
   return (
     <div style={{ textAlign: 'center' }}>
-      <h2>{status}</h2>
+      <h2 aria-live="polite">{status}</h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 80px)', gap: 4, justifyContent: 'center' }}>
         {board.map((cell, i) => (
           <button
             key={i}
+            aria-label={`Square ${i + 1}, ${cell ?? 'empty'}`}
             onClick={() => handleClick(i)}
             style={{ width: 80, height: 80, fontSize: 28, fontWeight: 'bold', cursor: cell || winner ? 'default' : 'pointer' }}
           >
@@ -82,6 +79,10 @@ function calculateWinner(board) {
 ```
 
 **Key Concepts:** Flat array for 2D grid, derived state for winner and draw, preventing clicks on filled cells or after game ends, pure function for win detection, CSS Grid for layout.
+
+---
+
+**Common follow-up: undo or time travel.** Store a `history` array of boards and a `move` index. The current board is `history[move]`, and whose turn it is comes from `move % 2`. On a new move, drop any future boards with `history.slice(0, move + 1)` first.
 
 ---
 

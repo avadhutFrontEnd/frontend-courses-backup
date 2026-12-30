@@ -17,15 +17,11 @@ tags: [geeky-frontend, react-interview-kit]
 
 **What This Tests:** Full CRUD operations, filtering, immutable state updates, useReducer.
 
-jsx
-
-jsx
-
-```
+```jsx
 function todoReducer(state, action) {
   switch (action.type) {
     case 'ADD':
-      return [...state, { id: Date.now(), text: action.text, done: false }];
+      return [...state, { id: action.id, text: action.text, done: false }];
     case 'TOGGLE':
       return state.map(t => t.id === action.id ? { ...t, done: !t.done } : t);
     case 'DELETE':
@@ -44,15 +40,14 @@ function TodoApp() {
   const [editingId, setEditingId] = useState(null);
   const [editText, setEditText] = useState('');
 
-  const handleAdd = () => {
+  const handleAdd = (e) => {
+    e.preventDefault();
     if (!input.trim()) return;
-    dispatch({ type: 'ADD', text: input.trim() });
+    dispatch({ type: 'ADD', id: crypto.randomUUID(), text: input.trim() });
     setInput('');
   };
 
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') handleAdd();
-  };
+
 
   const startEdit = (todo) => {
     setEditingId(todo.id);
@@ -74,14 +69,15 @@ function TodoApp() {
 
   return (
     <div>
-      <div>
-        <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKeyDown} placeholder="Add a todo..." />
-        <button onClick={handleAdd} disabled={!input.trim()}>Add</button>
-      </div>
+      {/* A form gives us Enter-to-submit for free */}
+      <form onSubmit={handleAdd}>
+        <input value={input} onChange={e => setInput(e.target.value)} aria-label="New todo" placeholder="Add a todo..." />
+        <button disabled={!input.trim()}>Add</button>
+      </form>
 
       <div>
         {['all', 'active', 'completed'].map(f => (
-          <button key={f} onClick={() => setFilter(f)} style={{ fontWeight: filter === f ? 'bold' : 'normal' }}>
+          <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f} style={{ fontWeight: filter === f ? 'bold' : 'normal' }}>
             {f.charAt(0).toUpperCase() + f.slice(1)}
           </button>
         ))}
@@ -95,15 +91,19 @@ function TodoApp() {
             <li key={todo.id}>
               {editingId === todo.id ? (
                 <>
-                  <input value={editText} onChange={e => setEditText(e.target.value)} onKeyDown={e => e.key === 'Enter' && saveEdit(todo.id)} autoFocus />
+                  <input value={editText} onChange={e => setEditText(e.target.value)} onKeyDown={e => {
+                    if (e.key === 'Enter') saveEdit(todo.id);
+                    if (e.key === 'Escape') setEditingId(null);
+                  }} aria-label="Edit todo" autoFocus />
                   <button onClick={() => saveEdit(todo.id)}>Save</button>
                   <button onClick={() => setEditingId(null)}>Cancel</button>
                 </>
               ) : (
                 <>
-                  <span onClick={() => dispatch({ type: 'TOGGLE', id: todo.id })} style={{ textDecoration: todo.done ? 'line-through' : 'none', cursor: 'pointer' }}>
+                  <label style={{ textDecoration: todo.done ? 'line-through' : 'none' }}>
+                    <input type="checkbox" checked={todo.done} onChange={() => dispatch({ type: 'TOGGLE', id: todo.id })} />
                     {todo.text}
-                  </span>
+                  </label>
                   <button onClick={() => startEdit(todo)}>Edit</button>
                   <button onClick={() => dispatch({ type: 'DELETE', id: todo.id })}>Delete</button>
                 </>
@@ -119,7 +119,7 @@ function TodoApp() {
 }
 ```
 
-**Key Concepts:** useReducer for CRUD, inline editing with separate edit state, filtering with derived state, Enter key handling, empty state, disabled button for empty input.
+**Key Concepts:** useReducer for CRUD, inline editing with separate edit state, filtering with derived state, a real form for Enter-to-submit, checkboxes that work with the keyboard, ids created outside the reducer, empty state, disabled button for empty input.
 
 ---
 

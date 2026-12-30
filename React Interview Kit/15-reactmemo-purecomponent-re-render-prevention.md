@@ -33,9 +33,7 @@ tags: [geeky-frontend, react-interview-kit]
 
 By default, when a parent component re-renders, **all of its children re-render too**, regardless of whether their props changed. This is React's default behavior and it's usually fine. But for expensive components, it's wasteful.
 
-jsx
-
-```
+```jsx
 function Parent() {
   const [count, setCount] = useState(0);
 
@@ -57,9 +55,7 @@ function Parent() {
 
 `React.memo` wraps a functional component and tells React: "Only re-render this component if its props actually changed."
 
-jsx
-
-```
+```jsx
 const ExpensiveChild = React.memo(function ExpensiveChild({ name }) {
   console.log('ExpensiveChild rendered');
   return <p>Hello, {name}</p>;
@@ -70,11 +66,9 @@ const ExpensiveChild = React.memo(function ExpensiveChild({ name }) {
 
 ### How it decides: shallow comparison
 
-React.memo compares each prop using `===` (strict equality). For primitives (strings, numbers, booleans), this works perfectly. For objects and arrays, it only checks if the reference is the same, not whether the contents are identical.
+React.memo compares each prop using `Object.is`, which is almost the same as `===`. For primitives (strings, numbers, booleans), this works perfectly. For objects and arrays, it only checks if the reference is the same, not whether the contents are identical.
 
-jsx
-
-```
+```jsx
 // ✅ Primitive props: shallow comparison works
 <MemoChild name="Alice" count={5} />
 
@@ -86,6 +80,9 @@ jsx
 
 // ❌ Inline function: new reference every render
 <MemoChild onClick={() => doSomething()} />
+
+// ❌ JSX children: a new element object every render
+<MemoCard><p>Hello</p></MemoCard>
 ```
 
 To fix these, use `useMemo` for objects/arrays and `useCallback` for functions (covered in 2.3).
@@ -94,9 +91,7 @@ To fix these, use `useMemo` for objects/arrays and `useCallback` for functions (
 
 You can provide your own comparison function as the second argument to React.memo:
 
-jsx
-
-```
+```jsx
 const UserCard = React.memo(
   function UserCard({ user }) {
     return <div>{user.name} ({user.age})</div>;
@@ -104,12 +99,13 @@ const UserCard = React.memo(
   (prevProps, nextProps) => {
     // Return true to SKIP re-render, false to allow it
     return prevProps.user.id === nextProps.user.id
-        && prevProps.user.name === nextProps.user.name;
+        && prevProps.user.name === nextProps.user.name
+        && prevProps.user.age === nextProps.user.age;   // compare everything you render
   }
 );
 ```
 
-Use this sparingly. If your custom comparison is wrong, you'll have stale UI bugs that are very hard to track down.
+Use this sparingly. If you forget a field the component displays, or a callback prop, the UI goes stale and the bug is hard to track down.
 
 ---
 
@@ -117,9 +113,7 @@ Use this sparingly. If your custom comparison is wrong, you'll have stale UI bug
 
 `PureComponent` is the class component version of React.memo. It implements `shouldComponentUpdate` with a shallow props and state comparison automatically.
 
-jsx
-
-```
+```jsx
 // Class: PureComponent
 class Greeting extends React.PureComponent {
   render() {
@@ -148,6 +142,7 @@ In new code, use React.memo. PureComponent is for legacy class components you ha
 | `useCallback` | Recreation of function references | Wrap the function |
 | Move state down | Unrelated components re-rendering | Keep state close to where it's used |
 | Split components | Large re-renders | Break big components into smaller ones |
+| Pass JSX as `children` | Re-rendering content the wrapper doesn't own | Keep state in the wrapper, pass the slow part in |
 
 The last two are free and don't add any code complexity. Try them first before reaching for memoization hooks.
 
@@ -159,15 +154,13 @@ The last two are free and don't add any code complexity. Try them first before r
 
 **Mistake 2: Memoizing the child but passing new object/function references.** React.memo becomes useless if any prop changes on every render.
 
-**Mistake 3: Thinking React.memo makes the component "pure."** It only prevents re-renders from parent changes. If the component's own state changes, it still re-renders (which is correct behavior).
+**Mistake 3: Thinking React.memo makes the component "pure."** It only prevents re-renders from parent changes. If the component's own state changes, or a context it reads changes, it still re-renders (which is correct behavior).
 
 ---
 
 ## 🔥 Output Question
 
-jsx
-
-```
+```jsx
 const Child = React.memo(({ user }) => {
   console.log('Child rendered');
   return <p>{user.name}</p>;

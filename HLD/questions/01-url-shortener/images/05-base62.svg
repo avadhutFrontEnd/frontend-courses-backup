@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="900" height="320" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Base62: same idea as decimal, but 62 symbols per position</text>
+<g font-family="monospace" font-size="14">
+<rect x="40" y="55" width="820" height="44" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="55" y="83"><tspan fill="#0284c7">0123456789</tspan><tspan fill="#7c3aed">ABCDEFGHIJKLMNOPQRSTUVWXYZ</tspan><tspan fill="#d97706">abcdefghijklmnopqrstuvwxyz</tspan></text>
+<text x="700" y="83" font-family="Segoe UI, Helvetica, sans-serif" font-size="12" fill="#64748b">10 + 26 + 26 = 62</text></g>
+<g font-size="13">
+<rect x="40" y="115" width="400" height="130" rx="10" fill="#e0f2fe" stroke="#0284c7"/>
+<text x="55" y="138" font-weight="700" fill="#0c4a6e">Counter → code</text>
+<g font-family="monospace" fill="#0c4a6e"><text x="55" y="162">10        → "A"</text><text x="55" y="182">61        → "z"</text><text x="55" y="202">62        → "10"</text><text x="55" y="222">125       → "21"  (2×62 + 1)</text></g>
+<rect x="460" y="115" width="400" height="130" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+<text x="475" y="138" font-weight="700" fill="#166534">How many codes per length?</text>
+<g font-family="monospace" fill="#14532d"><text x="475" y="162">5 chars: 62⁵ ≈ 916 million</text><text x="475" y="182">6 chars: 62⁶ ≈ 56.8 billion</text><text x="475" y="202">7 chars: 62⁷ ≈ 3.5 trillion</text></g>
+<text x="475" y="228" fill="#14532d" font-size="12">1 B URLs → 6 characters is enough</text></g>
+<rect x="40" y="260" width="820" height="46" rx="10" fill="#fef3c7" stroke="#d97706"/>
+<text x="450" y="280" text-anchor="middle" font-size="13" fill="#92400e" font-weight="700">Tip: start the counter at 62⁵ (916,132,832) so every code is exactly 6 characters ("100000" … "zzzzzz")</text>
+<text x="450" y="298" text-anchor="middle" font-size="12" fill="#78350f">That still leaves ~55.9 billion codes. Starting at 1 gives "1", "2", … which look odd and leak your volume.</text>
+</svg>

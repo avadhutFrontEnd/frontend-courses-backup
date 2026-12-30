@@ -17,18 +17,14 @@ tags: [geeky-frontend, react-interview-kit]
 
 **What This Tests:** useReducer pattern, action types, controlled inputs, dispatch.
 
-jsx
-
-jsx
-
-```
+```jsx
 function counterReducer(state, action) {
   switch (action.type) {
     case 'INCREMENT': return { count: state.count + 1 };
     case 'DECREMENT': return { count: Math.max(0, state.count - 1) };
     case 'RESET': return { count: 0 };
-    case 'SET': return { count: Number(action.payload) || 0 };
-    default: return state;
+    case 'SET': return { count: Math.max(0, Number(action.payload) || 0) };
+    default: throw new Error(`Unknown action: ${action.type}`);
   }
 }
 
@@ -52,6 +48,7 @@ function Counter() {
           type="number"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
+          aria-label="Set value"
           placeholder="Set value"
         />
         <button onClick={handleSet}>Set</button>

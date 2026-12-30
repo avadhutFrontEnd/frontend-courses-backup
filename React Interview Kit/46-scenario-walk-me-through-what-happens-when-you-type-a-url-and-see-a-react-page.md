@@ -31,7 +31,7 @@ The browser looks up the domain name and resolves it to an IP address (checking 
 
 ### 2. TCP/TLS Connection
 
-The browser establishes a TCP connection (3-way handshake). For HTTPS, a TLS handshake follows for encryption.
+The browser establishes a TCP connection (3-way handshake). For HTTPS, a TLS handshake follows for encryption. With HTTP/3, both happen together over QUIC, which runs on UDP.
 
 ### 3. HTTP Request
 
@@ -43,50 +43,42 @@ For a React SPA (client-side rendered), the server responds with a minimal HTML 
 
 ### 5. Browser Parses HTML
 
-The browser constructs the DOM. When it encounters `<script>` tags, it downloads the JavaScript bundles.
+The browser constructs the DOM. When it encounters `<script>` tags, it downloads the JavaScript bundles. Vite outputs `type="module"` scripts, which are deferred, so they run after the HTML is parsed. CSS blocks the first paint until it loads.
 
 ### 6. JavaScript Executes
 
 React's entry point runs:
 
-jsx
-
-```
+```jsx
 const root = createRoot(document.getElementById('root'));
 root.render(<App />);
 ```
 
-### 7. React Builds the Virtual DOM
+### 7. React Renders, and the Router Picks the Page
 
-React calls your component functions recursively down the tree, creating a Virtual DOM (a JavaScript object tree describing the UI).
+React calls your components from the top down. The router is one of them. It reads the current URL during this render and picks the matching route. For `/products/42`, it matches `<Route path="/products/:id">` and provides `{ id: '42' }` via `useParams()`. If the page is lazy loaded, its chunk downloads now and Suspense shows the fallback.
 
 ### 8. React Commits to the Real DOM
 
-React creates real DOM nodes from the Virtual DOM and inserts them into `<div id="root">`.
+React creates real DOM nodes and inserts them into `<div id="root">`. The browser then does layout and paints.
 
 ### 9. Effects Run
 
-After painting, `useEffect` callbacks execute. Data fetching, event listener setup, and side effects happen here.
+`useEffect` callbacks run, usually after the paint. Data fetching, event listener setup, and other side effects happen here.
 
-### 10. React Router Matches the URL
+### 10. Data Arrives and React Re-renders
 
-React Router checks the current URL against defined routes and renders the matching component. For `/products/42`, it matches `<Route path="/products/:id">` and provides `{ id: '42' }` via `useParams()`.
+Loading states show while data is fetched. Once it arrives, a state update triggers a re-render, and React updates only what changed.
 
-### 11. Data Fetching and Re-render
+### With SSR, the order is different
 
-The matched component fires API calls. Loading states show while data is fetched. Once data arrives, state updates trigger a re-render with the actual content.
-
-### 12. Hydration (SSR only)
-
-If the page was server-rendered, React "hydrates" the existing HTML by attaching event listeners and state. The page was already visible but becomes fully interactive after hydration.
+The server fetches the data and renders the HTML, so step 5 already shows real content. When the JavaScript loads, React **hydrates**: it runs the components, matches them to the existing HTML, and attaches event handlers. The page is visible before that, but React's handlers only work after it.
 
 ---
 
-![i46_01_064e6e34.png](assets/i46_01_064e6e34.png)
-
 ## 🗣️ Sample Answer
 
-> "When you type a URL, the browser resolves the domain via DNS, establishes a TCP/TLS connection, and sends an HTTP GET request. For a React SPA, the server returns a minimal HTML shell with script tags. The browser parses the HTML, downloads the JS bundle, and React's `createRoot` mounts the App component. React builds a Virtual DOM, diffs it against the empty DOM, and commits real DOM nodes. After painting, useEffect callbacks run for data fetching. React Router matches the URL to the correct route component. If it's SSR with Next.js, the server pre-renders full HTML so users see content immediately, and React hydrates the page on the client to make it interactive."
+> "When you type a URL, the browser resolves the domain via DNS, establishes a TCP/TLS connection, and sends an HTTP GET request. For a React SPA, the server returns a minimal HTML shell with script tags. The browser parses the HTML, downloads the JS bundle, and React's `createRoot` mounts the App component. React renders the components, and during that render the router matches the URL to the right page. React then commits real DOM nodes and the browser paints. After that, useEffect callbacks start data fetching, and the page re-renders when the data arrives. If it's SSR with Next.js, the server pre-renders full HTML so users see content immediately, and React hydrates the page on the client to make it interactive."
 
 ---
 
