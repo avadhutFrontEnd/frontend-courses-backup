@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" viewBox="0 0 900 440">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect width="900" height="440" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Vector clocks: detecting concurrent writes (the shopping cart)</text>
+<g font-size="12" text-anchor="middle">
+<rect x="330" y="55" width="240" height="56" rx="10" fill="#f1f5f9" stroke="#64748b"/><text x="450" y="78" font-weight="700">[shoes]</text><text x="450" y="97" font-family="monospace">{N1:1}</text>
+<rect x="60" y="165" width="280" height="56" rx="10" fill="#e0f2fe" stroke="#0284c7"/><text x="200" y="188" font-weight="700">written on N1: [shoes, shirt]</text><text x="200" y="207" font-family="monospace">{N1:2}</text>
+<rect x="560" y="165" width="280" height="56" rx="10" fill="#fff7ed" stroke="#ea580c"/><text x="700" y="188" font-weight="700">written on N2: [shoes, hat]</text><text x="700" y="207" font-family="monospace">{N1:1, N2:1}</text>
+<rect x="250" y="285" width="400" height="56" rx="10" fill="#dcfce7" stroke="#16a34a"/><text x="450" y="308" font-weight="700">client merges: [shoes, shirt, hat]</text><text x="450" y="327" font-family="monospace">{N1:3, N2:1}  (max of both, then +1 by the writer)</text></g>
+<g><line x1="390" y1="111" x2="220" y2="162" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><line x1="510" y1="111" x2="680" y2="162" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="200" y1="221" x2="360" y2="282" stroke="#16a34a" stroke-width="2" marker-end="url(#g)"/><line x1="700" y1="221" x2="540" y2="282" stroke="#16a34a" stroke-width="2" marker-end="url(#g)"/></g>
+<line x1="450" y1="118" x2="450" y2="232" stroke="#dc2626" stroke-width="3" stroke-dasharray="8 6"/><rect x="385" y="136" width="130" height="18" fill="#ffffff"/><text x="450" y="149" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">network partition</text>
+<rect x="150" y="238" width="600" height="18" rx="4" fill="#ffffff"/><text x="450" y="251" text-anchor="middle" font-size="12" font-weight="700" fill="#7c3aed">N1 bigger in one slot, N2 in another → CONCURRENT → return both ("siblings")</text>
+<rect x="30" y="355" width="840" height="72" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="45" y="377" font-size="12" fill="#334155"><tspan font-weight="700">Compare:</tspan> every counter ≥ the other's → newer, safe to overwrite · bigger in some and smaller in others → concurrent, keep both.</text>
+<text x="45" y="397" font-size="12" fill="#334155"><tspan font-weight="700">Last-write-wins</tspan> would keep one cart by timestamp. Measured: with a 5 s clock skew, the write made 2 s later is the one thrown away.</text>
+<text x="45" y="417" font-size="12" fill="#334155"><tspan font-weight="700">Union merge caveat</tspan> (from the Dynamo paper): an item deleted on one side can reappear after the merge.</text>
+</svg>

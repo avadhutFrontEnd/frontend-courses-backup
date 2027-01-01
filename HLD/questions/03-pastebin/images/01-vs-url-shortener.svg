@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" viewBox="0 0 900 420">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect width="900" height="420" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Pastebin = URL shortener + a big payload</text>
+<g font-size="13">
+<rect x="30" y="55" width="400" height="345" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
+<text x="230" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#166534">♻️ Reused from the URL shortener</text>
+<text x="50" y="115">• short unique key in the URL (base62)</text>
+<text x="50" y="143">• reads ≫ writes → cache in front of the DB</text>
+<text x="50" y="171">• expiry → 410 Gone</text>
+<text x="50" y="199">• INSERT + primary key catches duplicates</text>
+<text x="50" y="227">• read / write services behind a gateway</text>
+<text x="50" y="255">• rate-limit creation (abuse)</text>
+<text x="50" y="283">• availability &gt; consistency (mostly)</text>
+<rect x="50" y="310" width="360" height="72" rx="8" fill="#dcfce7" stroke="#86efac"/>
+<text x="230" y="336" text-anchor="middle" font-family="monospace" font-size="12">short.ly/abc → 302 → long URL</text>
+<text x="230" y="362" text-anchor="middle" font-size="12" fill="#166534">payload ≈ 100 bytes, lives in the DB row</text>
+<rect x="470" y="55" width="400" height="345" rx="12" fill="#fff7ed" stroke="#ea580c"/>
+<text x="670" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#9a3412">🆕 New in Pastebin</text>
+<text x="490" y="115">• content (KB–MB) goes to <tspan font-weight="700">S3</tspan>, metadata to the DB</text>
+<text x="490" y="143">• serve the content itself, through a <tspan font-weight="700">CDN</tspan></text>
+<text x="490" y="171">• big uploads go straight to S3 (pre-signed URL)</text>
+<text x="490" y="199">• keys must be <tspan font-weight="700">unguessable</tspan> (unlisted pastes)</text>
+<text x="490" y="227">• expiry must also delete the blob (sweeper)</text>
+<text x="490" y="255">• burn after reading (exactly-once read)</text>
+<text x="490" y="283">• storage math matters: TBs, not GBs</text>
+<rect x="490" y="310" width="360" height="72" rx="8" fill="#ffedd5" stroke="#fdba74"/>
+<text x="670" y="336" text-anchor="middle" font-family="monospace" font-size="12">paste.ly/q7Xk2mP9aZ → 200 + text</text>
+<text x="670" y="362" text-anchor="middle" font-size="12" fill="#9a3412">payload up to 10 MB, lives in object storage</text>
+</g>
+</svg>

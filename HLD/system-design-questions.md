@@ -23,7 +23,7 @@ Start here. One clear core problem each. Good for applying fundamentals from the
 | 1 | URL Shortener | Hashing, redirects, unique IDs, basic DB and cache | ⭐ [Hello Interview: Design Bitly](https://www.youtube.com/watch?v=iUU4O1sWtJA) |
 | 2 | Rate Limiter | Counters, windows, Redis, abuse protection | ⭐ [Hello Interview: Distributed Rate Limiter](https://www.youtube.com/watch?v=MIJFyUPG4Z4) |
 | 3 | Pastebin / text paste service | Short-lived storage, expiry, read-heavy traffic | [System Design: Pastebin](https://www.youtube.com/watch?v=9wAj-5IMdyU) ⚠️ · [System Design Mock Interview: Design Pastebin](https://www.youtube.com/watch?v=a2UEfsGzNUw) ⚠️ |
-| 4 | Key-value store | Put/get, replication basics, consistency choices | [System Design Interview: Distributed Key Value Store](https://www.youtube.com/watch?v=PRxiPa4LVos) ⚠️ |
+| 4 | Key-value store | Put/get, replication basics, consistency choices | [TechPrep: Design a Distributed Key-Value Store](https://www.youtube.com/watch?v=Uqk7IQFS-Eo) (used for the Q4 note) · [System Design Interview: Distributed Key Value Store](https://www.youtube.com/watch?v=PRxiPa4LVos) ⚠️ |
 
 ---
 

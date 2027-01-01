@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" viewBox="0 0 900 430">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect width="900" height="430" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Split it: small metadata in the DB, the content in S3</text>
+<g font-size="13" text-anchor="middle">
+<rect x="30" y="140" width="130" height="70" rx="10" fill="#e0f2fe" stroke="#0284c7"/><text x="95" y="172" font-weight="700">Client</text><text x="95" y="191" font-size="11" fill="#0369a1">POST /pastes</text>
+<rect x="250" y="130" width="170" height="90" rx="10" fill="#f1f5f9" stroke="#64748b"/><text x="335" y="160" font-weight="700">Write service</text><text x="335" y="182" font-size="11" fill="#475569">s3_key = pastes/&lt;uuid&gt;</text><text x="335" y="198" font-size="11" fill="#475569">key = 10 random chars</text>
+<rect x="560" y="60" width="300" height="130" rx="10" fill="#fff7ed" stroke="#ea580c"/><text x="710" y="88" font-weight="700">S3 (object storage)</text><text x="710" y="112" font-size="11" font-family="monospace" fill="#9a3412">pastes/3f9c…e21 → "def main(): …"</text><text x="710" y="132" font-size="11" fill="#9a3412">big, immutable, cheap (~$0.023/GB-month)</text><text x="710" y="150" font-size="11" fill="#9a3412">11 nines durability</text><text x="710" y="168" font-size="11" fill="#9a3412">no queries, just GET/PUT by name</text>
+<rect x="560" y="220" width="300" height="110" rx="10" fill="#ede9fe" stroke="#7c3aed"/><text x="710" y="248" font-weight="700">Postgres: pastes (metadata)</text><text x="710" y="272" font-size="11" fill="#5b21b6">~200 bytes per row</text><text x="710" y="290" font-size="11" fill="#5b21b6">queryable: owner, expiry, status</text><text x="710" y="308" font-size="11" fill="#5b21b6">index on expires_at for cleanup</text></g>
+<g font-size="12">
+<line x1="160" y1="175" x2="247" y2="175" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="420" y1="150" x2="557" y2="120" stroke="#ea580c" stroke-width="2" marker-end="url(#o)"/><text x="465" y="118" font-weight="700" fill="#9a3412">① PUT blob</text>
+<line x1="420" y1="200" x2="557" y2="260" stroke="#7c3aed" stroke-width="2" marker-end="url(#p)"/><text x="440" y="252" font-weight="700" fill="#5b21b6">② INSERT row</text>
+<path d="M710,220 L710,193" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a)"/><text x="720" y="210" font-size="11" fill="#475569">s3_key points here</text></g>
+<rect x="30" y="345" width="840" height="70" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="45" y="367" font-size="12" font-family="monospace" fill="#334155">key (PK) | s3_key | size | created_at | expires_at | visibility | burn_after_read | status | owner_id</text>
+<text x="45" y="390" font-size="12" fill="#475569">Order matters: blob first, row second → a row never points at a missing blob. A crash in between leaves an orphan blob,</text>
+<text x="45" y="406" font-size="12" fill="#475569">which is harmless (nobody can reach it) and is cleaned up later. Blob name ≠ paste key, so a key collision can't overwrite content.</text>
+</svg>

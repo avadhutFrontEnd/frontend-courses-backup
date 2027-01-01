@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" viewBox="0 0 900 450">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect width="900" height="450" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Failures: detect, cover, repair</text>
+<g font-size="12">
+<rect x="20" y="55" width="275" height="250" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
+<text x="157" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">① Gossip: who is alive?</text>
+<g font-size="11" font-weight="700" text-anchor="middle">
+<circle cx="90" cy="125" r="15" fill="#dcfce7" stroke="#16a34a"/><text x="90" y="129">A</text>
+<circle cx="225" cy="125" r="15" fill="#dcfce7" stroke="#16a34a"/><text x="225" y="129">B</text>
+<circle cx="90" cy="205" r="15" fill="#dcfce7" stroke="#16a34a"/><text x="90" y="209">C</text>
+<circle cx="225" cy="205" r="15" fill="#fee2e2" stroke="#dc2626"/><text x="225" y="209">D</text></g>
+<line x1="105" y1="125" x2="207" y2="125" stroke="#16a34a" stroke-dasharray="4 3" marker-end="url(#g)"/><line x1="90" y1="140" x2="90" y2="187" stroke="#16a34a" stroke-dasharray="4 3" marker-end="url(#g)"/>
+<text x="35" y="250">each second, tell 1 random peer your</text><text x="35" y="266">list of heartbeat counters</text>
+<text x="35" y="288" font-weight="700">100 nodes: ~12 rounds ≈ 12 s (measured)</text>
+<rect x="312" y="55" width="275" height="250" rx="12" fill="#fff7ed" stroke="#ea580c"/>
+<text x="450" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">② Hinted handoff: brief outage</text>
+<text x="327" y="108">Replicas for key: [C, D, E]. D is down.</text>
+<text x="327" y="132">→ F takes the write + a hint "for D"</text>
+<text x="327" y="150">  (counts toward W: a <tspan font-weight="700">sloppy quorum</tspan>)</text>
+<text x="327" y="174">→ gossip: D is back</text>
+<text x="327" y="192">→ F streams the hinted writes to D</text>
+<text x="327" y="216" fill="#475569">Hints are kept for a limited time</text>
+<text x="327" y="232" fill="#475569">(Cassandra: 3 hours by default).</text>
+<text x="327" y="256" fill="#475569">Longer outage → hints dropped →</text>
+<text x="327" y="272" fill="#475569">needs anti-entropy repair ④.</text>
+<rect x="605" y="55" width="275" height="250" rx="12" fill="#eff6ff" stroke="#2563eb"/>
+<text x="742" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">③ Read repair: on the read path</text>
+<text x="620" y="108">A quorum read gets:</text>
+<text x="620" y="128" font-family="monospace">C: v2 {C:2}   E: v1 {C:1}</text>
+<text x="620" y="152">→ return v2 to the client</text>
+<text x="620" y="172">→ write v2 back to E</text>
+<text x="620" y="196" fill="#475569">Fixes only keys that are read.</text>
+<text x="620" y="212" fill="#475569">Cold keys can stay stale for</text>
+<text x="620" y="228" fill="#475569">a long time → ④.</text></g>
+<rect x="20" y="320" width="860" height="115" rx="12" fill="#f5f3ff" stroke="#7c3aed"/>
+<text x="35" y="344" font-size="14" font-weight="700" fill="#5b21b6">④ Anti-entropy with Merkle trees (background, covers everything)</text>
+<text x="35" y="368" font-size="12" fill="#334155">Each replica builds a hash tree over its key ranges: leaf = hash of one range, parent = hash of its children, root = one hash.</text>
+<text x="35" y="388" font-size="12" fill="#334155">Equal roots → in sync, done. Different → only descend into children whose hashes differ.</text>
+<text x="35" y="408" font-size="12" fill="#334155">Measured: 100,000 keys, 1 stale, 1,024 leaves → 21 hash comparisons → sync 91 keys instead of 100,000.</text>
+<text x="35" y="426" font-size="12" fill="#64748b">Cost: building the tree means reading all the data, so it runs as a scheduled job ("nodetool repair" in Cassandra), not continuously.</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" viewBox="0 0 900 440">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect width="900" height="440" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Burn after reading: exactly one reader may win</text>
+<g font-size="12">
+<rect x="30" y="55" width="410" height="225" rx="12" fill="#fef2f2" stroke="#dc2626"/>
+<text x="235" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#991b1b">❌ Read, then delete</text>
+<text x="50" y="108" font-family="monospace">A: SELECT → status ready</text>
+<text x="50" y="128" font-family="monospace">B: SELECT → status ready</text>
+<text x="50" y="148" font-family="monospace">A: GET blob → shows secret</text>
+<text x="50" y="168" font-family="monospace">B: GET blob → shows secret</text>
+<text x="50" y="188" font-family="monospace">A: UPDATE status = burned</text>
+<text x="50" y="208" font-family="monospace">B: UPDATE status = burned</text>
+<text x="50" y="240" font-weight="700" fill="#991b1b">Test: 10 simultaneous readers → 10 saw it</text>
+<text x="50" y="262" fill="#475569">Same check-then-act race as the rate limiter</text>
+<rect x="460" y="55" width="410" height="225" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
+<text x="665" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#166534">✅ One atomic conditional UPDATE</text>
+<text x="480" y="108" font-family="monospace" font-size="11">UPDATE pastes SET status = 'burned'</text>
+<text x="480" y="125" font-family="monospace" font-size="11">WHERE key = $1 AND status = 'ready'</text>
+<text x="480" y="142" font-family="monospace" font-size="11">  AND (expires_at IS NULL OR expires_at &gt; now())</text>
+<text x="480" y="159" font-family="monospace" font-size="11">RETURNING s3_key;</text>
+<text x="480" y="186">1 row back → you won: fetch and show the blob</text>
+<text x="480" y="206">0 rows → someone else won → 404</text>
+<text x="480" y="240" font-weight="700" fill="#166534">Test: 10 simultaneous readers → exactly 1</text>
+<text x="480" y="262" fill="#475569">The DB row lock serializes the two UPDATEs</text></g>
+<rect x="30" y="295" width="840" height="130" rx="10" fill="#fffbeb" stroke="#f59e0b"/>
+<text x="45" y="319" font-size="13" font-weight="700" fill="#92400e">⚠️ The frontend trap: link previews</text>
+<text x="45" y="343" font-size="12" fill="#334155">Paste the link into Slack/WhatsApp and their bot GETs it to build a preview. If GET burned the paste, the bot "read" it and the real person sees 404.</text>
+<text x="45" y="365" font-size="12" fill="#334155">Fix: GET returns a "Click to reveal" page with no content (Cache-Control: no-store). The button sends <tspan font-family="monospace">POST /pastes/{key}/reveal</tspan>,</text>
+<text x="45" y="385" font-size="12" fill="#334155">which runs the UPDATE above. Bots don't click buttons or send POSTs. Never let a CDN cache these pastes.</text>
+<text x="45" y="409" font-size="12" fill="#475569">Trade-off: if the blob fetch fails after winning, the paste is lost. "At most once" is what burn-after-reading promises.</text>
+</svg>

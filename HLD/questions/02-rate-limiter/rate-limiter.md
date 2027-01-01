@@ -1,4 +1,4 @@
-# Q2. Design a Distributed Rate Limiter
+ # Q2. Design a Distributed Rate Limiter
 
 > **In one line:** limit how many requests each client can make in a time window (e.g. 100/minute), at **1 M requests/second**, adding **under 10 ms** per request. The interesting parts are **where it lives**, **which algorithm**, **shared state in Redis without race conditions**, and **sharding + failure handling**.
 

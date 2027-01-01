@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" viewBox="0 0 900 440">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect width="900" height="440" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Every problem has one named technique</text>
+<g font-size="13">
+<g font-weight="700" fill="#475569"><text x="40" y="66">Problem</text><text x="400" y="66">Technique</text><text x="700" y="66">Section</text></g>
+<line x1="30" y1="76" x2="870" y2="76" stroke="#cbd5e1"/>
+<rect x="30" y="84" width="840" height="36" rx="6" fill="#fff7ed"/><text x="40" y="107">Fast, durable writes on one machine</text><text x="400" y="107" font-weight="700" fill="#9a3412">WAL + memtable + SSTables (LSM tree)</text><text x="700" y="107" fill="#64748b">storage engine</text>
+<rect x="30" y="124" width="840" height="36" rx="6" fill="#fff7ed"/><text x="40" y="147">Reads for missing keys</text><text x="400" y="147" font-weight="700" fill="#9a3412">Bloom filters (+ compaction)</text><text x="700" y="147" fill="#64748b">storage engine</text>
+<rect x="30" y="164" width="840" height="36" rx="6" fill="#eff6ff"/><text x="40" y="187">Spread PBs over thousands of nodes</text><text x="400" y="187" font-weight="700" fill="#1d4ed8">Consistent hashing + virtual nodes</text><text x="700" y="187" fill="#64748b">deep dive 1</text>
+<rect x="30" y="204" width="840" height="36" rx="6" fill="#eff6ff"/><text x="40" y="227">Survive node loss, no leader</text><text x="400" y="227" font-weight="700" fill="#1d4ed8">Leaderless replication to N nodes</text><text x="700" y="227" fill="#64748b">deep dive 2</text>
+<rect x="30" y="244" width="840" height="36" rx="6" fill="#f5f3ff"/><text x="40" y="267">Choose consistency vs latency</text><text x="400" y="267" font-weight="700" fill="#5b21b6">Tunable quorums: N, W, R</text><text x="700" y="267" fill="#64748b">deep dive 3</text>
+<rect x="30" y="284" width="840" height="36" rx="6" fill="#f5f3ff"/><text x="40" y="307">Concurrent writes during a partition</text><text x="400" y="307" font-weight="700" fill="#5b21b6">Vector clocks (or last-write-wins)</text><text x="700" y="307" fill="#64748b">deep dive 4</text>
+<rect x="30" y="324" width="840" height="36" rx="6" fill="#f0fdf4"/><text x="40" y="347">Who is alive? Temporary outages</text><text x="400" y="347" font-weight="700" fill="#166534">Gossip + hinted handoff</text><text x="700" y="347" fill="#64748b">deep dive 5</text>
+<rect x="30" y="364" width="840" height="36" rx="6" fill="#f0fdf4"/><text x="40" y="387">Replicas that drifted apart</text><text x="400" y="387" font-weight="700" fill="#166534">Read repair + Merkle-tree anti-entropy</text><text x="700" y="387" fill="#64748b">deep dive 5</text>
+</g>
+<text x="450" y="426" text-anchor="middle" font-size="12" fill="#475569">This is essentially Table 1 of Amazon's 2007 Dynamo paper. Cassandra and Riak are built from the same pieces.</text>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" viewBox="0 0 900 450">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect width="900" height="450" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Large pastes: upload straight to S3 with a pre-signed URL</text>
+<g font-size="13" text-anchor="middle" font-weight="700">
+<rect x="60" y="55" width="140" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="130" y="80">Client</text>
+<rect x="380" y="55" width="140" height="40" rx="8" fill="#f1f5f9" stroke="#64748b"/><text x="450" y="80">Write service</text>
+<rect x="700" y="55" width="140" height="40" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="770" y="80">S3</text></g>
+<g stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"><line x1="130" y1="95" x2="130" y2="370"/><line x1="450" y1="95" x2="450" y2="370"/><line x1="770" y1="95" x2="770" y2="370"/></g>
+<g font-size="12">
+<line x1="130" y1="125" x2="447" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><text x="290" y="117" text-anchor="middle" font-family="monospace">① POST /pastes {size, expiry}</text>
+<rect x="460" y="130" width="230" height="38" rx="6" fill="#ede9fe" stroke="#c4b5fd"/><text x="575" y="146" text-anchor="middle" font-size="11" fill="#5b21b6">INSERT row status='pending'</text><text x="575" y="161" text-anchor="middle" font-size="11" fill="#5b21b6">sign PUT/POST for pastes/&lt;uuid&gt;</text>
+<line x1="447" y1="190" x2="133" y2="190" stroke="#334155" stroke-width="2" marker-end="url(#a)"/><text x="290" y="182" text-anchor="middle">② {key, upload_url (expires in 15 min)}</text>
+<line x1="130" y1="235" x2="767" y2="235" stroke="#ea580c" stroke-width="2.5" marker-end="url(#o)"/><text x="450" y="227" text-anchor="middle" font-weight="700" fill="#9a3412">③ PUT the bytes directly (they never pass through our servers)</text>
+<line x1="767" y1="280" x2="453" y2="280" stroke="#7c3aed" stroke-width="2" marker-end="url(#p)"/><text x="610" y="272" text-anchor="middle" fill="#5b21b6">④ S3 event "ObjectCreated"</text>
+<text x="610" y="296" text-anchor="middle" font-size="11" fill="#5b21b6">(or the client calls POST /pastes/{key}/complete)</text>
+<rect x="300" y="310" width="300" height="34" rx="6" fill="#dcfce7" stroke="#86efac"/><text x="450" y="332" text-anchor="middle" font-size="12" fill="#166534">check the size, then status = 'ready'</text></g>
+<rect x="30" y="380" width="840" height="58" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="45" y="403" font-size="12" fill="#334155">• Reads of a 'pending' paste → 404. Rows still pending after an hour are deleted by the sweeper.</text>
+<text x="45" y="424" font-size="12" fill="#334155">• Enforce the size limit: a pre-signed <tspan font-weight="700">POST</tspan> policy with content-length-range, or sign the exact Content-Length.</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" viewBox="0 0 900 400">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect width="900" height="400" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Merkle trees: compare 2 hashes, not 2 datasets</text>
+<g font-size="11" text-anchor="middle" font-family="monospace">
+<rect x="160" y="55" width="120" height="34" rx="6" fill="#fee2e2" stroke="#dc2626"/><text x="220" y="77">root 9f2c</text>
+<rect x="60" y="125" width="120" height="34" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="120" y="147">h12 a17e</text>
+<rect x="260" y="125" width="120" height="34" rx="6" fill="#fee2e2" stroke="#dc2626"/><text x="320" y="147">h34 5be0</text>
+<rect x="20" y="195" width="95" height="34" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="67" y="217">apple</text>
+<rect x="125" y="195" width="95" height="34" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="172" y="217">bear</text>
+<rect x="230" y="195" width="95" height="34" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="277" y="217">cat</text>
+<rect x="335" y="195" width="95" height="34" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><text x="382" y="217">dog</text>
+<rect x="620" y="55" width="120" height="34" rx="6" fill="#fee2e2" stroke="#dc2626"/><text x="680" y="77">root 41d8</text>
+<rect x="520" y="125" width="120" height="34" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="580" y="147">h12 a17e</text>
+<rect x="720" y="125" width="120" height="34" rx="6" fill="#fee2e2" stroke="#dc2626"/><text x="780" y="147">h34 c903</text>
+<rect x="480" y="195" width="95" height="34" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="527" y="217">apple</text>
+<rect x="585" y="195" width="95" height="34" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="632" y="217">bear</text>
+<rect x="690" y="195" width="95" height="34" rx="6" fill="#f1f5f9" stroke="#94a3b8"/><text x="737" y="217">cat</text>
+<rect x="795" y="195" width="95" height="34" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><text x="842" y="217">duck</text></g>
+<g stroke="#94a3b8" stroke-width="1.5"><line x1="200" y1="89" x2="130" y2="125"/><line x1="240" y1="89" x2="310" y2="125"/><line x1="100" y1="159" x2="70" y2="195"/><line x1="140" y1="159" x2="170" y2="195"/><line x1="300" y1="159" x2="280" y2="195"/><line x1="340" y1="159" x2="380" y2="195"/>
+<line x1="660" y1="89" x2="590" y2="125"/><line x1="700" y1="89" x2="770" y2="125"/><line x1="560" y1="159" x2="530" y2="195"/><line x1="600" y1="159" x2="630" y2="195"/><line x1="760" y1="159" x2="740" y2="195"/><line x1="800" y1="159" x2="840" y2="195"/></g>
+<text x="220" y="252" text-anchor="middle" font-size="13" font-weight="700">Replica A</text><text x="680" y="252" text-anchor="middle" font-size="13" font-weight="700">Replica B (stale)</text>
+<rect x="30" y="270" width="840" height="115" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="45" y="294" font-size="12" fill="#334155">1. Compare roots: 9f2c ≠ 41d8 → something differs.   2. Compare children: h12 equal → skip that whole half. h34 differs → go down.</text>
+<text x="45" y="316" font-size="12" fill="#334155">3. Leaves: cat equal, dog ≠ duck → only that range is sent over the network.</text>
+<text x="45" y="342" font-size="12" fill="#334155">Cost: one difference → about 2 comparisons per level (log₂ of the leaf count). Many differences → more of the tree is walked.</text>
+<text x="45" y="364" font-size="12" fill="#334155">Real trees put a <tspan font-weight="700">range of keys</tspan> in each leaf (not one key), so the tree stays small; the whole range is then synced.</text>
+</svg>

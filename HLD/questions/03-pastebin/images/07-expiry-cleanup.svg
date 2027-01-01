@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" viewBox="0 0 900 430">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker></defs>
+<rect width="900" height="430" fill="#ffffff"/>
+<text x="450" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">Expiry: correctness on read, cleanup in the background</text>
+<line x1="60" y1="110" x2="850" y2="110" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<g font-size="12" text-anchor="middle">
+<circle cx="120" cy="110" r="7" fill="#16a34a"/><text x="120" y="88" font-weight="700" fill="#166534">created</text>
+<circle cx="420" cy="110" r="7" fill="#dc2626"/><text x="420" y="88" font-weight="700" fill="#991b1b">expires_at</text>
+<circle cx="640" cy="110" r="7" fill="#7c3aed"/><text x="640" y="88" font-weight="700" fill="#5b21b6">sweeper runs</text>
+<text x="270" y="135" fill="#166534">200 + content</text><text x="530" y="135" fill="#991b1b">410 Gone (row still there)</text><text x="760" y="135" fill="#475569">404 (row gone)</text></g>
+<g font-size="12">
+<rect x="30" y="160" width="270" height="170" rx="10" fill="#fef2f2" stroke="#dc2626"/>
+<text x="165" y="184" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">① Check on every read</text>
+<text x="45" y="210">if expires_at ≤ now → 410</text>
+<text x="45" y="234">This is what makes expiry</text>
+<text x="45" y="252">exact. Cleanup may lag by</text>
+<text x="45" y="270">hours and nobody notices.</text>
+<text x="45" y="296">Caches: TTL ≤ time left</text>
+<text x="45" y="314">(Redis TTL, CDN s-maxage)</text>
+<rect x="315" y="160" width="270" height="170" rx="10" fill="#f5f3ff" stroke="#7c3aed"/>
+<text x="450" y="184" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">② Sweeper job (every few min)</text>
+<text x="330" y="210" font-family="monospace" font-size="11">SELECT … WHERE expires_at ≤ now</text>
+<text x="330" y="226" font-family="monospace" font-size="11">LIMIT 1000   (uses the index)</text>
+<text x="330" y="250">→ S3 DeleteObjects (≤1,000 keys)</text>
+<text x="330" y="272">→ then DELETE the rows</text>
+<text x="330" y="298" font-weight="700" fill="#991b1b">Blob first, row second:</text>
+<text x="330" y="316">a failed run just retries next time</text>
+<rect x="600" y="160" width="270" height="170" rx="10" fill="#fff7ed" stroke="#ea580c"/>
+<text x="735" y="184" text-anchor="middle" font-size="14" font-weight="700" fill="#9a3412">③ S3 lifecycle rule (safety net)</text>
+<text x="615" y="210">"delete objects tagged</text>
+<text x="615" y="228">ttl=7d after 7 days"</text>
+<text x="615" y="254">• whole days only, runs async</text>
+<text x="615" y="276">• can't read our DB, so it can't</text>
+<text x="615" y="294">  handle "10 minutes" or deletes</text>
+<text x="615" y="316">• good for catching orphans</text></g>
+<rect x="30" y="345" width="840" height="70" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="45" y="368" font-size="12" fill="#334155">Why not delete the row first? If the S3 delete then fails, the row is gone and nothing remembers the blob: it leaks (and costs money) forever.</text>
+<text x="45" y="390" font-size="12" fill="#334155">Blob first: if the row delete fails, the row is still expired → reads return 410 → the next sweep tries again. Every step is safe to repeat.</text>
+<text x="45" y="408" font-size="11" fill="#64748b">(Alternative: no sweeper at all, just partition the table by day/month and drop old partitions. Same idea as dropping whole buckets of data.)</text>
+</svg>
